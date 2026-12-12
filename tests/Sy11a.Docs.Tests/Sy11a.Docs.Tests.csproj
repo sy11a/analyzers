@@ -1,0 +1,66 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <Sy11aTestTier>large</Sy11aTestTier>
+    <Sy11aTestMemoryMb>3584</Sy11aTestMemoryMb>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="coverlet.MTP" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <!-- The linked helpers keep their own namespaces. -->
+    <Using Include="Sy11a.Arch.Tests" />
+    <Using Include="Sy11a.Gate.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/Sy11a.Docs/Sy11a.Docs.csproj" />
+    <ProjectReference Include="../../src/Sy11a.Gate/Sy11a.Gate.csproj" />
+    <!-- The shared helpers of the lint's test support are referenced, not linked: the support is a library. -->
+    <ProjectReference Include="../Sy11a.Lint.TestSupport/Sy11a.Lint.TestSupport.csproj" />
+    <!-- The process-heavy helpers (ChildProcess) live in the e2e support, which this large-tier suite calls into. -->
+    <ProjectReference Include="../Sy11a.Lint.EndToEndTests.Support/Sy11a.Lint.EndToEndTests.Support.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Helpers shared with the other test projects: linked, not copied, and those projects are never referenced. -->
+    <Compile Include="../Sy11a.Gate.ProcessTests/PlantedGit.cs" Link="Shared/PlantedGit.cs" />
+    <Compile Include="../Sy11a.Gate.Tests/LinkLab.cs" Link="Shared/LinkLab.cs" />
+    <Compile Include="../Sy11a.Gate.Tests/TestLinks.cs" Link="Shared/TestLinks.cs" />
+    <Compile Include="../Sy11a.Arch.Tests.Support/Sy11a.Arch.Tests/TempDirectory.cs" Link="Shared/TempDirectory.cs" />
+    <Compile Include="../Sy11a.Arch.Tests.Support/Sy11a.Arch.Tests/ConsoleCapture.cs" Link="Shared/ConsoleCapture.cs" />
+    <Compile Include="../Sy11a.Arch.Tests.Support/Sy11a.Arch.Tests/ConsoleCollection.cs" Link="Shared/ConsoleCollection.cs" />
+    <Compile Include="../Sy11a.Arch.Tests.Support/Sy11a.Arch.Tests/CommandRun.cs" Link="Shared/CommandRun.cs" />
+    <Compile Include="../Sy11a.Arch.Tests.Support/Sy11a.Arch.Tests/CommandRunner.cs" Link="Shared/CommandRunner.cs" />
+    <Compile Include="../Sy11a.Arch.Tests.Support/Sy11a.Arch.Tests/PackedToolInstall.cs" Link="Shared/PackedToolInstall.cs" />
+    <Compile Include="../Sy11a.Arch.Tests.Support/Sy11a.Arch.Tests/PackedTool.cs" Link="Shared/PackedTool.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="Fixtures/glob13-links.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The packed-tool tests pack with the configuration of this build. -->
+    <AssemblyMetadata Include="BuildConfiguration" Value="$(Configuration)" />
+    <AssemblyMetadata Include="PackedToolPackage" Value="Sy11a.Docs" />
+    <AssemblyMetadata Include="PackedToolCommand" Value="sy11a-docs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The repository files the tests read as text (#1233): the affected selection runs this project when one of them changes, and SYA1004 refuses a read that is not declared here. The packed-tool install (PackedToolInstall.cs, linked) packs the tool project under src/. -->
+    <Sy11aTestRepositoryReads Include="../../src/Sy11a.Docs/Sy11a.Docs.csproj" />
+    <Sy11aTestRepositoryReads Include="../../src/Sy11a.Gate/Settings/*" />
+    <Sy11aTestRepositoryReads Include="../../src/Sy11a.Docs" />
+    <Sy11aTestRepositoryReads Include="../../global.json" />
+  </ItemGroup>
+
+</Project>

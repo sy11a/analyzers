@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>
+    <IsPackable>false</IsPackable>
+    <IsRoslynComponent>true</IsRoslynComponent>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <RootNamespace>Sy11a.Analyzers.Architecture</RootNamespace>
+    <AssemblyName>Sy11a.Analyzers.Architecture</AssemblyName>
+    <!-- The architecture analyzer packs its YamlDotNet manifest parser and Sy11a.Metrics
+         helper into its own bin/obj, so Directory.Build.targets can add all three dlls
+         as Analyzer items together. CopyLocalLockFileAssemblies=true is the netstandard
+         knob that copies the YamlDotNet PackageReference locally (default is false). -->
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" PrivateAssets="all" />
+    <PackageReference Include="YamlDotNet" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Sy11a.Metrics/Sy11a.Metrics.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Sets/*.yaml" LogicalName="Sets/%(Filename)%(Extension)" />
+  </ItemGroup>
+
+</Project>

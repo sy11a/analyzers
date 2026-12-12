@@ -1,0 +1,9 @@
+{
+  "exitCode": 0,
+  "failing": [],
+  "nearby": [ { "id": "CA1822", "file": "LegacyApp/Counter.cs" } ],
+  "problems": [],
+  "accepted": [],
+  "sdkOnly": false,
+  "verdictFromFailing": false
+}

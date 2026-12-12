@@ -1,0 +1,27 @@
+# Sy11a.Analyzers test-project globalconfig.
+# `global_level = 200` is higher than the production file (100), so it wins
+# where they overlap. Only `error` or `none` severities appear here, and a
+# one-line comment directly above each `none` line is read by the catalog
+# tool as the reason.
+
+is_global = true
+global_level = 200
+
+# ConfigureAwait is forbidden in tests.
+roslynator_configure_await = false
+# ConfigureAwait is forbidden in tests
+dotnet_diagnostic.CA2007.severity = none
+# ConfigureAwait is forbidden in tests
+dotnet_diagnostic.MA0004.severity = none
+# ConfigureAwait is forbidden in tests
+dotnet_diagnostic.VSTHRD111.severity = none
+dotnet_diagnostic.RCS1090.severity = error
+dotnet_diagnostic.xUnit1030.severity = error
+
+# Underscores in test names (Theory/InlineData snake_case is conventional).
+# underscores in test names
+dotnet_diagnostic.CA1707.severity = none
+
+# Null-forgiving operator is allowed in tests.
+# null-forgiving operator allowed in tests
+dotnet_diagnostic.MA0191.severity = none

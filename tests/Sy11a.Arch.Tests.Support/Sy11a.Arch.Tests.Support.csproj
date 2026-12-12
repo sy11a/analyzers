@@ -1,0 +1,60 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- #1127: the shared helpers and fixtures of the four Sy11a.Arch.Tests buckets (.Duplicates, .Check, .Pack, .Profile) are a
+         real library, like Sy11a.Lint.EndToEndTests.Support. It runs no test of its own and declares no IsTestProject, so the
+         architecture analyzer judges it against architecture.yaml. -->
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <!-- IDE0130 wants the RootNamespace plus the folder: the folder (Sy11a.Arch.Tests/) carries the namespace the files declare,
+         so the root namespace is empty. The assembly name is the project name, which the grants below name. -->
+    <RootNamespace></RootNamespace>
+    <!-- The helpers start the arch tool as a child process and pack it: large tier (R-025). -->
+    <Sy11aTestTier>large</Sy11aTestTier>
+    <!-- declared test support for SY-TIERROLE (profile mode), operator 2026-11-12 -->
+    <Sy11aTestSupport>true</Sy11aTestSupport>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- A library cannot take the xunit.v3 metapackage (it demands an executable); the buckets bring the same assemblies at run time. -->
+    <PackageReference Include="xunit.v3.extensibility.core" />
+    <PackageReference Include="xunit.v3.assert" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <!-- The helpers keep their own namespace. -->
+    <Using Include="Sy11a.Arch.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/Sy11a.Arch/Sy11a.Arch.csproj" />
+    <!-- Sy11a.Arch references this privately (PrivateAssets="all"), so the tests name it themselves. -->
+    <ProjectReference Include="../../src/Sy11a.Analyzers.Architecture/Sy11a.Analyzers.Architecture.csproj" />
+    <!-- The shared helpers of the lint's test support are referenced, not linked: the support is a library. -->
+    <ProjectReference Include="../Sy11a.Lint.TestSupport/Sy11a.Lint.TestSupport.csproj" />
+    <!-- The process-heavy helpers (ChildProcess) live in the e2e support, which this large-tier support calls into. -->
+    <ProjectReference Include="../Sy11a.Lint.EndToEndTests.Support/Sy11a.Lint.EndToEndTests.Support.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Linked, not compiled here: these helpers are internal and nothing in this library uses them, so the buckets that need them
+         compile them (an unused internal type is MA0182, a public one breaks the consumers that link the other helper files). -->
+    <Compile Remove="Sy11a.Arch.Tests/ConsoleCollection.cs" />
+    <Compile Remove="Sy11a.Arch.Tests/CurrentDirectoryCollection.cs" />
+    <Compile Remove="Sy11a.Arch.Tests/EnvironmentCollection.cs" />
+    <Compile Remove="Sy11a.Arch.Tests/ReportHarness.cs" />
+    <Compile Remove="Sy11a.Arch.Tests/ManifestReadRefusal.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Every consumer of the helpers, which are internal to this library. -->
+    <InternalsVisibleTo Include="Sy11a.Arch.Tests.Duplicates" />
+    <InternalsVisibleTo Include="Sy11a.Arch.Tests.Check" />
+    <InternalsVisibleTo Include="Sy11a.Arch.Tests.Pack" />
+    <InternalsVisibleTo Include="Sy11a.Arch.Tests.Profile" />
+    <InternalsVisibleTo Include="Sy11a.Arch.Tests.Workspace" />
+  </ItemGroup>
+
+</Project>

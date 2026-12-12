@@ -1,0 +1,9 @@
+{
+  "solution": {
+    "path": "Legacy.sln",
+    "projects": [
+      "ModernLib\\ModernLib.csproj",
+      "ModernApp\\ModernApp.csproj"
+    ]
+  }
+}

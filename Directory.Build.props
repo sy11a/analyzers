@@ -1,0 +1,45 @@
+<Project>
+
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <ProduceReferenceAssembly>true</ProduceReferenceAssembly> <!-- MSBuildWorkspace matches a project reference to a loaded project only when OutputRefFilePath is set; netstandard2.0 projects default to false, which made sy11a-arch report a spurious SY-LOAD-WARN for Sy11a.Metrics (#1344). -->
+    <Sy11aSelfPolicy Condition="'$(Sy11aSelfPolicy)' == ''">true</Sy11aSelfPolicy> <!-- This repository's own policy (T25); -p:Sy11aSelfPolicy=false turns it off for one build. -->
+    <Sy11aSelfPolicyApplies Condition="'$(Sy11aSelfPolicy)' == 'true' AND ('$(MSBuildProjectName)' == 'Sy11a.Lint' OR '$(MSBuildProjectName)' == 'Sy11a.Gate' OR '$(MSBuildProjectName)' == 'Sy11a.Gate.Verdicts' OR '$(MSBuildProjectName)' == 'Sy11a.Gate.Variants' OR '$(MSBuildProjectName)' == 'Sy11a.Gate.Variants.Tests' OR '$(MSBuildProjectName)' == 'Sy11a.Gate.BuildLogger' OR '$(MSBuildProjectName)' == 'Sy11a.Gate.MsbuildEvidence' OR '$(MSBuildProjectName)' == 'Sy11a.Gate.BuildLogger.Tests' OR '$(MSBuildProjectName)' == 'Sy11a.Gate.MsbuildEvidence.Tests' OR '$(MSBuildProjectName)' == 'Sy11a.Gate.Tests' OR '$(MSBuildProjectName)' == 'Sy11a.Gate.MsbuildEvidence.SmallTests' OR '$(MSBuildProjectName)' == 'Sy11a.Gate.ProcessTests' OR '$(MSBuildProjectName)' == 'Sy11a.Catalog' OR '$(MSBuildProjectName)' == 'Sy11a.Lint.Tests' OR '$(MSBuildProjectName)' == 'Sy11a.Lint.SmallTests' OR '$(MSBuildProjectName)' == 'Sy11a.Lint.TestSupport' OR '$(MSBuildProjectName)' == 'Sy11a.Lint.EndToEndTests.Support' OR '$(MSBuildProjectName)' == 'Sy11a.Lint.EndToEndTests.Check' OR '$(MSBuildProjectName)' == 'Sy11a.Lint.EndToEndTests.Profile' OR '$(MSBuildProjectName)' == 'Sy11a.Lint.EndToEndTests.Affected' OR '$(MSBuildProjectName)' == 'Sy11a.Catalog.Tests' OR '$(MSBuildProjectName)' == 'Sy11a.Catalog.SmallTests' OR '$(MSBuildProjectName)' == 'Sy11a.Analyzers.Tests.Support' OR '$(MSBuildProjectName)' == 'Sy11a.Analyzers.Tests.Policy' OR '$(MSBuildProjectName)' == 'Sy11a.Analyzers.Tests.Tiers' OR '$(MSBuildProjectName)' == 'Sy11a.Analyzers.Tests.Projects' OR '$(MSBuildProjectName)' == 'Sy11a.Analyzers.Suppressors' OR '$(MSBuildProjectName)' == 'Sy11a.Analyzers.TestGate' OR '$(MSBuildProjectName)' == 'Sy11a.Analyzers.Policy' OR '$(MSBuildProjectName)' == 'Sy11a.Analyzers.Architecture' OR '$(MSBuildProjectName)' == 'Sy11a.Metrics' OR '$(MSBuildProjectName)' == 'Sy11a.Analyzers.Tasks' OR '$(MSBuildProjectName)' == 'Sy11a.Architecture.Tests' OR '$(MSBuildProjectName)' == 'Sy11a.Test' OR '$(MSBuildProjectName)' == 'Sy11a.Test.Tests' OR '$(MSBuildProjectName)' == 'Sy11a.Test.ProcessTests' OR '$(MSBuildProjectName)' == 'Sy11a.Test.EndToEndTests' OR '$(MSBuildProjectName)' == 'Sy11a.Arch' OR '$(MSBuildProjectName)' == 'Sy11a.Arch.Tests.Support' OR '$(MSBuildProjectName)' == 'Sy11a.Arch.Tests.Duplicates' OR '$(MSBuildProjectName)' == 'Sy11a.Arch.Tests.Check' OR '$(MSBuildProjectName)' == 'Sy11a.Arch.Tests.Pack' OR '$(MSBuildProjectName)' == 'Sy11a.Arch.Tests.Profile' OR '$(MSBuildProjectName)' == 'Sy11a.Arch.Tests.Workspace' OR '$(MSBuildProjectName)' == 'Sy11a.Arch.SmallTests' OR '$(MSBuildProjectName)' == 'Sy11a.Arch.GeneratorReplay' OR '$(MSBuildProjectName)' == 'Sy11a.Arch.GeneratorReplay.SmallTests' OR '$(MSBuildProjectName)' == 'Sy11a.Git' OR '$(MSBuildProjectName)' == 'Sy11a.Git.SmallTests' OR '$(MSBuildProjectName)' == 'Sy11a.Git.Tests' OR '$(MSBuildProjectName)' == 'Sy11a.Docs' OR '$(MSBuildProjectName)' == 'Sy11a.Docs.Tests' OR '$(MSBuildProjectName)' == 'Sy11a.Docs.SmallTests' OR '$(MSBuildProjectName)' == 'Sy11a.Analyzers.SmallTests' OR '$(MSBuildProjectName)' == 'Sy11a.Analyzers.Tasks.SmallTests' OR '$(MSBuildProjectName)' == 'Sy11a.Templates.SmallTests' OR '$(MSBuildProjectName)' == 'Sy11a.Deps' OR '$(MSBuildProjectName)' == 'Sy11a.Deps.SmallTests' OR '$(MSBuildProjectName)' == 'Sy11a.Deps.Tests' OR '$(MSBuildProjectName)' == 'Sy11a.Cli' OR '$(MSBuildProjectName)' == 'Sy11a.Opsec' OR '$(MSBuildProjectName)' == 'Sy11a.Opsec.Tests' OR '$(MSBuildProjectName)' == 'Sy11a.Opsec.SmallTests' OR '$(MSBuildProjectName)' == 'Sy11a.Cli.SmallTests')">true</Sy11aSelfPolicyApplies>
+    <Sy11aSelfPolicyApplies Condition="'$(Sy11aSelfPolicyApplies)' == ''">false</Sy11aSelfPolicyApplies>
+  </PropertyGroup>
+
+  <Import Project="src/Sy11a.Analyzers/buildTransitive/Sy11a.Analyzers.props" Condition="'$(Sy11aSelfPolicyApplies)' == 'true'" />
+
+  <ItemGroup Condition="'$(Sy11aSelfPolicyApplies)' == 'true'">
+    <PackageReference Include="Meziantou.Analyzer" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.VisualStudio.Threading.Analyzers" PrivateAssets="all" />
+    <PackageReference Include="Roslynator.Analyzers" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(Sy11aSelfPolicyApplies)' == 'true' AND '$(MSBuildProjectName)' != 'Sy11a.Analyzers.Suppressors' AND '$(MSBuildProjectName)' != 'Sy11a.Analyzers.TestGate' AND '$(MSBuildProjectName)' != 'Sy11a.Analyzers.Policy' AND '$(MSBuildProjectName)' != 'Sy11a.Analyzers.Architecture' AND '$(MSBuildProjectName)' != 'Sy11a.Metrics'">
+    <!-- SYS/SYT/SYG load as Analyzer items. SYA rides in as a ProjectReference for
+         build order; Directory.Build.targets then loads its three dlls together
+         so the shared compiler resolves them under one assembly identity from
+         one folder (a separate folder routes only one of the three). Every
+         analyzer needs its dependencies in its own folder, so
+         Directory.Build.targets loads Sy11a.Metrics from the Policy project's
+         folder as well; see the comment there. -->
+    <ProjectReference Include="$(MSBuildThisFileDirectory)src/Sy11a.Analyzers.Suppressors/Sy11a.Analyzers.Suppressors.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" PrivateAssets="all" />
+    <ProjectReference Include="$(MSBuildThisFileDirectory)src/Sy11a.Analyzers.TestGate/Sy11a.Analyzers.TestGate.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" PrivateAssets="all" />
+    <ProjectReference Include="$(MSBuildThisFileDirectory)src/Sy11a.Analyzers.Policy/Sy11a.Analyzers.Policy.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" PrivateAssets="all" />
+    <ProjectReference Include="$(MSBuildThisFileDirectory)src/Sy11a.Analyzers.Architecture/Sy11a.Analyzers.Architecture.csproj" ReferenceOutputAssembly="false" PrivateAssets="all" />
+  </ItemGroup>
+
+  <Import Project="src/Sy11a.Analyzers/Sy11a.SdkHelper.props" Condition="'$(Sy11aSelfPolicyApplies)' == 'true'" />
+
+  <PropertyGroup Condition="'$(Sy11aSelfPolicyApplies)' == 'true'">
+    <Sy11aCsprojPath>$(MSBuildThisFileDirectory)src/Sy11a.Analyzers/Sy11a.Analyzers.csproj</Sy11aCsprojPath>
+    <Sy11aGlobalJsonPath>$(MSBuildThisFileDirectory)global.json</Sy11aGlobalJsonPath>
+    <Sy11aAnalyzersVersion>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText($(Sy11aCsprojPath))), $(Sy11aCsprojVersionRegex)).Groups[1].Value)</Sy11aAnalyzersVersion>
+    <Sy11aAuditedSdkVersion>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText($(Sy11aGlobalJsonPath))), $(Sy11aGlobalJsonSdkVersionRegex)).Groups[1].Value)</Sy11aAuditedSdkVersion>
+  </PropertyGroup>
+
+</Project>

@@ -1,0 +1,16 @@
+version: 1
+layers:
+  Domain:
+    namespaces: ["Acme.*.Domain"]
+    shapes: [aggregate, value-object]
+rules: []
+shape_debt:
+  - project: Acme.Billing
+    symbol: "T:Acme.Billing.Domain.Invoice"
+    rule: SYA0201
+  - project: Acme.Billing
+    symbol: "P:Acme.Billing.Domain.Invoice.Total"
+    rule: SYA0203
+  - project: Acme.Billing
+    symbol: "P:Acme.Billing.Domain.Invoice.Total"
+    rule: SYA0204

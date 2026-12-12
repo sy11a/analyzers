@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <!-- #1127: the test files keep the Sy11a.Analyzers.Tests namespace (they moved here unchanged). -->
+    <RootNamespace>Sy11a.Analyzers.Tests</RootNamespace>
+    <Sy11aTestTier>large</Sy11aTestTier>
+    <Sy11aTestMemoryMb>4608</Sy11aTestMemoryMb>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="coverlet.MTP" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The shared fixture, helpers and consumer fixtures. A change to the analyzers selects a bucket through this reference chain (affected selection). -->
+    <ProjectReference Include="../Sy11a.Analyzers.Tests.Support/Sy11a.Analyzers.Tests.Support.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The tier-build helper is internal and unused by the support library, so each bucket that uses it compiles it. -->
+    <Compile Include="../Sy11a.Analyzers.Tests.Support/TierBuilds.cs" Link="Shared/TierBuilds.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The repository files the tests read as text (#1233): the affected selection runs this project when one of them changes, and SYA1004 refuses a read that is not declared here. The package fixture (Analyzers.Tests.Support PackageFixture) copies global.json and reads the central xunit.v3 pin; the e2e support copies global.json too. -->
+    <Sy11aTestRepositoryReads Include="../../global.json" />
+    <Sy11aTestRepositoryReads Include="../../Directory.Packages.props" />
+  </ItemGroup>
+
+</Project>

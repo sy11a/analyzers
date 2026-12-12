@@ -1,0 +1,27 @@
+allow:
+  - N:System
+  - N:System.Buffers
+  - N:System.Collections
+  - N:System.Collections.Generic
+  - N:System.Collections.Immutable
+  - N:System.Collections.ObjectModel
+  - N:System.Collections.Concurrent
+  - N:System.Collections.Frozen
+  - N:System.ComponentModel
+  - N:System.Diagnostics.CodeAnalysis
+  - N:System.Globalization
+  - N:System.Linq
+  - N:System.Numerics
+  - N:System.Runtime.CompilerServices
+  - N:System.Text
+  - N:System.Text.RegularExpressions
+  - N:System.Threading
+  - N:System.Threading.Tasks
+  - N:System.IO.*
+  - N:System.Net.*
+  - N:System.Diagnostics.*
+  - N:System.Reflection.*
+  - N:System.Runtime.InteropServices.*
+  - N:System.Security.Cryptography.*
+  - N:System.Text.Json.*
+  - N:System.Data.*

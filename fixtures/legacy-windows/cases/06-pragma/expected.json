@@ -1,0 +1,9 @@
+{
+  "exitCode": 1,
+  "failing": [ { "id": "SY-SUPPRESS", "file": "LegacyApp/Counter.cs", "messageContains": "CA1822" } ],
+  "nearby": [],
+  "problems": [],
+  "accepted": [],
+  "sdkOnly": false,
+  "verdictFromFailing": false
+}

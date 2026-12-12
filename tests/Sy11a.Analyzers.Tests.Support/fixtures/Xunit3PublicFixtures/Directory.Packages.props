@@ -1,0 +1,10 @@
+<Project>
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageVersion Include="Sy11a.Analyzers" Version="$(Sy11aAnalyzersVersion)" />
+    <PackageVersion Include="xunit.v3" Version="$(Xunit3Version)" />
+    <PackageVersion Include="coverlet.MTP" Version="[10.1.0]" />
+  </ItemGroup>
+</Project>

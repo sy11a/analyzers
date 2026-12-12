@@ -1,0 +1,6 @@
+version: 1
+layers:
+  Domain:
+    namespaces: ["A"]
+    deny: ["T:"]
+rules: []

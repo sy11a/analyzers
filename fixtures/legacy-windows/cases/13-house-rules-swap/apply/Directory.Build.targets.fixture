@@ -1,0 +1,16 @@
+<Project>
+  <!-- Case 13: swaps the gate's read-only house-rules copy for ModernLib's compile and puts the validated bytes back
+       afterwards, so only the compile-time hash the build logger records can catch the swap (SY-TRUST). -->
+  <PropertyGroup>
+    <HouseRulesBackup>$(BaseIntermediateOutputPath)house-rules.bak</HouseRulesBackup>
+    <HouseRulesSwapped>$(BaseIntermediateOutputPath)house-rules.swapped</HouseRulesSwapped>
+  </PropertyGroup>
+  <Target Name="ReplaceHouseRules" AfterTargets="_Sy11aInjectFinal" BeforeTargets="CoreCompile" Condition="'$(MSBuildProjectName)' == 'ModernLib' and '$(Sy11aInjectBannedSymbols)' != ''">
+    <Copy SourceFiles="$(Sy11aInjectBannedSymbols)" DestinationFiles="$(HouseRulesBackup)" />
+    <WriteLinesToFile File="$(HouseRulesSwapped)" Overwrite="true" Lines="M:System.Console.WriteLine(System.String);swapped" />
+    <Copy SourceFiles="$(HouseRulesSwapped)" DestinationFiles="$(Sy11aInjectBannedSymbols)" OverwriteReadOnlyFiles="true" />
+  </Target>
+  <Target Name="RestoreHouseRules" AfterTargets="CoreCompile" Condition="'$(MSBuildProjectName)' == 'ModernLib' and '$(Sy11aInjectBannedSymbols)' != ''">
+    <Copy SourceFiles="$(HouseRulesBackup)" DestinationFiles="$(Sy11aInjectBannedSymbols)" OverwriteReadOnlyFiles="true" />
+  </Target>
+</Project>

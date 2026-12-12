@@ -1,0 +1,10 @@
+{
+  "exitCode": 1,
+  "failing": [ { "id": "CA1822", "file": "Chained/Chain.cs" } ],
+  "nearby": [],
+  "problems": [],
+  "accepted": [],
+  "sdkOnly": false,
+  "verdictFromFailing": false,
+  "markerFile": "Chained/obj/Debug/sy11a-chained.marker"
+}

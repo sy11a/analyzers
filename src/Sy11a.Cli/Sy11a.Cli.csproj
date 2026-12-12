@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <RootNamespace>Sy11a.Cli</RootNamespace>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The shared System.CommandLine wiring of the CLI tools (case 0012, #965).
+         The version is pinned in Directory.Packages.props ([3.0.0], the pin
+         every tool uses today). The library has no in-repo project reference:
+         what it hosts is System.CommandLine wiring, nothing from Sy11a.Gate,
+         so the manifest's `Cli` layer is the whole of its allowance. -->
+    <PackageReference Include="System.CommandLine" />
+  </ItemGroup>
+
+</Project>

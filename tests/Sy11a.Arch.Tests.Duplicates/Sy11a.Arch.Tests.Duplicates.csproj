@@ -1,0 +1,50 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <!-- #1127: the test files keep the Sy11a.Arch.Tests namespace (they moved here unchanged), so the root namespace is set explicitly. -->
+    <RootNamespace>Sy11a.Arch.Tests</RootNamespace>
+    <Sy11aTestTier>large</Sy11aTestTier>
+    <Sy11aTestMemoryMb>2560</Sy11aTestMemoryMb>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="coverlet.MTP" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <!-- The shared helpers keep their Sy11a.Arch.Tests namespace. -->
+    <Using Include="Sy11a.Arch.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- A change to the tool selects a bucket through this reference (affected selection). -->
+    <ProjectReference Include="../../src/Sy11a.Arch/Sy11a.Arch.csproj" />
+    <ProjectReference Include="../Sy11a.Arch.Tests.Support/Sy11a.Arch.Tests.Support.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Helpers the support project does not compile (internal, used only by buckets): linked where they are used. -->
+    <Compile Include="../Sy11a.Arch.Tests.Support/Sy11a.Arch.Tests/CurrentDirectoryCollection.cs" Link="Shared/CurrentDirectoryCollection.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The tests start the tool as a child process (ArchTool and PackedTool read these from the entry assembly). -->
+    <AssemblyMetadata Include="BuildConfiguration" Value="$(Configuration)" />
+    <AssemblyMetadata Include="PackedToolPackage" Value="Sy11a.Arch" />
+    <AssemblyMetadata Include="PackedToolCommand" Value="sy11a-arch" />
+    <AssemblyMetadata Include="ArchToolPath" Value="$(MSBuildThisFileDirectory)../../src/Sy11a.Arch/bin/$(Configuration)/$(TargetFramework)/Sy11a.Arch.dll" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The repository files the tests read as text (#1233): the affected selection runs this project when one of them changes, and SYA1004 refuses a read that is not declared here. The packed-tool install (Arch.Tests.Support PackedToolInstall) packs the tool project under src/; global.json: the e2e support copies the repository's SDK pin into its fixture repositories (PolicyConsumerRepository, PackedPolicy). -->
+    <Sy11aTestRepositoryReads Include="../../src/Sy11a.Arch" />
+    <Sy11aTestRepositoryReads Include="../../global.json" />
+  </ItemGroup>
+
+</Project>

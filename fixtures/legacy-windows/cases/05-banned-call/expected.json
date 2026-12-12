@@ -1,0 +1,9 @@
+{
+  "exitCode": 1,
+  "failing": [ { "id": "RS0030", "file": "LegacyApp/Talk.cs", "messageContains": "use Log.Write" } ],
+  "nearby": [],
+  "problems": [],
+  "accepted": [],
+  "sdkOnly": false,
+  "verdictFromFailing": false
+}

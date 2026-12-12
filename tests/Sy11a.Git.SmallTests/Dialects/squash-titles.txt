@@ -1,0 +1,506 @@
+feat(git): the git section of the repository settings file
+docs(0009): SYD rule texts inline in DocsRuleTable, not in rule-text.json
+feat(docs): sy11a-docs skeleton: git index view, docs settings, AI item inventory, check --full report
+docs(0010): slices 0.2, 1.1 and 1.2 as merged; the body depth bound as a clarification
+feat(git): release-please port and SYG0103, the squash message release-please cannot parse
+feat(git): sy11a-git skeleton, read-only git and gh readers, change loader and rule runner
+feat(gate): shared loader for sy11a-analyzers.json
+docs(reference): fleet table on 0.30.1, consumerF progress
+docs(0010): document the shared report's optional properties; plan slice 0.1 as merged
+feat(gate): finding details, settings, not-checked and advisory lists in the shared report
+docs(0010): plan for sy11a-git, rule ids from SYG0101, style stays a type
+docs(cases): 0009 plan for sy11a-docs
+chore(master): release 0.30.1
+fix(arch): depth of inheritance stops at the first base from outside the repository
+docs(reference): fleet table on 0.30.0, consumerF onboarding
+chore(master): release 0.30.0
+feat(deps): bump analyzers and libraries, keep the SDK-band pins
+docs(cases): 0010, the git gate sy11a-git; decision 0011, a fifth gate for branches, commits and pull requests
+docs(cases): 0009, the docs gate sy11a-docs; decision 0010, gate settings in a repository-owned file
+docs(decisions): 0007 step 3, CI checks the PR title
+docs(fleet): consumerL onboarded on 0.29.6
+docs(fleet): consumerM on 0.29.6
+ci: remove the GitHub Actions workflows
+docs(decisions): 0007 amendment, GitHub Actions removed for good
+docs(fleet): the fleet on 0.29.6, consumerM onboarded; the maintainer merges onboarding PRs
+chore(master): release 0.29.6
+fix(lint): trust the OpenCvSharp4 analyzer by location
+chore(master): release 0.29.5
+fix(lint): trust the AWSSDK.S3 and AWSSDK.BedrockRuntime analyzers by location
+docs(fleet): eleven repositories on 0.29.4, consumerN onboarded
+docs(cases): 0008 proposal, a gate for a repository's AI items
+docs: release-please files live in .release-please/
+build: move the release-please config and manifest into .release-please/
+docs(readme): link case 0007, the dogfood findings
+docs(dogfood): findings log with DF-001 and DF-002
+chore(master): release 0.29.4
+docs(decisions): 0005 amendment, SYS0002 for types a framework activates by reflection
+fix(policy): SYS0002 suppresses MA0182 on types a framework activates by reflection
+fix(policy): MA0008 is off; StructLayout needs a namespace outside @dotnet-core
+docs(fleet): consumerK and consumerO onboarded on 0.29.3; container build gotchas
+fix: an EF Core migration whose name contains '-' stays generated
+fix(arch): SYA1002 and SYA1101 see a project's own generated namespaces
+docs(fleet): consumerJ onboarded on 0.29.3
+docs(fleet): one writer per worktree; a writer model never reverts changes it did not make
+docs(fleet): a demoting measurement config must keep the test-project nones
+docs(fleet): no metric or cycle debt in a merged manifest; never wait with pgrep -f
+docs(fleet): eight repositories on 0.29.3, wave 2 in progress
+docs(fleet): two analyzer code-fix defects to check for
+chore(master): release 0.29.3
+fix(lint): trust the SDK's ILLink analyzers 8.0.26 and 10.0.6 by location
+fix(arch): @dotnet-core and @dotnet-host allow System.Collections.Frozen
+docs(fleet): mechanical rule families may go in through the analyzers' code fixes
+docs(fleet): wave 1 onboarded, consumerJ and consumerK prepared
+docs(fleet): wave 1 state and gotchas in the rollout runbook
+docs: the fleet rollout runbook, one gate version in every .NET repository
+chore(master): release 0.29.2
+fix(lint): msbuild-mode minors: a probe timeout is a flag, a pathless replay success fails closed, stale comments
+test: the policy fixture pre-installs every trusted closure pair (refs #600)
+test: a failed exit-code assertion names the actual code and the first problem on its first line
+chore(master): release 0.29.1
+docs(0009): an Import the sandbox hid is SY-SANDBOX; the remaining tmpfs residuals
+fix(gate): an import the sandbox tmpfs hid but the host has is SY-SANDBOX, not a silent build
+fix(test): the mutate packages hint matches a path under /tmp, and its test no longer depends on TMPDIR
+fix(lint): the affected selection lives in the repository, not under /tmp
+chore(master): release 0.29.0
+test: Sy11a.Lint.SmallTests references Sy11a.Gate.Verdicts directly (SYT-UNTESTED after #581)
+fix(lint): package config-file trust compares the hashed bytes, not a disk re-read
+docs: README describes the released gate, its five packages and profile mode
+feat(gate): the predefined-types variant counter (RCS1013); a winner no option expresses turns the rules off
+fix(lint): the config scan parses the same bytes the trust check hashed
+fix(lint): a bwrap that dies before exec is SY-SANDBOX, not a retried restore or SY-NOTBUILT
+feat(gate): the accessibility-modifiers variant counter (IDE0040, RCS1018)
+test: one shared RepositoryRoot, TestDirectories.Copy and variant-options enumerator
+test(lint): ProfileVerdictReportTests joins Lint.SmallTests; the cross-project profile-report clones go through shared helpers
+feat(test): mutate --full --shard i/n runs one stable slice of the pairs
+chore(master): release 0.28.0
+feat(lint,gate): the per-file habit (0006 step 4 S4)
+feat(gate): the using-placement variant counter (IDE0065)
+docs(0009): every build runs with MSBUILDNOINPROCNODE=1; the logging channel is what remains
+feat(gate): every project build runs out of the logger's process (MSBUILDNOINPROCNODE=1)
+test(lint): move 15 small-candidate classes into Sy11a.Lint.SmallTests
+fix(lint): a config file the compiler received that is missing, unreadable or changed at scan time is could-not-check
+docs: a new analyzer version means a new policy closure entry
+feat(lint): every trusted analyzer and policy MSBuild file is content-verified before the build (0009 PR C)
+fix(lint): binlog replay and msbuild path hardening
+feat(gate): RCS1002/RCS1004 as the braces twins; an omitted-wins draft enforces them
+fix(lint): the unsupported-platform sandbox decision is pinned by a test through a supportedPlatform parameter
+test(arch): move the last three small-candidate classes into Sy11a.Arch.SmallTests
+test: CheckBuildEndToEndTests, the tier-input and could-not-check e2e tests in their own class so they run in parallel
+fix(lint,gate): the S3 minors
+fix(gate): the census draft leaves out options equal to the house policy; a missing census row throws
+feat(test): SYT-UNTESTED, a production project no test project references
+docs(0009): the restore runs in its own sandbox; the post-restore check's coverage and the note rule
+feat(lint): the build under check runs in a bubblewrap sandbox, restore included, with a post-restore closure check (0009)
+feat(gate): a var-wins census draft enforces IDE0007 at warning
+refactor(gate,lint,arch): one verdicts.yaml read-or-fail for both profile modes; the #544 test clones
+feat(gate): IDE0007 as the var-vs-explicit variant twin of IDE0008
+test: direct test references for Sy11a.Analyzers.Suppressors and Sy11a.Gate.Verdicts
+feat(lint,gate): the census writes a draft profile and counts variants and C# files (0006 R-031 to R-033, K2b, K4)
+refactor(gate,lint,arch): one profile-mode prologue and error-report writer for lint and arch
+chore(master): release 0.27.0
+test: extract shared helpers for the PR #510 and PR #538 test clones
+test: CheckBypassEndToEndTests, the bypass e2e tests in their own class so they run in parallel
+feat(gate,lint): the profile overlay (0006 step 4 S3)
+fix(analyzers): the SY-NOKIND check escapes the rule id in its pattern
+fix(lint): the demoted TestProjects globalconfig follows the project's test status, not a file name
+docs(0001,0002): R-061 is SYT-UNTESTED in sy11a-test check
+refactor(lint): one SHA-256 file helper for the trust checks
+test: Sy11a.Lint.EndToEndTests, the e2e classes in their own large-tier project
+test(fixtures): acceptance case 13, the house-rules swap in a Windows dotnet run
+docs: profile-mode development, pack first, then build Sy11a.Lint at the same HEAD
+docs(0006): plan-step8 case 13, the house-rules swap in a Windows dotnet run
+docs(0006): plan-step5 as built, namespace cycles in init and profile check
+docs(0006): the census measures the bare policy; the profile overlay applies to check only
+feat(lint): sy11a-lint census --workspace: findings per rule, files, language versions (0006 R-030, K1)
+feat(gate): Sy11a.Gate.Variants, the variant counter API and six families (0006 R-032, K2)
+docs(0006): SY-PROFILE approved; the five Security groups stand
+feat(arch): profile mode gates SYA1003, cross-project namespace cycles; a debt-covered cycle passes (0006 R-052)
+fix(lint): demoted configs, the inject globalconfig and policy package files need the validated bytes at compile time
+fix(lint): the house-rules copy is checked against compile-time hashes
+fix(lint): profile mode from a development build says why the policy hashes don't match
+fix(lint): mutate can build Sy11a.Lint: a design-time build skips the sibling build
+feat(gate,lint,arch): warn and block effects in the profile reports (0006 step 4 S2)
+fix(lint): child builds import a per-run copy of sy11a-lint.targets
+test: private NuGet http cache per test process; tier-bound timeouts for the last raw child processes
+docs: running profile mode from a development build
+chore(master): release 0.26.0
+docs(0006): census K4 proposal shape; K3 folds into K4; the language-version deviation
+feat(gate): rule kinds and profile-mode effects in the policy (0006 step 4 S1)
+fix(templates): default names without -n and a coalesce namespace symbol
+feat(arch): profile-mode init records namespace cycles as debt; SYA0003 fails only a new cycle (0006 R-050a, R-052)
+fix(templates): derived namespace handles dotted and non-identifier folder names
+docs(0006): step 4 plan, variant ids and the RuleKinds namespace
+chore(master): release 0.25.0
+feat(lint): profile mode builds with msbuild, the binlog replay (0006 R-002, R-020)
+test: remove the SYA1201 clones left in PR #476's and PR #455's tests
+fix(lint): bump restores the pinned Sy11a.Templates when the new install fails
+chore(master): release 0.24.0
+feat(lint): sy11a-lint bump <version> for the current repository (0005 step 5, T3)
+feat(templates): Sy11a.Templates, five dotnet new item templates for the shape patterns
+docs(0005): as built for step 4 (shape rules) and the MVP pack trial
+docs(0006): plan for step 4 (rule kinds, effects, profile overlay, per-file habit)
+chore(master): release 0.23.0
+feat(analyzers): shape rules SYA0201-SYA0205, shapes: and shape_debt, the review pack's unmarked list (0005 step 4)
+refactor(lint): shared helpers instead of the copies SYA1201 found in the house-rules change
+chore(master): release 0.22.0
+feat(fixtures): the Windows acceptance fixture and script for the legacy profile (0006 R-096)
+docs(0007): the pr tier lints with check --full --self-policy; SYA1201-only arch findings are report-only
+feat(lint): house rules from the workspace BannedSymbols.txt (0006 step 7)
+docs(0007): tiered CI through one shared script, and a full-suite merge train
+fix(arch): CycleDetector walks without recursion, bounded by the node count
+test: QueryHarness shares the core library reference
+docs(0006): step 3 plan, the census: slices K1 to K4, Sy11a.Gate.Variants, the one kinds file
+docs(0006): profile-mode init records namespace cycles as debt; SYA0003 fails only a new cycle
+docs(0006): profile mode mostly warns; the block list (maintainer ruling)
+feat(gate): a bubblewrap build sandbox with read-only trusted roots (0009, 0001 R-084)
+docs(0006): step 8 plan, the Windows acceptance fixture and script
+docs(0005): step 5 plan, the Sy11a.Templates package and an MVP bump
+docs(0006): step 7 house rules load a validated copy of the workspace BannedSymbols.txt
+test: Sy11a.Lint.SmallTests, a small-tier project for ten pure Lint test classes
+test: tool and pack timeouts follow the tier, packed policy uses a private NuGet http cache
+test: five pure Gate test classes move from Lint.Tests to Gate.Tests
+docs(0006): binlog replay in its own project, Microsoft.Build from the SDK
+chore(master): release 0.21.0
+feat(lint): profile mode injects the policy analyzers into the build (0006 step 2)
+docs(0009): sandboxed build accepted; 0001 R-084, 0006 R-112
+docs(0009): a sandboxed build binds analyzer trust to what the compiler loaded (proposed)
+feat(arch): verdicts in the arch profile report (0006 R-080, R-081)
+feat(lint): a suppression on a changed line fails at its own line (0006 R-083)
+docs(0006): profile mode demotes the policy's error severities in the build (maintainer ruling)
+docs(0006): profile-mode trust of the verified copies and the swap-and-restore known limit
+test: Sy11a.Analyzers.SmallTests, a small-tier project for the in-memory analyzer tests
+docs(0006): profile-mode trust of the inject's verified policy copies (maintainer ruling)
+test: Sy11a.Arch.SmallTests, a small-tier project for the pure Arch test classes
+docs(0006): step 7 verdicts fail closed: full SHA-256, every target framework, Roslyn only in Sy11a.Gate.Verdicts
+fix(test): the report shows each project run's share of its tier limit
+docs(0005,0003): step 4 answers: marker interfaces, SYA0201 to SYA0205 approved; 0003 R-031 and R-055 amended
+docs(0005): step 4 plan: shape rules SYA02xx and shapes:, with five open questions
+docs(0005): step 3 as built: C1 and C2 in one PR, the catalog suggestions' three choices
+feat(arch): the pattern catalog and the review pack's catalog suggestions (0005 step 3)
+feat(lint): verdicts.yaml and verdicts in the lint profile report (0006 R-080 to R-082)
+docs(0002): R-074 reports each project run's share of its tier limit, not each test's
+test: fixture restores get a private NuGet http cache; command timeouts follow the tier
+docs(0006): step 7 as built so far: PR 1 and 2 are one, canonical doc IDs, the arch-owned set
+docs(0006): the inject uses the CustomAfterDirectoryBuildTargets hook (maintainer ruling, amends L9)
+docs(0006): profile-mode package trust clarified; the release checks the policy closure before the push
+feat(lint): profile mode resolves and verifies the policy analyzer packages; Roslyn floor (0006 step 2, part 1)
+docs(0005): step 3 answers and the first catalog entries' approval
+docs(0005): plan for step 3, the pattern catalog
+docs(0005): as built for P4 and the --workspace follow-up
+fix(test): a project-file target reads its whole ProjectReference closure
+test: a small-tier Sy11a.Gate.Tests project for the pure Gate tests
+docs(0007): a PR's tests run once, the release once; heavy jobs get a priority order
+docs(reference): sy11a.otherConfigurations in the check report contract
+chore(master): release 0.20.0
+test(arch): the workspace goldens normalise the tool version
+fix(gate): build evidence keyed by configuration; other-configuration builds are listed, not gated
+docs(0006): step 7 verdicts get their own project; the packed tools are verified
+docs(0006): step 7 plan, house rules and verdicts
+docs(0006): the review track's fit review in the step 6 plan
+feat(arch): metric no-growth on touched symbols, SYA0107 (0006 step 6)
+fix(arch): a directory target resolves to its one solution or project file
+refactor(arch): the base-tree swap is shared, the metric rules evaluate one symbol
+feat(arch): pack, rules, similar and refs take --workspace (0005, 0006 R-050)
+docs(0006): step 6 plan, metric no-growth on touched symbols
+feat(arch): project references added on changed lines are judged (0006 R-054)
+docs(0006): R-010 counts the untracked files a project's build reads, not only .cs
+feat(arch): check --changed --workspace, debt edges per file and member denies (0006 step 5)
+fix(gate): the report prune deletes only the writer's own stamped reports
+feat(arch): the manifest in the workspace, init and diagram --workspace
+docs(0002): R-070 and R-087 point at the check --full section
+feat(test): check --full reports R-080 to R-082 over all code
+chore(master): release 0.19.0
+docs(0004): R-040a counts a member's modifiers as declaration-only
+fix(arch): SYA1201 counts a member's modifiers as declaration-only
+refactor(arch): the SYA0001 and SYA0002 message text is defined once, in UseMessages
+fix(catalog): the probe loads the architecture analyzer's dependencies
+refactor(gate): the profile run's change, temp root and error report move to Sy11a.Gate.Workspace
+docs: sy11a-test check joins this repository's CI; the mutation round stays nightly
+refactor(gate): the profile report, its writer and the flag rules move to Sy11a.Gate.Workspace
+docs(0005): Q1 token estimate rechecked after P4
+feat(arch): pack --diff, the review pack (0005 P4)
+chore(master): release 0.18.0
+docs(0002): mutate exits 143 on a signal and pairs only assembly references
+fix(test): mutate pairs only assembly references, and a SIGTERM keeps the finished pairs
+feat(arch): RuleEngine tells debt-only allows apart
+feat(arch): pack reuse section, similar and refs queries (0005 P3)
+docs(0006): maintainer rulings on bypasses, SY-ROSLYN, SY-PACKAGES, L11
+fix(test): Sy11a.Arch.Tests shares its core library reference
+docs(0006): step 2 decisions, analyzer DLL hashes and problem codes
+feat(gate): the working-tree change maps renamed files to their base path
+docs(0006): step 2 plan, the inject targets
+refactor(gate): workspace settings and location checks move to Sy11a.Gate.Workspace
+fix(test): Sy11a.Architecture.Tests shares its framework metadata references
+fix(test): mutate reads a backslash-named changed file from its disk path
+docs(0006): the review track's fit review in the step 5 plan
+docs(0006): step 5 plan and R-054, project references added on changed lines
+feat(arch): pack sections 4-6, metrics watch, change coupling, structure (0005 P2)
+docs(0005): pack plan answers Q1-Q3, the token-estimate calibration, P1 as built
+feat(arch): sy11a-arch pack and rules, sections 1 and 2 (0005 P1)
+docs(0006): slice 1b clarifications
+feat(arch): sy11a-arch debt refreshes metric_debt on an existing manifest
+feat(lint): check --changed --workspace, profile mode step 1
+fix: Lint's gate-token scan runs non-backtracking without a match timeout
+docs: CS8784 and CS8785 join the tool-failure ids
+fix: a failed source generator (CS8784/CS8785) is a tool failure and a gated bypass
+fix: Catalog's FirstErrors finds error lines in CRLF build output
+docs(0004): sy11a-arch debt refreshes metric_debt, shrink-only by default
+fix: regexes run non-backtracking without match timeouts; sy11a-catalog fails closed
+fix(test): Stryker's test hosts return freed native memory to the OS
+docs(0005): plan for the context pack and the on-demand queries
+docs(0005): the headless provider lab; option-asking refactorings are worker steps
+docs: session notes at 0.17.0
+chore(master): release 0.17.0
+feat(arch): first policy thresholds for SYA0101-SYA0104 and a pinned jscpd minimum of 50 tokens
+refactor(gate): Sy11aBuildLogger under type class coupling 80
+feat(arch): jscpd scans only the .cs files the solution compiles
+refactor(test): split MutateCommand's Stryker pair run and target mapping out
+fix(test): start the bwrap sandbox from a dedicated thread, not the thread pool
+refactor(lint): the build, retry and expected-projects check move into CheckPipeline
+refactor(test): move CheckCommand's report writers into CheckReportWriter
+test(lint): split PackageSignatureTrustTests under class coupling 80
+refactor(test): MethodComplexityIndex.Build under member class coupling 35
+fix(lint): check --affected accepts a project target, like --full
+feat(gate): rename-aware changed lines for profile mode
+refactor: bring track C's symbols within the #142 metric thresholds
+docs(0002): the nightly queues through sy11a-slot and runs only under systemd --user
+fix(test): the nightly takes its heavy slot through sy11a-slot, not a raw flock
+fix(arch): check --affected exits 2 on a manifest error instead of throwing
+fix(arch): SYA1201 treats using directives and namespace headers as declaration-only
+docs: decision 0008 and case 0006, the legacy profile
+refactor(lint): four report methods under cyclomatic complexity 15
+docs(0003, 0004): the #142 thresholds, the pinned clone size, and R-040's scan scope and using directives
+docs(decisions): 0007 publish steps run the tests in two steps
+ci: the release publish job runs the RealStryker tests as their own step
+docs(0003, 0004): corpus measurement for the metric thresholds and the minimum clone size
+feat(lint): the mutate summary shows Tested next to Mutants
+chore(master): release 0.16.0
+fix(test): Catalog end-to-end tests probe a private copy of the tree; the probe fails on no analyzers
+docs(0002): mutate's runs[] fields and the changed-lines scope of the survivors
+feat(test): mutate's runs[] reports tested next to mutants
+fix(test): mutate's selection keeps only survivors on changed lines under --affected
+feat(arch): SYA1201 duplicate detection with a pinned jscpd
+docs(0002): the NuGet packages folder and the mutate sandbox
+fix(test): the packages bind ignores the repository's nuget.config and checks fully canonical paths
+docs(0004): R-040a details for declaration-only clones
+docs(decisions): 0007 amendment, the real-Stryker tests run as their own CI step
+fix(test): the real-Stryker end-to-end class runs as its own CI step
+fix(test): the mutate sandbox binds the NuGet packages folder under /tmp, so Stryker builds
+docs(0004): SYA1201 skips declaration-only clones
+feat(arch): init picks @dotnet-host when @dotnet-core denies a use
+docs(notes): 0.14.0 and 0.15.0 released, all consumers on 0.15.0, sy11a-test adoption started
+docs(decisions): 0007 amendment, consumers adopt sy11a-test in CI
+chore(master): release 0.15.0
+docs(0002): the nightly job as built in T45; two open questions answered
+feat(test): mutate --full and the nightly report job (T45)
+fix(deps): pin System.Security.Cryptography.Pkcs to the patched 10.0.13
+test(test): mutate's self-test with the real pinned Stryker, recorded reports and the exit 2 paths
+feat(lint): check shows the last sy11a-test mutate run, report only
+feat(arch): sy11a-arch reports metrics, LCOM4, change coupling, the module diagram and the debt list (0004 T07/T08)
+feat(test)!: mutate writes the final JSON to a file and a Markdown report to stdout
+chore(master): release 0.14.0
+feat(test): mutate ranks its survivors by method complexity
+fix(test): medium-tier Stryker run passes only the Stryker arguments
+docs(decisions): 0007 CI runs the architecture gate
+feat(arch): sy11a-arch check finds unused and forbidden project references, namespace cycles and dead manifest names (0004 T05/T06)
+build: runtime-only project references say so (ReferenceOutputAssembly=false)
+feat(test): pin dotnet-stryker and add sy11a-test mutate --affected (0002 M4, T41/T42)
+fix(test): changed methods include constructor initializers and top-level statements
+fix(test): built projects come from the real build targets; ProjectCompilations disposes its metadata
+docs(notes): 0.13.1 released, the consumer rollout and track queues
+docs(0004): the T11 text lives in sy11a-arch's rule metadata
+fix(test): check --affected accepts a project target, like --full
+docs(0002): the T42 time bound and the rollout decisions
+chore(master): release 0.13.1
+fix(arch): init records cref-only edges (#232)
+docs(0004): SYA0004 and SYA1103 both stay; T11 catalog text approved
+docs(0002): per-repository notes for the sy11a-test rollout
+docs(0003): a layer that merges namespaces allows itself (R-003)
+chore(master): release 0.13.0
+docs(0002): M4 survivor selection, no fast test instead of large only
+feat(test)!: R-080, R-081 and R-082 fail the gate
+feat(test): small candidates in the report (0002 T26b, R-086)
+fix(arch): load the in-tree architecture analyzer from one folder
+docs(0002): source-CC re-measurement and the promotion of R-080 to R-082
+feat(arch)!: the architecture gate ships in the package and gates this repository
+docs(notes): 0.12.0 released, consumers on 0.12.0, auto-merge rule
+docs(0002): M4 lab results L1-L3 (T40)
+feat(test): CRAP and complex-method notes from the build's own compilation (0002 T25b)
+docs(0002): first thresholds for the test gate from the corpus
+chore(master): release 0.12.0
+fix(lint): the gated-severity policy exemption covers section-less lines only
+fix(arch): init's self-check ignores metric findings in generated code
+docs(0002): corpus measurement for the sy11a-test thresholds
+fix(arch): init leaves generated code out of metric_debt
+feat(lint): compiler evidence from an MSBuild build logger (0001 M7)
+fix(test): R-080 skips changed files of projects outside the solution
+docs(0002): M4 plan for sy11a-test mutate; R-093 nightly runs on a local timer
+docs(0003): R-006, the schema line in architecture.yaml is optional
+feat(arch): sy11a-arch with init
+docs(0003,0004): the analyzers compile against Roslyn 5.0.0
+build(deps): compile the analyzers against Roslyn 5.0.0
+fix(test): restore before the graph read, so an unrestored repository is not checked clean
+test(test): end-to-end runs of sy11a-test check, S-1, S-3 and S-5 (0002 T27)
+feat(test): test pyramid and slowest tests report sections (0002 T26a)
+fix(catalog): move Program into Sy11a.Catalog.Cli to break the namespace cycle
+docs(0002): T26 split; pyramid targets 70/20/10; the 10 slowest tests
+fix(test): move Program into Sy11a.Test.Cli to break the namespace cycle
+feat(test): changed-lines coverage, SYT-COVERAGE as a note (0002 T25a)
+docs(0002): T25b takes its Compilation from the M7 MSBuild logger
+docs(0003,0004): namespace cycles are not debt; init refuses on a solution with one
+fix(test): small tests get coverage under the sandbox; bubblewrap >= 0.10 needed
+chore(arch): the <global> namespace pattern (0003 R-003a)
+feat(test): flaky retry of failed medium and large tests, SYT-FLAKY (0002 T24b)
+docs(0001): M7 lab findings for the MSBuild logger (#128)
+docs(0004): plan for sy11a-arch; 0003 R-003a, the <global> namespace pattern
+docs(0001): R-027 and M7 plan, compiler evidence from an MSBuild logger (#128)
+docs: session notes after 0.11.0
+chore(master): release 0.11.0
+feat(policy): generated-looking hand-written code is analyzed; SYG0001 for EF-migration-named files (R-038)
+feat(test): changed lines, deleted and touched tests, report-only findings (0002 T24a)
+chore(arch): metric rules SYA0101-SYA0106 on Sy11a.Metrics (built dark)
+chore(arch): dependency rules SYA0001-SYA0004 (built dark)
+docs: session notes after 0.10.0, T56 and T57
+docs(0001): SYG0001 allows only EF-generated members; linked files count as source (R-038)
+feat(test): small test projects run under bubblewrap, with a preflight (0002 T23)
+chore(master): release 0.10.0
+feat(policy): SYT0009, a test project without coverlet.MTP at the pinned version; sy11a-test collects coverage (0002 T21b)
+docs: decision 0007, the merge gate and releases run locally without GitHub Actions
+chore(arch): the architecture.yaml manifest, its parser and SYA0901 (built dark)
+docs(0002): T23 sandbox facts, the preflight probe binds / and TMPDIR is a short tmpfs
+feat(lint): disabledPackageSources and <remove> in nuget.config are SY-BUILDPROP (R-037)
+docs(0001): R-038 and M6 plan, generated-looking hand-written code (#121)
+docs(0001): disabledPackageSources and <remove> in nuget.config are findings
+feat(policy): SYT0007 hand-written snapshot switch, SYT0008 hand-written retry (0002 M2)
+feat(test): sy11a-test check, the test-run gate skeleton (0002 T21)
+docs: session notes after 0.9.1, track A's queue
+docs(0002): coverlet.MTP is referenced by each test project, enforced by SYT0009
+chore(master): release 0.9.1
+fix(test): SY-POLICYVERSION test no longer uses versions a release can reach
+chore(master): release 0.9.0
+chore(metrics): Sy11a.Metrics, the shared code-metric library ported from the SDK's CA150x code
+docs(0002): M2 design, SYT0007 and SYT0008
+feat(policy): test-project shape, SYT0003-SYT0006 (0002 T05)
+refactor(gate): move the affected-project selection into Sy11a.Gate
+docs(0002): the M3 plan for sy11a-test check
+docs: plan for case 0003, the architecture gate part 1
+docs(0002): test-project shape numbers for SYT0003-SYT0006
+test(catalog): audit fixtures see only their own temp directories
+feat(lint): nuget.config sources and source mapping under SY-BUILDPROP; exact xunit.analyzers pins
+docs: nuget.config policy (R-037), session notes after 0.7.0 and 0.8.0
+chore(master): release 0.8.0
+feat(policy): test tiers, SYT0001/SYT0002 and tier bans (0002 M1)
+chore(master): release 0.7.0
+fix(lint): dotnet arguments as a list; untracked sources count for SY-NOPOLICY
+fix(lint): trust the modelcontextprotocol.core analyzers at 2.1.0
+docs: M4 outcome, R-060 reworded, verify with --self-policy
+feat(lint): repository checks, trust bound to the lint, and cheap gate bypasses closed (M4)
+docs: 0002 plan, lab results for #134 and #132
+docs: 0002 plan, the static test gate first (#135)
+docs: R-096 accepts a manual-startup host on the production composition root
+docs: untrack the local idle session notes again
+docs: M5 plan, the consumerE gate (R-080–R-083)
+docs: session notes, 0.6.0 released, consumerB on the package, M4 and T35 in progress
+chore(master): release 0.6.0
+feat(lint): report suppressions and gate bypasses (R-030, R-031, R-034, R-037)
+docs: allowed suppressors (0005 amendment), R-030/R-037 wording
+docs: M4 plan, repository checks (R-060, R-062, #119)
+refactor(catalog): replace the seven CA1031 suppressions with typed catches
+docs: M3 plan, suppressions and gate bypasses (R-030, R-031, R-034, R-037)
+docs: session notes, four consumers on 0.5.0, consumerB in progress
+docs: session notes, 0.5.0 published, consumerA consumer PR open
+chore(master): release 0.5.0
+feat(release): publish packages to GitHub Packages on release (R-070)
+docs: session notes, R-070 publish PR open
+docs: R-070 end-to-end experiment results, session notes
+chore(master): release 0.4.2
+fix(lint): an unexpected exception exits 2, not 1 (R-026)
+docs: R-070 GitHub Packages auth research, session notes
+docs: session notes, consumerA T-500 merged
+docs: session notes, consumerE suppressions removed, consumerA T-500 open
+docs: session notes, 0.4.1 released and packed into the corpus feed
+chore(master): release 0.4.1
+docs: session notes, consumerD T-496 and the body-style policy change merged
+fix(policy): RCS1016 is the one body-style rule; the IDE body rules contradicted it over multi-line raw strings
+docs: session notes, consumerD T-496 p5 done (zero findings, gate 163/163), policy fix #105 open
+docs: session notes, consumerD T-496 docs step done, PR #180 open
+docs: session notes, consumerD T-496 p4 core decomposition done
+docs: session notes, consumerD T-496 p4 MergeQueueDriver steps 1-5 done, step 6 in verification
+docs: session notes, consumerD T-496 p4 RunLoop done, MergeQueueDriver started
+docs: session notes, consumerD T-496 p3 done, p4 StageExecutor done, RunLoop in progress
+docs: session notes, consumerD T-496 p3 src batches done, p3t running
+docs: case 0002, mutation testing with sy11a-test mutate (Stryker, D9)
+docs: session notes, consumerD T-496 p1b, p2a, p2b done (CA2100 and CA1031 gone)
+docs: case 0005, the architecture gate part 3 (context pack, planner, pattern catalog)
+docs: session notes, consumerD T-496 splits phase (c0, p1a done; p2a next)
+docs: session notes, consumerD T-496 test batches, leftovers and renames done
+docs: session notes, consumerD T-496 mechanical batches done
+docs: case 0004, the architecture gate part 2 (solution analysis in sy11a-arch)
+docs: case 0003, the architecture gate part 1 (manifest and static rules)
+fix(policy): a wrapped declaration alone no longer asks RCS1016 for a block body
+docs: case 0002, the test gate (static test rules, tiers, sy11a-test)
+docs: session notes, consumerD T-496 in progress
+docs: decision 0006, the gate keeps no state in consumer repositories
+docs: session notes, 0.4.0 released, consumerB at 0 policy errors
+chore(master): release 0.4.0
+build: the self-policy loads SYS0001; remove the six CA1515 suppressions on test fixtures
+docs: session notes, #81 merged, follow-up PR #83 open
+feat(policy): suppressor SYS0001 for CA1515 on xUnit collection definitions and fixtures
+docs: session notes, SYS0001 PR #81 open, next-session note folded into current.md
+docs: decision 0005 amendment, SYS0001 matches the xUnit v3 assembly fixture attribute
+docs: decision 0005 and R-018, own suppressor SYS0001 for CA1515 on xUnit collection definitions
+test(lint): reset the affected-mode repo to a fixed baseline SHA
+feat(policy): ban mock, assertion, snapshot and retry libraries in test projects
+refactor: extract the shared gate contract into Sy11a.Gate
+docs: decision 0004, a verdicts registry instead of an exceptions registry
+feat(catalog): corpus.json names a ref; the audit fetches and records the resolved SHA
+chore(master): release 0.3.1
+docs: session notes with the inotify root cause fixed and consumerC merged
+docs: session notes with consumerC PR open and the inotify lesson
+fix(policy): turn off CA1700, which flags domain states named Reserved
+docs: session notes with consumerA PR open and consumerA's edition-27 PR law
+fix(policy): turn off RCS1031 and RCS1250, which contradict kept rules
+docs: session notes with consumerE clean under the policy and PR #65 open
+docs: session notes with 0.3.0 released and the history question closed
+chore(master): release 0.3.0
+build: this repository's own policy on by default (T25)
+docs: session notes with the T25 switch-on PR in review
+test(catalog): Sy11a.Catalog.Tests clean under its own policy (T25)
+test(lint): Sy11a.Lint.Tests clean under its own policy (T25)
+test(analyzers): Sy11a.Analyzers.Tests clean under its own policy (T25)
+refactor(catalog): Sy11a.Catalog clean under its own policy (T25)
+docs: session notes with T25 test PRs in review
+docs: session notes with T25 Catalog PR in review
+refactor(lint): Sy11a.Lint clean under its own policy (T25)
+build: this repository's policy from the tree behind Sy11aSelfPolicy (T25)
+docs: T25 wiring decision and T24 done
+feat(catalog): why/do/not text for the 172 rules that fire in the corpus (T24)
+docs: session notes with T24 part 2 in review
+feat(lint): rule why/do/not text from the catalog in reports (T24)
+docs: session notes with T24 part 1 in review
+docs: T24 rule-text decisions in the spec and plan
+docs: T23 done in the session notes
+feat(policy): turn off rare duplicate and noisy rules (T23 last batch)
+docs: session notes after the T23 last batch and the final audit
+docs: session notes after T23 batch 3
+feat(policy): six more exceptions from the audit review (T23 batch 3)
+docs: session notes after T23 batches 1-2 and the 0.3.0 rollback
+feat(policy): turn off noisy rules (T23 batch 2)
+revert: release 0.3.0
+feat(policy): turn off duplicate rules across packages (T23 batch 1)
+feat(catalog): audit --policy, the corpus under the real gate
+chore(master): release 0.3.0
+fix(policy): apply the test-project globalconfig to xunit.v3 test projects
+chore: stop tracking machine-local data
+feat(policy)!: strict gate (T22)
+docs: decision 10 (fix the corpus) and session notes after T22
+docs: M2 decision 9 (duplicates) and session notes after T21
+feat(catalog): audit command over the corpus (T21)
+docs: session notes after T20 (rule catalog)
+feat(catalog): rule catalog generator (T20)
+docs: M2 decisions 5-8 and tasks
+docs: M2 planning - opt-out policy, corpus, style choices
+docs: session notes after v0.2.0
+feat(lint): sy11a-lint check --affected
+docs: check report problem ids for --affected; session notes

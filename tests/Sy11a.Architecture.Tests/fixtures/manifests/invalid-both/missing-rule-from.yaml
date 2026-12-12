@@ -1,0 +1,4 @@
+version: 1
+rules:
+  - to: ["N:A"]
+    principle: p

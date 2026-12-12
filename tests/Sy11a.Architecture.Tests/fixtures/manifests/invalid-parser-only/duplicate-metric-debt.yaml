@@ -1,0 +1,9 @@
+version: 1
+rules: []
+metric_debt:
+  - project: P
+    symbol: "T:A"
+    class_coupling: 1
+  - project: P
+    symbol: "T:A"
+    class_coupling: 2

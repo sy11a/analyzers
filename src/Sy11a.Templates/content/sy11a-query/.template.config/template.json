@@ -1,0 +1,43 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "sy11a",
+  "classifications": [ "Sy11a", "Architecture" ],
+  "identity": "Sy11a.Templates.Query",
+  "name": "Sy11a: Query",
+  "shortName": "sy11a-query",
+  "tags": {
+    "language": "C#",
+    "type": "item"
+  },
+  "sourceName": "Sy11aQueryName",
+  "preferNameDirectory": false,
+  "defaultName": "Query",
+  "preferDefaultName": true,
+  "description": "Emits a sealed record query, a sealed record result, and a static class handler with a static HandleAsync method that returns Task<TResult>. No sy11a shape rules apply; the worker writes only the handler body. The namespace is the project's RootNamespace plus the folder you run dotnet new in (relative to the project; -o is not folded in: run dotnet new from the target folder, or pass --namespace). A folder name that is not a C# identifier (such as 2nd or Sub-x) gives the RootNamespace alone; pass --namespace there. C# keywords are not escaped. A symlinked folder, or a PWD that a launcher did not update, gives the RootNamespace or a wrong folder namespace, which IDE0130 then reports; pass --namespace in those cases. Where the shell does not set PWD (cmd.exe, PowerShell) the namespace is the RootNamespace alone. The --namespace option overrides both. The project must be restored. -n renames the query, the result, the handler, and all three files. Without -n the names come from the default name Query.",
+  "symbols": {
+    "rootNamespace": { "type": "bind", "binding": "msbuild:RootNamespace" },
+    "projectDirectory": { "type": "bind", "binding": "msbuild:MSBuildProjectDirectory" },
+    "workingDirectory": { "type": "bind", "binding": "env:PWD" },
+    "directoryPair": { "type": "generated", "generator": "join", "parameters": { "separator": "|", "symbols": [
+      { "type": "ref", "value": "projectDirectory" }, { "type": "ref", "value": "workingDirectory" } ] } },
+    "relativeFolder": { "type": "generated", "generator": "regex", "parameters": { "source": "directoryPair", "steps": [
+      { "regex": "^(.+?)[/\\\\]?\\|\\1(?:[/\\\\](.*))?$", "replacement": "$2" },
+      { "regex": "^.*\\|.*$", "replacement": "" },
+      { "regex": "^.*(?:[^A-Za-z0-9_./\\\\]|(?:^|[./\\\\])(?:[0-9]|[./\\\\]|$)).*$", "replacement": "" },
+      { "regex": "[/\\\\]", "replacement": "." } ] } },
+    "namespacePair": { "type": "generated", "generator": "join", "parameters": { "separator": ".", "symbols": [
+      { "type": "ref", "value": "rootNamespace" }, { "type": "ref", "value": "relativeFolder" } ] } },
+    "folderNamespace": { "type": "generated", "generator": "regex",
+      "parameters": { "source": "namespacePair", "steps": [ { "regex": "\\.$", "replacement": "" } ] } },
+    "namespace": {
+      "type": "parameter",
+      "datatype": "text",
+      "isRequired": false
+    },
+    "effectiveNamespace": { "type": "generated", "generator": "coalesce", "replaces": "Sy11aTemplateNamespace",
+      "parameters": { "sourceVariableName": "namespace", "fallbackVariableName": "folderNamespace" } }
+  },
+  "constraints": {
+    "restored-csharp-project": { "type": "project-capability", "args": "CSharp" }
+  }
+}

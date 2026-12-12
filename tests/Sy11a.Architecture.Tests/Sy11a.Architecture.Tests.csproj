@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <Sy11aTestTier>medium</Sy11aTestTier>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="coverlet.MTP" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
+    <PackageReference Include="JsonSchema.Net" />
+    <PackageReference Include="YamlDotNet" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="../../src/Sy11a.Arch/Catalog/CatalogYamlJson.cs" Link="CatalogYamlJson.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/Sy11a.Metrics/Sy11a.Metrics.csproj" />
+    <ProjectReference Include="../../src/Sy11a.Analyzers.Architecture/Sy11a.Analyzers.Architecture.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="../../src/Sy11a.Analyzers.Architecture/architecture.schema.json" Link="assets/architecture.schema.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="fixtures/**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AssemblyMetadata Include="NetAnalyzersPath" Value="$([MSBuild]::EnsureTrailingSlash('$(MSBuildExtensionsPath)'))Sdks/Microsoft.NET.Sdk/analyzers/Microsoft.CodeAnalysis.NetAnalyzers.dll" />
+    <AssemblyMetadata Include="RoslynDirectory" Value="$([MSBuild]::EnsureTrailingSlash('$(MSBuildExtensionsPath)'))Roslyn/bincore/" />
+  </ItemGroup>
+
+</Project>

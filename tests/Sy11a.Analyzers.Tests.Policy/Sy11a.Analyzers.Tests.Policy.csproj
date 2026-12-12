@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <!-- #1127: the test files keep the Sy11a.Analyzers.Tests namespace (they moved here unchanged). -->
+    <RootNamespace>Sy11a.Analyzers.Tests</RootNamespace>
+    <Sy11aTestTier>large</Sy11aTestTier>
+    <Sy11aTestMemoryMb>4608</Sy11aTestMemoryMb>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="coverlet.MTP" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The shared fixture, helpers and consumer fixtures. A change to the analyzers selects a bucket through this reference chain (affected selection). -->
+    <ProjectReference Include="../Sy11a.Analyzers.Tests.Support/Sy11a.Analyzers.Tests.Support.csproj" />
+    <!-- Sy11a.Metrics travels inside the packed analyzers (the pack tests read its name and dll in the nupkg); no type is used here, so the reference only keeps the build order and the affected selection. -->
+    <ProjectReference Include="../../src/Sy11a.Metrics/Sy11a.Metrics.csproj" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The tier-build helper is internal and unused by the support library, so each bucket that uses it compiles it. -->
+    <Compile Include="../Sy11a.Analyzers.Tests.Support/TierBuilds.cs" Link="Shared/TierBuilds.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The repository files the tests read as text (#1233): the affected selection runs this project when one of them changes, and SYA1004 refuses a read that is not declared here. -->
+    <Sy11aTestRepositoryReads Include="../../src/Sy11a.Analyzers.Architecture/architecture.schema.json" />
+    <Sy11aTestRepositoryReads Include="../../Directory.Packages.props" />
+    <Sy11aTestRepositoryReads Include="../../src/Sy11a.Analyzers/buildTransitive/BannedSymbols.Sy11a.TestProjects.txt" />
+    <Sy11aTestRepositoryReads Include="../../global.json" />
+    <Sy11aTestRepositoryReads Include="../../src/Sy11a.Analyzers/Sy11a.Analyzers.csproj" />
+    <Sy11aTestRepositoryReads Include="../../src/Sy11a.Analyzers/buildTransitive/*" />
+    <Sy11aTestRepositoryReads Include="../../src/Sy11a.Analyzers/policy/*" />
+  </ItemGroup>
+
+</Project>

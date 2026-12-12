@@ -1,0 +1,109 @@
+{
+ "channel-version": "11.0",
+ "latest-release": "11.0.0",
+ "latest-release-date": "2026-11-10",
+ "latest-release-security": false,
+ "latest-runtime": "11.0.0",
+ "latest-sdk": "11.0.100",
+ "support-phase": "active",
+ "release-type": "sts",
+ "eol-date": "2028-05-09",
+ "lifecycle-policy": "https://aka.ms/dotnetcoresupport",
+ "signature": {
+  "expiration": "2027-01-23T19:29:48.3503965+00:00",
+  "file": "releases.json.20261025192948.p7s"
+ },
+ "releases": [
+  {
+   "release-date": "2026-11-10",
+   "release-version": "11.0.0",
+   "security": false,
+   "cve-list": [],
+   "release-notes": "https://github.com/dotnet/core/blob/main/release-notes/11.0/11.0.0/11.0.0.md",
+   "runtime": {
+    "version": "11.0.0",
+    "version-display": "11.0.0",
+    "vs-version": "18.12.2",
+    "vs-mac-version": "",
+    "files": [
+     {
+      "name": "dotnet-apphost-pack-linux-arm.tar.gz",
+      "rid": "linux-arm",
+      "url": "https://builds.dotnet.microsoft.com/dotnet/Runtime/11.0.0/dotnet-apphost-pack-11.0.0-linux-arm.tar.gz",
+      "hash": "aba5b2cc3fb57731da5c2c3e598d7cfa740d15a67752342c80517aaddea4f42db2f0d3143e070b1ef498eded79fd362fee20dacca8efbd92deaed327e439be82"
+     }
+    ]
+   },
+   "sdk": {
+    "version": "11.0.100",
+    "version-display": "11.0.100",
+    "runtime-version": "11.0.0",
+    "vs-version": "18.12.2",
+    "vs-mac-version": "",
+    "vs-support": "",
+    "vs-mac-support": "",
+    "csharp-version": "15.0",
+    "fsharp-version": "11.0",
+    "vb-version": "17.13",
+    "files": [
+     {
+      "name": "dotnet-sdk-linux-arm.tar.gz",
+      "rid": "linux-arm",
+      "url": "https://builds.dotnet.microsoft.com/dotnet/Sdk/11.0.100/dotnet-sdk-11.0.100-linux-arm.tar.gz",
+      "hash": "a53b1fc7e0d509a40fd38ee3df93ec00ae951465d02198ccb9a7d4ead611b1e2627ee2353df6fd1f25595a5596bfd36f38ce249f7b217c432a693a5a9f9c8749"
+     }
+    ]
+   },
+   "sdks": [
+    {
+     "version": "11.0.100",
+     "version-display": "11.0.100",
+     "runtime-version": "11.0.0",
+     "vs-version": "18.12.2",
+     "vs-mac-version": "",
+     "vs-support": "",
+     "vs-mac-support": "",
+     "csharp-version": "15.0",
+     "fsharp-version": "11.0",
+     "vb-version": "17.13",
+     "files": [
+      {
+       "name": "dotnet-sdk-linux-arm.tar.gz",
+       "rid": "linux-arm",
+       "url": "https://builds.dotnet.microsoft.com/dotnet/Sdk/11.0.100/dotnet-sdk-11.0.100-linux-arm.tar.gz",
+       "hash": "a53b1fc7e0d509a40fd38ee3df93ec00ae951465d02198ccb9a7d4ead611b1e2627ee2353df6fd1f25595a5596bfd36f38ce249f7b217c432a693a5a9f9c8749"
+      }
+     ]
+    }
+   ],
+   "aspnetcore-runtime": {
+    "version": "11.0.0",
+    "version-display": "11.0.0",
+    "version-aspnetcoremodule": [
+     "20.0.26296.14"
+    ],
+    "vs-version": "18.12.2",
+    "files": [
+     {
+      "name": "aspnetcore-runtime-linux-arm.tar.gz",
+      "rid": "linux-arm",
+      "url": "https://builds.dotnet.microsoft.com/dotnet/aspnetcore/Runtime/11.0.0/aspnetcore-runtime-11.0.0-linux-arm.tar.gz",
+      "hash": "c0590071311b32f3ca650d539af2206e3c2494e3d918c1581176580a66da5422c65c0e8f7ddc51017bcae3127bbef25ea8517eb16cb354352cba29e826b375f4"
+     }
+    ]
+   },
+   "windowsdesktop": {
+    "version": "11.0.0",
+    "version-display": "11.0.0",
+    "files": [
+     {
+      "name": "windowsdesktop-runtime-win-arm64.exe",
+      "rid": "win-arm64",
+      "url": "https://builds.dotnet.microsoft.com/dotnet/WindowsDesktop/11.0.0/windowsdesktop-runtime-11.0.0-win-arm64.exe",
+      "hash": "3ea03fbaf7281affa959db52299d2dd198879a10d7db1b58ae09246399f421fa51ed7fb45eca4d4742b98f7d34c0a2d9d412cb6707474a2743b32405ce10a965"
+     }
+    ]
+   }
+  }
+ ]
+}

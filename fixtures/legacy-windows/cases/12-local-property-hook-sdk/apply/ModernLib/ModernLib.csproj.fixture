@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk" TreatAsLocalProperty="CustomAfterDirectoryBuildTargets">
+
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <!-- Case 12: TreatAsLocalProperty makes this a local value, so it undoes a global /p:CustomAfterDirectoryBuildTargets (the inject). -->
+    <CustomAfterDirectoryBuildTargets>$(MSBuildThisFileDirectory)LocalHook.targets</CustomAfterDirectoryBuildTargets>
+  </PropertyGroup>
+
+</Project>

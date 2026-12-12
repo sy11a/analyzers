@@ -1,0 +1,36 @@
+// Sy11a.Analyzers banned-symbol list for the small test tier.
+// Consumed by Microsoft.CodeAnalysis.BannedApiAnalyzers (RS0030), which is
+// shipped by Sy11a.Analyzers and set to `error`. The Sy11aAddTestProjectsGlobalConfig
+// target in this folder adds this file to BannedApiAnalyzers' AdditionalFiles for
+// projects whose Sy11aTestTier is `small`. Cumulative (R-022): the medium list
+// (processes, Playwright) applies on top of this list.
+// The Task.Delay overloads that take a TimeProvider stay allowed (R-023).
+
+T:System.Net.Http.HttpClient;Small tests must not touch the network (R-023)
+N:System.Net.Sockets;Small tests must not touch the network (R-023)
+N:Grpc.Net.Client;Small tests must not touch the network (R-023)
+N:Microsoft.AspNetCore.Mvc.Testing;Small tests must not host the application (R-023)
+N:Microsoft.AspNetCore.TestHost;Small tests must not host the application (R-023)
+N:Npgsql;Small tests must not use a database (R-023)
+N:Microsoft.Data.Sqlite;Small tests must not use a database (R-023)
+N:Microsoft.EntityFrameworkCore;Small tests must not use a database (R-023)
+N:DotNet.Testcontainers;Small tests must not use containers (R-023)
+N:Testcontainers;Small tests must not use containers (R-023)
+P:System.DateTime.Now;Small tests must use an injected clock (R-023)
+P:System.DateTime.UtcNow;Small tests must use an injected clock (R-023)
+P:System.DateTime.Today;Small tests must use an injected clock (R-023)
+P:System.DateTimeOffset.Now;Small tests must use an injected clock (R-023)
+P:System.DateTimeOffset.UtcNow;Small tests must use an injected clock (R-023)
+P:System.TimeProvider.System;Small tests must use FakeTimeProvider instead of the system clock (R-023)
+M:System.Threading.Thread.Sleep(System.Int32);Small tests must not sleep or delay without a TimeProvider (R-023)
+M:System.Threading.Thread.Sleep(System.TimeSpan);Small tests must not sleep or delay without a TimeProvider (R-023)
+M:System.Threading.Tasks.Task.Delay(System.Int32);Small tests must use the TimeProvider overloads of Task.Delay (R-023)
+M:System.Threading.Tasks.Task.Delay(System.Int32,System.Threading.CancellationToken);Small tests must use the TimeProvider overloads of Task.Delay (R-023)
+M:System.Threading.Tasks.Task.Delay(System.TimeSpan);Small tests must use the TimeProvider overloads of Task.Delay (R-023)
+M:System.Threading.Tasks.Task.Delay(System.TimeSpan,System.Threading.CancellationToken);Small tests must use the TimeProvider overloads of Task.Delay (R-023)
+M:System.Environment.GetEnvironmentVariable(System.String);Small tests must not touch process-global state (R-023)
+M:System.Environment.GetEnvironmentVariable(System.String,System.EnvironmentVariableTarget);Small tests must not touch process-global state (R-023)
+M:System.Environment.SetEnvironmentVariable(System.String,System.String);Small tests must not touch process-global state (R-023)
+M:System.Environment.SetEnvironmentVariable(System.String,System.String,System.EnvironmentVariableTarget);Small tests must not touch process-global state (R-023)
+P:System.Environment.CurrentDirectory;Small tests must not touch process-global state (R-023)
+M:System.IO.Directory.SetCurrentDirectory(System.String);Small tests must not touch process-global state (R-023)

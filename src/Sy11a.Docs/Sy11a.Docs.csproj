@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <RootNamespace>Sy11a.Docs</RootNamespace>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>sy11a-docs</ToolCommandName>
+    <PackageId>Sy11a.Docs</PackageId>
+    <RepositoryUrl>https://github.com/sy11a/sy11a_analyzers</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <Version>0.46.2</Version> <!-- x-release-please-version -->
+    <Description>dotnet tool that checks a repository's AI layer (instruction files, imports, links, sizes, AI config) and reports findings as SARIF.</Description>
+    <GeneratePackageOnBuild>false</GeneratePackageOnBuild>
+    <IsAotCompatible>true</IsAotCompatible>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Markdig" />
+    <PackageReference Include="System.CommandLine" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Sy11a.Gate/Sy11a.Gate.csproj" />
+    <!-- The shared System.CommandLine component of the CLI tools (case 0012, #965). -->
+    <ProjectReference Include="../Sy11a.Cli/Sy11a.Cli.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- the repository-owned settings schema (decision 0010), shipped at the package root so an editor can point $schema at it (case 0009 R-130, slice 4) -->
+    <None Include="../Sy11a.Gate/Settings/sy11a-analyzers.schema.json" Pack="true" PackagePath="/" Visible="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Sy11a.Docs.Tests" />
+    <InternalsVisibleTo Include="Sy11a.Docs.SmallTests" />
+  </ItemGroup>
+
+</Project>

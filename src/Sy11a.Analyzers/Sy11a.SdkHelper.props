@@ -1,0 +1,13 @@
+<Project>
+
+  <!--
+    Shared regex patterns used by Sy11a.Analyzers.csproj (at pack time) and Directory.Build.props
+    (at self-policy build time) to read 'sdk.version' from global.json and the <Version> element
+    from a csproj. Imported before the properties that use them. Not packed (no <None Include> here).
+  -->
+  <PropertyGroup>
+    <Sy11aGlobalJsonSdkVersionRegex>"sdk"\s*:\s*\{[^}]*?"version"\s*:\s*"([^"]+)"</Sy11aGlobalJsonSdkVersionRegex>
+    <Sy11aCsprojVersionRegex>&lt;Version&gt;([^&lt;]+)&lt;/Version&gt;</Sy11aCsprojVersionRegex>
+  </PropertyGroup>
+
+</Project>

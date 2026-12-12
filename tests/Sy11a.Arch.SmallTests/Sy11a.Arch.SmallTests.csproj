@@ -1,0 +1,59 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <Sy11aTestTier>small</Sy11aTestTier>
+    <!-- The load result rows make a FIFO and a second hard link through the shared SpecialFiles' libc LibraryImport
+         (SYSLIB1054), whose source-generated UTF-8 string marshaller is emitted with unsafe constructs; no handwritten unsafe
+         code exists. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="coverlet.MTP" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <!-- The linked helpers keep their Sy11a.Arch.Tests namespace. -->
+    <Using Include="Sy11a.Arch.Tests" />
+    <!-- The linked helpers keep their Sy11a.Gate.Tests namespace. -->
+    <Using Include="Sy11a.Gate.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/Sy11a.Arch/Sy11a.Arch.csproj" />
+    <!-- Sy11a.Arch references these two privately (PrivateAssets="all"), so the tests name them themselves. -->
+    <ProjectReference Include="../../src/Sy11a.Analyzers.Architecture/Sy11a.Analyzers.Architecture.csproj" />
+    <ProjectReference Include="../../src/Sy11a.Metrics/Sy11a.Metrics.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Helpers shared with the Sy11a.Arch.Tests buckets: linked from Sy11a.Arch.Tests.Support, which is never referenced. -->
+    <Compile Include="../Sy11a.Arch.Tests.Support/Sy11a.Arch.Tests/ConsoleCapture.cs" Link="Shared/ConsoleCapture.cs" />
+    <Compile Include="../Sy11a.Gate.Tests/LinkLab.cs" Link="Shared/LinkLab.cs" />
+    <Compile Include="../Sy11a.Gate.Tests/TestLinks.cs" Link="Shared/TestLinks.cs" />
+    <Compile Include="../Sy11a.Gate.Tests/SpecialFiles.cs" Link="Shared/SpecialFiles.cs" />
+    <Compile Include="../Sy11a.Gate.Tests/ReportRefusal.cs" Link="Shared/ReportRefusal.cs" />
+    <Compile Include="../Sy11a.Arch.Tests.Support/Sy11a.Arch.Tests/ConsoleCollection.cs" Link="Shared/ConsoleCollection.cs" />
+    <Compile Include="../Sy11a.Arch.Tests.Support/Sy11a.Arch.Tests/Draft.cs" Link="Shared/Draft.cs" />
+    <Compile Include="../Sy11a.Arch.Tests.Support/Sy11a.Arch.Tests/InMemorySolution.cs" Link="Shared/InMemorySolution.cs" />
+    <Compile Include="../Sy11a.Arch.Tests.Support/Sy11a.Arch.Tests/ProjectSpec.cs" Link="Shared/ProjectSpec.cs" />
+    <Compile Include="../Sy11a.Arch.Tests.Support/Sy11a.Arch.Tests/ReportHarness.cs" Link="Shared/ReportHarness.cs" />
+    <Compile Include="../Sy11a.Arch.Tests.Support/Sy11a.Arch.Tests/RulePassHarness.cs" Link="Shared/RulePassHarness.cs" />
+    <Compile Include="../Sy11a.Arch.Tests.Support/Sy11a.Arch.Tests/SourceFile.cs" Link="Shared/SourceFile.cs" />
+    <Compile Include="../Sy11a.Analyzers.SmallTests/FixClauseContract.cs" Link="Shared/FixClauseContract.cs" />
+    <Compile Include="../Sy11a.Arch.Tests.Support/Sy11a.Arch.Tests/TempDirectory.cs" Link="Shared/TempDirectory.cs" />
+    <Compile Include="../Sy11a.Arch.Tests.Support/Sy11a.Arch.Tests/ManifestReadRefusal.cs" Link="Shared/ManifestReadRefusal.cs" />
+    <Compile Include="../Sy11a.Gate.Tests/TargetLinkRepository.cs" Link="Shared/TargetLinkRepository.cs" />
+    <Compile Include="../Sy11a.Gate.Tests/NoRepositoryRoot.cs" Link="Shared/NoRepositoryRoot.cs" />
+    <!-- #1481: the fd 0 probe of the stdin rows, shared with Sy11a.Gate.ProcessTests (no process type: the fake jscpd starts
+         through JscpdRunner). -->
+    <Compile Include="../Sy11a.Gate.ProcessTests/StandardInputProbe.cs" Link="Shared/StandardInputProbe.cs" />
+  </ItemGroup>
+
+</Project>

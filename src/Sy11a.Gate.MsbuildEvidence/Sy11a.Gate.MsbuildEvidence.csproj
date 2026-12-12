@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <RootNamespace>Sy11a.Gate.MsbuildEvidence</RootNamespace>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Compile-only: the SDK's own MSBuild (18.12.x) supplies Microsoft.Build and
+         Microsoft.Build.Framework at run time, so no second copy of either is ever
+         copied next to the replay dll. The locator ships its own assembly and must
+         be present at run time (it is the API the replay calls before loading
+         Microsoft.Build, and unlike the contract assemblies it must be in the
+         tool's runtime closure). -->
+    <PackageReference Include="Microsoft.Build" ExcludeAssets="runtime" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.Build.Framework" ExcludeAssets="runtime" PrivateAssets="all" />
+    <!-- Microsoft.NET.StringTools rides along as a dependency of Microsoft.Build.Framework
+         18.12.2; the locator's MSBL001 check rejects a copy-local copy of it, and the
+         SDK's own MSBuild loads it at run time. -->
+    <PackageReference Include="Microsoft.NET.StringTools" ExcludeAssets="runtime" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.Build.Locator" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Sy11a.Gate/Sy11a.Gate.csproj" />
+    <!-- BuildEvidence and the BuildEvidence record shapes live with the logger; the
+         replay reads a binlog and feeds the same logger the dotnet build would have
+         loaded, so the produced build-evidence.json equals, with paths normalised, the
+         one a build where -logger:Sy11a.Gate.BuildLogger.Sy11aBuildLogger,... ran
+         writes. -->
+    <ProjectReference Include="../Sy11a.Gate.BuildLogger/Sy11a.Gate.BuildLogger.csproj" />
+  </ItemGroup>
+
+</Project>

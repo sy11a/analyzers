@@ -1,0 +1,394 @@
+# The architecture of sy11a_analyzers (case 0003). Drafted by `sy11a-arch init`, then structured.
+# Shared libraries at the bottom, the analyzers that run inside the compiler, and four tools on top. Each tool
+# depends downward only: entry point -> command layer -> its own core -> shared libraries.
+version: 1
+style: tools-over-shared-libraries
+layers:
+  # Shared libraries
+  Metrics:
+    namespaces: ["Sy11a.Metrics"]
+  Gate:
+    namespaces: ["Sy11a.Gate"]
+  GateAffected:
+    namespaces: ["Sy11a.Gate.Affected"]
+  # how a gate starts git safely: full path from PATH, repository root, inherited-variable strip (#794);
+  # #951: the same rules resolve every program a gate starts by name (bwrap, tar, docker);
+  # #961: SandboxProgramTrust adds the ownership check to those named programs (root-owned file and directory chains, no group/world-write);
+  # it also resolves the dotnet host the tools start (DotnetHost, the runtime root — no PATH)
+  GateGitProcess:
+    namespaces: ["Sy11a.Gate.GitProcess"]
+  # the link-safe walk of a path under a repository root, and the report write on top of it (#794)
+  GateFileTree:
+    namespaces: ["Sy11a.Gate.FileTree"]
+  # gate.json loader and workspace safety checks (case 0006), shared by sy11a-lint and (later) sy11a-arch
+  GateWorkspace:
+    namespaces: ["Sy11a.Gate.Workspace"]
+  # the sy11a-analyzers.json loader of decision 0010, shared by sy11a-docs and sy11a-git;
+  # the view of one commit's settings file, shared by sy11a-git and sy11a-deps (#975)
+  GateSettings:
+    namespaces: ["Sy11a.Gate.Settings"]
+  # verdicts of case 0006: the file, symbol identity and body hash, shared by sy11a-lint and sy11a-arch
+  GateVerdicts:
+    namespaces: ["Sy11a.Gate.Verdicts"]
+  # the variant counters of case 0006 (census, per-file habit): syntax only, shared by sy11a-lint
+  GateVariants:
+    namespaces: ["Sy11a.Gate.Variants"]
+  GateBuildLogger:
+    namespaces: ["Sy11a.Gate.BuildLogger"]
+  # the binlog replay of case 0006 (msbuild mode); the only layer with the Microsoft.Build edge, review 2026-10-18
+  GateMsbuildEvidence:
+    namespaces: ["Sy11a.Gate.MsbuildEvidence"]
+  # the shared System.CommandLine component of the CLI tools (case 0012, #965):
+  # the root command and the check command's option and argument construction
+  Cli:
+    namespaces: ["Sy11a.Cli"]
+  # Analyzers, loaded into the compiler (netstandard2.0)
+  PolicyAnalyzer:
+    namespaces: ["Sy11a.Analyzers.Policy"]
+  GateAnalyzers:
+    namespaces: ["Sy11a.Analyzers.Suppressors", "Sy11a.Analyzers.TestGate"]
+  ArchitectureAnalyzer:
+    namespaces: ["Sy11a.Analyzers.Architecture"]
+  ArchitectureRules:
+    namespaces: ["Sy11a.Analyzers.Architecture.Rules"]
+  ArchitectureManifest:
+    namespaces: ["Sy11a.Analyzers.Architecture.Manifest"]
+  # The package's precompiled MSBuild task (#1368), loaded into MSBuild (netstandard2.0)
+  AnalyzersTasks:
+    namespaces: ["Sy11a.Analyzers.Tasks"]
+  # sy11a-lint
+  LintEntry:
+    namespaces: ["Sy11a.Lint"]
+  LintCli:
+    namespaces: ["Sy11a.Lint.Cli"]
+  # the trusted check pipeline behind `check` and profile mode
+  LintCheck:
+    namespaces: ["Sy11a.Lint.Check"]
+  # profile mode (--changed --workspace): gate.json and the profile report
+  LintCliProfile:
+    namespaces: ["Sy11a.Lint.Cli.Profile"]
+  LintReport:
+    namespaces: ["Sy11a.Lint.Report"]
+  # sy11a-test
+  TestCli:
+    namespaces: ["Sy11a.Test.Cli"]
+  TestMutation:
+    namespaces: ["Sy11a.Test.Mutation"]
+  TestCore:
+    namespaces: ["Sy11a.Test"]
+  # sy11a-arch
+  ArchEntry:
+    namespaces: ["Sy11a.Arch"]
+  ArchCli:
+    namespaces: ["Sy11a.Arch.Cli"]
+  # #1369 S2b: the sandboxed load child (the hidden `__load` subcommand): the one place of the tool that loads MSBuild,
+  # MSBuildLocator and MSBuildWorkspace; the parent rebuilds the Solution from the child's validated result
+  ArchLoadChild:
+    namespaces: ["Sy11a.Arch.Cli.Load.Child"]
+  # #1369 S2b: the generator replay of the rebuilt Solution, a compiler extension of its own (netstandard2.0)
+  ArchGeneratorReplay:
+    namespaces: ["Sy11a.Arch.GeneratorReplay"]
+  ArchPack:
+    namespaces: ["Sy11a.Arch.Pack"]
+  # The pattern-catalog loader (case 0005 R-020, R-021, plan Q1).
+  ArchCatalog:
+    namespaces: ["Sy11a.Arch.Catalog"]
+  # sy11a-git: the gate for branches, commits and pull requests (case 0010).
+  # The layers of the rules, the inputs and the release-please port join this
+  # list when the slice that writes their code lands.
+  GitEntry:
+    namespaces: ["Sy11a.Git"]
+  GitCli:
+    namespaces: ["Sy11a.Git.Cli"]
+  # The change under check and the read-only git reader (case 0010).
+  GitInputs:
+    namespaces: ["Sy11a.Git.Inputs"]
+  # The rules of the gate and the runner that decides what could be checked (case 0010).
+  GitRules:
+    namespaces: ["Sy11a.Git.Rules"]
+  # The 'git' section of the repository-owned settings file (case 0010 R-020).
+  GitSettings:
+    namespaces: ["Sy11a.Git.Settings"]
+  # the release-please port: the conventional-commits parser and, later, the
+  # pre-processing of release-please (case 0010 M1)
+  GitReleasePlease:
+    namespaces: ["Sy11a.Git.ReleasePlease"]
+  # sy11a-opsec: the gate for protected names, secrets and engagement data (case 0013).
+  OpsecEntry:
+    namespaces: ["Sy11a.Opsec"]
+  OpsecCli:
+    namespaces: ["Sy11a.Opsec.Cli"]
+  # The index entries, the protected list and the blobs the gate scans, read-only.
+  OpsecInputs:
+    namespaces: ["Sy11a.Opsec.Inputs"]
+  # The rules of the gate and the matcher that finds protected fragments.
+  OpsecRules:
+    namespaces: ["Sy11a.Opsec.Rules"]
+  # sy11a-deps: the gate for known vulnerabilities in dependencies and the platform (case 0011).
+  # the offline mirror of the advisory and release sources: the one layer
+  # that uses the network (by convention; the manifest does not deny
+  # System.Net to the other Deps layers)
+  DepsMirror:
+    namespaces: ["Sy11a.Deps.Mirror"]
+  DepsEntry:
+    namespaces: ["Sy11a.Deps"]
+  DepsCli:
+    namespaces: ["Sy11a.Deps.Cli"]
+  # The repository and the host the gate reads, read-only.
+  # The shared path and token helpers of the Gate component are read
+  # here too (the tree listing's paths, the literal import's tokens).
+  DepsInputs:
+    namespaces: ["Sy11a.Deps.Inputs"]
+  # The rules and the text the report shows for them.
+  DepsRules:
+    namespaces: ["Sy11a.Deps.Rules"]
+  # sy11a-docs
+  DocsEntry:
+    namespaces: ["Sy11a.Docs"]
+  DocsCli:
+    namespaces: ["Sy11a.Docs.Cli"]
+  DocsRepository:
+    namespaces: ["Sy11a.Docs.Repository"]
+  # The rules of the gate and the text the report shows for them (case 0009).
+  DocsRules:
+    namespaces: ["Sy11a.Docs.Rules"]
+  # The Markdown of the AI items: frontmatter, imports, links, headings, code spans (case 0009 R-130).
+  DocsMarkdown:
+    namespaces: ["Sy11a.Docs.Markdown"]
+  # The catalog generator
+  CatalogCli:
+    namespaces: ["Sy11a.Catalog.Cli"]
+  CatalogAnalysis:
+    namespaces: ["Sy11a.Catalog.Analysis"]
+  CatalogCore:
+    namespaces: ["Sy11a.Catalog", "Sy11a.Catalog.Model"]
+  # The shared test support of the lint's suites (case 0012, the e2e split): the helpers the consumers call into
+  # instead of compiling their own copy. It is a layer and not a test project (review 2026-11-03): the
+  # support library carries no test project marker, so the architecture analyzer judges it against this manifest and
+  # the shape analyzer does not read it as a test application.
+  LintSupport:
+    namespaces: ["Sy11a.Lint.Tests", "Sy11a.Lint.EndToEndTests"]
+  # The shared test support of the arch's four test buckets (#1127): the helpers and fixtures the buckets call into. Like
+  # LintSupport it is a layer and not a test project: the library carries no test project marker, so the architecture
+  # analyzer judges it against this manifest.
+  ArchTestSupport:
+    namespaces: ["Sy11a.Arch.Tests"]
+  # The shared test support of the analyzer package's three test buckets (#1127): the package fixture and the consumer
+  # helpers the buckets call into; the run-scoped pack feed (#1128) lives in the Lint e2e support the buckets reference.
+  # A layer and not a test project, like the two above.
+  AnalyzersTestSupport:
+    namespaces: ["Sy11a.Analyzers.Tests"]
+  # Assembly attributes
+  Global:
+    namespaces: ["<global>"]
+sets:
+  roslyn-compiler:
+    allow: ["N:Microsoft.CodeAnalysis", "N:Microsoft.CodeAnalysis.CSharp", "N:Microsoft.CodeAnalysis.CSharp.Syntax", "N:Microsoft.CodeAnalysis.Diagnostics", "N:Microsoft.CodeAnalysis.Operations", "N:Microsoft.CodeAnalysis.Text"]
+rules:
+  # Shared libraries
+  - from: Metrics
+    to: ["@dotnet-host", "N:Microsoft.CodeAnalysis", "N:Microsoft.CodeAnalysis.Operations", "N:Microsoft.CodeAnalysis.Text"]
+    principle: shared-library
+  - from: ArchGeneratorReplay
+    to: ["@dotnet-host", "N:Microsoft.CodeAnalysis", "N:Microsoft.CodeAnalysis.Text"]
+    principle: shared-library
+  - from: Gate
+    to: ["@dotnet-host", "N:System.Collections.Frozen", "N:System.Security", "N:System.Text.Encodings.Web", GateFileTree, GateGitProcess]
+    principle: shared-library
+  - from: GateAffected
+    to: ["@dotnet-host", "N:System.Security", Gate, GateGitProcess]
+    principle: shared-library
+  - from: GateGitProcess
+    to: ["@dotnet-host", GateFileTree]
+    principle: shared-library
+  - from: GateFileTree
+    to: ["@dotnet-host"]
+    principle: shared-library
+  - from: GateWorkspace
+    to: ["@dotnet-host", "N:System.Collections.Frozen", "N:System.Text.Json", "N:System.Text.Json.Serialization", Gate, GateAffected]
+    principle: shared-library
+  - from: GateSettings
+    to: ["@dotnet-host", "N:System.Text.Json", Gate, GateGitProcess]
+    principle: shared-library
+  - from: GateVerdicts
+    to: ["@dotnet-host", roslyn-compiler, "N:YamlDotNet.Core", "N:YamlDotNet.RepresentationModel"]
+    principle: shared-library
+  - from: GateVariants
+    to: ["@dotnet-host", roslyn-compiler]
+    principle: shared-library
+  - from: GateBuildLogger
+    to: ["@dotnet-host", "N:Microsoft.Build.Framework", "N:System.Collections.Frozen", Gate]
+    principle: shared-library
+  - from: GateMsbuildEvidence
+    to: ["@dotnet-host", "N:Microsoft.Build.Logging", "N:Microsoft.Build.Locator", Gate, GateBuildLogger]
+    principle: shared-library
+  - from: Cli
+    to: ["@dotnet-host", "N:System.CommandLine"]
+    principle: shared-library
+  # Analyzers: the compiler API and the shared metric code, nothing from the tools
+  - from: PolicyAnalyzer
+    to: ["@dotnet-host", roslyn-compiler, Metrics]
+    principle: analyzer-isolation
+  - from: GateAnalyzers
+    to: ["@dotnet-core", roslyn-compiler]
+    principle: analyzer-isolation
+  - from: ArchitectureAnalyzer
+    to: ["@dotnet-core", roslyn-compiler, ArchitectureRules, ArchitectureManifest, Metrics]
+    principle: analyzer-isolation
+  - from: ArchitectureRules
+    to: ["@dotnet-host", roslyn-compiler, ArchitectureManifest]
+    principle: analyzer-isolation
+  - from: AnalyzersTasks
+    to: ["@dotnet-host", "N:Microsoft.Build.Framework", Metrics]
+    principle: analyzer-isolation
+  - from: ArchitectureManifest
+    to: ["@dotnet-host", "N:Microsoft.CodeAnalysis.Text", "N:YamlDotNet.Core", "N:YamlDotNet.Core.Events", "N:YamlDotNet.RepresentationModel"]
+    principle: analyzer-isolation
+  # Tools: entry point -> commands -> core -> shared libraries
+  - from: LintEntry
+    to: ["@dotnet-host", "N:System.CommandLine", LintCli]
+    principle: tool-layering
+  - from: LintCli
+    to: ["@dotnet-host", "N:System.CommandLine", "N:System.Security", LintCheck, LintCliProfile, LintReport, Gate, GateAffected, GateFileTree, GateWorkspace, Cli]
+    principle: tool-layering
+  - from: LintCheck
+    to: ["@dotnet-host", "N:System.Collections.Frozen", "N:System.Security", GateMsbuildEvidence, LintReport, Gate, GateAffected, GateWorkspace]
+    principle: tool-layering
+  - from: LintCliProfile
+    to: ["@dotnet-host", "N:System.Collections.Frozen", LintCheck, LintReport, Gate, GateAffected, GateWorkspace, GateVerdicts, GateVariants]
+    principle: tool-layering
+  # the report layer reads the gate's one libc stat (the private root's chain check, #1074), and the one EF-migration
+  # file-name check (EfMigrationFileName), a class the shared library Sy11a.Metrics owns and this project reads
+  # through a project reference (#645)
+  - from: LintReport
+    to: ["@dotnet-host", "N:System.Formats.Asn1", "N:System.Security", "N:System.Xml", "N:System.Xml.Linq", Gate, GateAffected, GateFileTree, Metrics]
+    principle: tool-layering
+  - from: TestCli
+    to: ["@dotnet-host", roslyn-compiler, "N:System.CommandLine", "N:System.Security", "N:System.Xml", "N:System.Xml.Linq", ArchitectureManifest, TestMutation, TestCore, Gate, GateAffected, GateGitProcess, GateFileTree, Cli]
+    principle: tool-layering
+  - from: TestMutation
+    to: ["@dotnet-host", roslyn-compiler, ArchitectureManifest, TestCore, Gate, GateAffected]
+    principle: tool-layering
+  - from: TestCore
+    to: ["@dotnet-host", roslyn-compiler, "N:System.Security", "N:System.Xml", "N:System.Xml.Linq", Metrics, Gate, GateAffected]
+    principle: tool-layering
+  - from: ArchEntry
+    to: ["@dotnet-host", "N:System.CommandLine", ArchCli, ArchLoadChild, ArchPack]
+    principle: tool-layering
+  # #1369 S2b: the parent reads the solution file itself (the load result's completeness check) with the pure parser
+  # Roslyn's MSBuildWorkspace uses, Microsoft.VisualStudio.SolutionPersistence (no MSBuild runs)
+  - from: ArchCli
+    to: ["@dotnet-host", roslyn-compiler, "N:Microsoft.VisualStudio.SolutionPersistence", "N:Microsoft.VisualStudio.SolutionPersistence.Model", "N:Microsoft.VisualStudio.SolutionPersistence.Serializer", "N:System.CommandLine", "N:System.Formats.Tar", "N:System.Security", ArchitectureAnalyzer, ArchitectureRules, ArchitectureManifest, Metrics, ArchGeneratorReplay, Gate, GateAffected, GateFileTree, GateWorkspace, GateVerdicts, GateGitProcess, Cli]
+    principle: tool-layering
+  # #1369 S2b: only the load child may reference Microsoft.Build* and Microsoft.CodeAnalysis.MSBuild; it runs in the
+  # build sandbox and hands the parent data only (the load result)
+  - from: ArchLoadChild
+    to: ["@dotnet-host", roslyn-compiler, "N:Microsoft.Build.Construction", "N:Microsoft.Build.Evaluation", "N:Microsoft.Build.Exceptions", "N:Microsoft.Build.Locator", "N:Microsoft.CodeAnalysis.MSBuild", ArchCli, Gate, GateGitProcess]
+    principle: tool-layering
+  - from: ArchPack
+    to: ["@dotnet-host", roslyn-compiler, "N:Microsoft.CodeAnalysis.FindSymbols", "N:System.CommandLine", "N:System.CommandLine.Parsing", ArchitectureAnalyzer, ArchitectureRules, ArchitectureManifest, Gate, GateAffected, ArchCli, ArchCatalog]
+    principle: tool-layering
+  # Catalog loader's dependencies (case 0005 R-020): YamlDotNet + JsonSchema.Net.
+  - from: ArchCatalog
+    to: ["@dotnet-host", "N:Json.Pointer", "N:Json.Schema", "N:YamlDotNet.Core", "N:YamlDotNet.RepresentationModel"]
+    principle: tool-layering
+  # sy11a-git (case 0010): the gate for branches, commits and pull requests.
+  - from: GitEntry
+    to: ["@dotnet-host", "N:System.CommandLine", GitCli]
+    principle: tool-layering
+  - from: GitCli
+    to: ["@dotnet-host", "N:System.CommandLine", GitInputs, GitRules, GitSettings, Gate, GateAffected, GateSettings, Cli]
+    principle: tool-layering
+  - from: GitInputs
+    to: ["@dotnet-host", Gate, GateAffected]
+    principle: tool-layering
+  - from: GitRules
+    to: ["@dotnet-host", "N:System.Xml", "N:System.Xml.Linq", GitInputs, GitReleasePlease, GitSettings, Gate, GateSettings]
+    principle: tool-layering
+  - from: GitSettings
+    to: ["@dotnet-host", Gate, GateSettings]
+    principle: tool-layering
+  - from: GitReleasePlease
+    to: ["@dotnet-host"]
+    principle: tool-layering
+  # sy11a-opsec (case 0013): the gate for protected names, secrets and engagement data.
+  # The entry hands the whole run to the shared CLI entry point (ToolEntry), so it reads
+  # the Cli layer beside its own command line.
+  - from: OpsecEntry
+    to: ["@dotnet-host", OpsecCli, Cli]
+    principle: tool-layering
+  # the settings loader use (R-030): the section is read through the shared GateSettings
+  # machinery, and the view of the index sits in the inputs beside the scan's own reads
+  - from: OpsecCli
+    to: ["@dotnet-host", "N:System.CommandLine", OpsecInputs, OpsecRules, Gate, GateGitProcess, GateSettings, Cli]
+    principle: tool-layering
+  - from: OpsecInputs
+    to: ["@dotnet-host", Gate, GateGitProcess, GateSettings]
+    principle: tool-layering
+  # the exemptions the rules iterate are the allowPaths entries the settings loader read
+  - from: OpsecRules
+    to: ["@dotnet-host", OpsecInputs, Gate, GateSettings]
+    principle: tool-layering
+  # sy11a-deps (case 0011): the gate for known vulnerabilities in dependencies and the platform.
+  - from: DepsEntry
+    to: ["@dotnet-host", "N:System.CommandLine", DepsCli]
+    principle: tool-layering
+  - from: DepsCli
+    to: ["@dotnet-host", "N:System.CommandLine", DepsInputs, DepsRules, DepsMirror, Gate, GateSettings, GateFileTree, Cli]
+    principle: tool-layering
+  - from: DepsInputs
+    to: ["@dotnet-host", "N:System.Xml", Gate, GateGitProcess]
+    principle: tool-layering
+  - from: DepsRules
+    to: ["@dotnet-host", Gate]
+    principle: tool-layering
+  # The mirror (case 0011 R-020): the one layer that uses the network (by
+  # convention; the manifest does not deny System.Net to the other Deps
+  # layers), kept apart from the rules that read what it stores.
+  # The mirror's owner read is the gate's one libc stat (#1042: MirrorOwner, like the
+  # lint's chain check #1074, no second copy of the interop).
+  - from: DepsMirror
+    to: ["@dotnet-host", "N:System.Text.Json", Gate, GateFileTree]
+    principle: tool-layering
+  - from: DocsEntry
+    to: ["@dotnet-host", "N:System.CommandLine", DocsCli]
+    principle: tool-layering
+  - from: DocsCli
+    to: ["@dotnet-host", "N:System.CommandLine", Gate, GateSettings, DocsRepository, DocsRules, Cli]
+    principle: tool-layering
+  - from: DocsRepository
+    to: ["@dotnet-host", Gate, GateGitProcess, GateSettings, GateFileTree]
+    principle: tool-layering
+  - from: DocsRules
+    to: ["@dotnet-host", Gate, DocsRepository, DocsMarkdown]
+    principle: tool-layering
+  - from: DocsMarkdown
+    to: ["@dotnet-host", "N:Markdig", "N:Markdig.Helpers", "N:Markdig.Syntax", "N:Markdig.Syntax.Inlines", "N:System.Text.RegularExpressions"]
+    principle: tool-layering
+  - from: CatalogCli
+    to: ["@dotnet-host", "N:Microsoft.CodeAnalysis", "N:Microsoft.CodeAnalysis.Diagnostics", "N:System.CommandLine", "N:System.Security", "N:System.Text.Encodings.Web", "N:System.Xml", "N:System.Xml.Linq", CatalogAnalysis, CatalogCore, GateFileTree, GateGitProcess]
+    principle: tool-layering
+  # Gate: GateEnvironment's closed allowlist for the catalog's dotnet children (#1219, ruling 5 of the 2026-11-08 regroup).
+  - from: CatalogAnalysis
+    to: ["@dotnet-host", "N:Microsoft.CodeAnalysis", "N:Microsoft.CodeAnalysis.CodeFixes", "N:Microsoft.CodeAnalysis.Diagnostics", "N:System.Runtime.Loader", "N:System.Security", "N:System.Xml", "N:System.Xml.Linq", CatalogCore, Gate, GateGitProcess]
+    principle: tool-layering
+  - from: CatalogCore
+    to: ["@dotnet-host"]
+    principle: tool-layering
+  # The lint's test support: the .NET host, xunit, the SARIF schema, the gate's process helper and the lint's own
+  # report and profile namespaces (PolicyRoot reads the internal policy closure). The layer's own two namespaces are
+  # allowed too (R-003): the e2e helpers (Sy11a.Lint.EndToEndTests) call into the shared helpers (Sy11a.Lint.Tests).
+  # The xunit pattern is a subtree: the helpers throw Xunit.Sdk.FailException, not only the types of Xunit itself.
+  # Nothing else.
+  - from: LintSupport
+    to: ["@dotnet-host", "N:Xunit.*", "N:Json.Schema", Gate, LintReport, LintCliProfile, LintSupport]
+    principle: support-layer
+  - from: AnalyzersTestSupport
+    to: ["@dotnet-host", "N:Xunit.*", "N:System.Xml.Linq", LintSupport]
+    principle: support-layer
+  - from: ArchTestSupport
+    to: ["@dotnet-host", roslyn-compiler, "N:Xunit.*", "N:System.CommandLine", "N:Microsoft.CodeAnalysis.Emit", ArchEntry, ArchCli, ArchPack, ArchitectureRules, ArchitectureManifest, Gate, GateAffected, GateWorkspace, LintSupport]
+    principle: support-layer
+  - from: Global
+    to: ["@dotnet-core"]
+    principle: assembly-attributes

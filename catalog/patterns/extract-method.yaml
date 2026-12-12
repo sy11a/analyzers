@@ -1,0 +1,22 @@
+id: extract-method
+kind: refactoring
+source:
+  name: Refactoring catalog, Extract Function
+  url: https://refactoring.com/catalog/extractFunction.html
+text:
+  why: A long method with many branches is costly to read and test; a block that does one thing can have a name and be tested alone.
+  do: "decimal total = Subtotal(order) + Shipping(order);"
+  not: "decimal total = 0; foreach (var line in order.Lines) { /* 40 lines of pricing and shipping */ }"
+smell:
+  - rule: SYA0101
+  - rule: SYA0102
+operation:
+  - mechanical: extract-method
+  - worker: give the new method a name that says what it does, and give its parameters names that fit
+effect_on_metrics:
+  cyclomatic: down
+  maintainability: up
+  class_coupling: same
+  depth: same
+  clones: same
+verify: [build, tests, arch-check, no-new-clone]

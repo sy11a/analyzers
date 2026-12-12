@@ -1,0 +1,816 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <RootNamespace>Sy11a.Lint</RootNamespace>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>sy11a-lint</ToolCommandName>
+    <PackageId>Sy11a.Lint</PackageId>
+    <RepositoryUrl>https://github.com/sy11a/sy11a_analyzers</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <Version>0.46.2</Version> <!-- x-release-please-version -->
+    <Description>dotnet tool that builds a solution and reports analyzer findings as SARIF.</Description>
+    <GeneratePackageOnBuild>false</GeneratePackageOnBuild>
+    <!-- No libc import is declared here: UnixIdentity's passwd/group reads
+         moved to Sy11a.Gate with the packages root's trust check (#1369 S3-1,
+         #1426), so the gate declares every libc import once. -->
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <Sy11aCsprojPath>$(MSBuildThisFileDirectory)/../Sy11a.Analyzers/Sy11a.Analyzers.csproj</Sy11aCsprojPath>
+    <Sy11aCsprojVersionRegex>&lt;Version&gt;([^&lt;]+)&lt;/Version&gt;</Sy11aCsprojVersionRegex>
+    <Sy11aPackageVersion>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText($(Sy11aCsprojPath))), $(Sy11aCsprojVersionRegex)).Groups[1].Value)</Sy11aPackageVersion>
+  </PropertyGroup>
+
+  <!-- R-023 + maintainer 2026-10-16: the policy closure the inject loads in profile
+       mode. Five packages, their exact versions (read from Directory.Packages.props
+       and stripped of the [ ] floating-range markers), the SHA-256 of every file
+       the inject will load (every file under each third-party package's
+       analyzers/ folder - including *.resources.dll, not just *.dll; the six
+       Sy11a.Analyzers analyzers/dotnet/cs files; and the buildTransitive folder
+       under Sy11a.Analyzers - the globalconfigs, banned lists, props/targets,
+       and the generated Sy11a.Analyzers.Generated.props). The closure is written
+       to $(BaseIntermediateOutputPath)$(Configuration)/policy-closure.txt as one line per item, in
+       the form "package <id> <version>" or "<tag> <id> <relative-path> <sha256>"
+       (single-space separator; the hash is UPPER-case hex from
+       GetFileHash and lower-cased by PolicyClosure.Parse), and embedded
+       as the resource Sy11a.Lint.policy-closure.txt. PolicyClosure.Parse
+       reads it line by line. -->
+  <PropertyGroup>
+    <_Sy11aDirectoryPackagesPropsPath>$(MSBuildThisFileDirectory)/../../Directory.Packages.props</_Sy11aDirectoryPackagesPropsPath>
+    <_Sy11aDirectoryPackagesProps>$([System.IO.File]::ReadAllText($(_Sy11aDirectoryPackagesPropsPath)))</_Sy11aDirectoryPackagesProps>
+    <_Sy11aPackageVersionRegexMeziantou>Include="Meziantou\.Analyzer"[^>]*?Version="\[([^\]]+)\]"</_Sy11aPackageVersionRegexMeziantou>
+    <_Sy11aPackageVersionRegexVSThreading>Include="Microsoft\.VisualStudio\.Threading\.Analyzers"[^>]*?Version="\[([^\]]+)\]"</_Sy11aPackageVersionRegexVSThreading>
+    <_Sy11aPackageVersionRegexRoslynator>Include="Roslynator\.Analyzers"[^>]*?Version="\[([^\]]+)\]"</_Sy11aPackageVersionRegexRoslynator>
+    <_Sy11aPackageVersionRegexBannedApi>Include="Microsoft\.CodeAnalysis\.BannedApiAnalyzers"[^>]*?Version="\[([^\]]+)\]"</_Sy11aPackageVersionRegexBannedApi>
+    <_Sy11aClosureVersionMeziantou>$([System.Text.RegularExpressions.Regex]::Match($(_Sy11aDirectoryPackagesProps), $(_Sy11aPackageVersionRegexMeziantou)).Groups[1].Value)</_Sy11aClosureVersionMeziantou>
+    <_Sy11aClosureVersionVSThreading>$([System.Text.RegularExpressions.Regex]::Match($(_Sy11aDirectoryPackagesProps), $(_Sy11aPackageVersionRegexVSThreading)).Groups[1].Value)</_Sy11aClosureVersionVSThreading>
+    <_Sy11aClosureVersionRoslynator>$([System.Text.RegularExpressions.Regex]::Match($(_Sy11aDirectoryPackagesProps), $(_Sy11aPackageVersionRegexRoslynator)).Groups[1].Value)</_Sy11aClosureVersionRoslynator>
+    <_Sy11aClosureVersionBannedApi>$([System.Text.RegularExpressions.Regex]::Match($(_Sy11aDirectoryPackagesProps), $(_Sy11aPackageVersionRegexBannedApi)).Groups[1].Value)</_Sy11aClosureVersionBannedApi>
+    <!-- The five in-tree projects whose build output Sy11a.Analyzers packs under
+         analyzers/dotnet/cs, plus YamlDotNet from the NuGet cache via the
+         package's GeneratePathProperty. The single MSBuild call below invokes
+         Targets="Build" so the projects build (Build) and Build's standard
+         outputs (which include @(TargetPath) - the assembly path per TFM)
+         come back as target outputs, and Properties="Configuration=Release"
+         so the bytes match a Release pack of Sy11a.Analyzers (Release is
+         what `dotnet pack src/Sy11a.Analyzers` produces). A Debug lint
+         build would otherwise embed Debug hashes that no feed package
+         carries, and every profile run would fail with SY-TRUST.
+         BuildInParallel="false" avoids the race the review flagged (the
+         Release instance writes to obj/Release and bin/Release; a parallel
+         build of the same projects with different global properties into
+         the same obj folder would corrupt each other). -->
+    <_Sy11aAnalyzersSiblingCsproj>$(MSBuildThisFileDirectory)/../Sy11a.Analyzers.Suppressors/Sy11a.Analyzers.Suppressors.csproj;$(MSBuildThisFileDirectory)/../Sy11a.Analyzers.TestGate/Sy11a.Analyzers.TestGate.csproj;$(MSBuildThisFileDirectory)/../Sy11a.Analyzers.Policy/Sy11a.Analyzers.Policy.csproj;$(MSBuildThisFileDirectory)/../Sy11a.Analyzers.Architecture/Sy11a.Analyzers.Architecture.csproj;$(MSBuildThisFileDirectory)/../Sy11a.Metrics/Sy11a.Metrics.csproj</_Sy11aAnalyzersSiblingCsproj>
+    <_Sy11aYamlDotNetPath>$(PkgYamlDotNet)/lib/netstandard2.0/YamlDotNet.dll</_Sy11aYamlDotNetPath>
+    <!-- The closure-file path lives at project level (not inside the
+         hash-compute target) so the new EmbeddedResource-registration
+         target below can reference it before the compute target runs.
+         The compute target still owns the WriteLinesToFile that
+         produces this file's contents. -->
+    <_Sy11aClosureFile>$(BaseIntermediateOutputPath)$(Configuration)/policy-closure.txt</_Sy11aClosureFile>
+    <!-- ToolTargets manifest path mirrors _Sy11aClosureFile: same directory, same
+         per-Configuration slice, so the lint release script reads both files
+         next to each other. -->
+    <_Sy11aToolTargetsFile>$(BaseIntermediateOutputPath)$(Configuration)/tool-targets.txt</_Sy11aToolTargetsFile>
+    <!-- The generated AssemblyMetadata .cs file lives at project level
+         (not inside the hash-compute target) so the design-time
+         registration target below can reference it before the compute
+         target runs (and so a design-time build can still include it
+         in Compile). The path mirrors _Sy11aClosureFile: $(IntermediateOutputPath)
+         is not always set at project-level evaluation, so the same
+         $(BaseIntermediateOutputPath)$(Configuration)/$(TargetFramework)/
+         prefix is used. The compute target still owns the WriteLinesToFile
+         that produces this file's contents. -->
+    <_Sy11aGeneratedPropsFile>$(BaseIntermediateOutputPath)$(Configuration)/$(TargetFramework)/Sy11a.Lint.AssemblyMetadata.g.cs</_Sy11aGeneratedPropsFile>
+    <!-- SHA-256 of the YamlDotNet.dll the tool ships and loads
+         at runtime (the net10.0 build - YamlDotNet 18.1.0 ships no
+         net11.0 lib folder, so the net11.0 tool loads the package's own
+         lib/net10.0 copy); written by the compute target below. Sits next
+         to the closure file so the release check reads both in one
+         invocation. One line of lowercase hex; not embedded as a
+         resource (release script is the only consumer). -->
+    <_Sy11aLintYamlDotNetSha256File>$(BaseIntermediateOutputPath)$(Configuration)/lint-yamldotnet.sha256</_Sy11aLintYamlDotNetSha256File>
+    <!-- The package's own lib folder, named explicitly: YamlDotNet 18.1.0 ships
+         lib/net10.0 and no lib/net11.0, so a path derived from $(TargetFramework)
+         would point at a folder the package does not have. -->
+    <_Sy11aYamlDotNetPathNet10>$(PkgYamlDotNet)/lib/net10.0/YamlDotNet.dll</_Sy11aYamlDotNetPathNet10>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="System.CommandLine" />
+    <!-- M4 fix 24: SignedCms decoding of a package's .signature.p7s (author-signature
+         trust for the "no untrusted analyzer" rule). Not in the shared framework. -->
+    <PackageReference Include="System.Security.Cryptography.Pkcs" />
+    <!-- Step 7 (R-080): the lint tool loads YamlDotNet itself for
+         <ws>/verdicts.yaml, so the net11.0 tool ships its own copy.
+         The closure pins the netstandard2.0 copy Sy11a.Analyzers packs
+         (a DIFFERENT file). GeneratePathProperty gives $(PkgYamlDotNet);
+         a dotnet tool package has no NuGet dependencies, so nothing
+         flows to consumers, and the reference is plain so YamlDotNet
+         is in the tool's runtime closure and in the closure of projects
+         that reference Sy11a.Lint. -->
+    <PackageReference Include="YamlDotNet" GeneratePathProperty="true" />
+  </ItemGroup>
+
+  <!-- #472 scope 2: the sixteen (id, version) pairs PackageLocation trusts by
+       location (microsoft.codeanalysis.analyzers 3.3.4 + 3.11.0, humanizer
+       .core 3.0.10, modelcontextprotocol.core 2.1.0 + 2.4.1, microsoft.net.illink
+       .tasks 8.0.26 + 8.0.34 + 10.0.12 + 10.0.13 + 10.0.15 + 11.0.0
+       (#1317; 10.0.6 dropped 2026-11-20, #1328), awssdk.s3 4.0.25.3,
+       awssdk.bedrockruntime 4.0.100.5,
+       opencvsharp4 4.13.0.20260627,
+       xunit.analyzers 2.2.0 + 2.3.0; 2.0.0 + 2.1.0 dropped 2026-11-20, #1280)
+       need to be in the NuGet cache
+       when _Sy11aLintComputeContentHashes runs, so a PackageDownload
+       per pair restores each exact (id, version).
+       Directory.Packages.props uses central package management
+       (ManagePackageVersionsCentrally=true), so PackageDownload carries
+       its Version inline (exact [x] pins; one item per package id, several
+       versions separated by ';', because NuGet rejects duplicate
+       PackageDownload items (NU1505)).
+       _Sy11aTrustedPackage is the iteration list of trust that drives the
+       per-pair existence check and the per-file hash step: one item per
+       pair, Include is <lowercase id>/<version> (the folder below
+       $(NuGetPackageRoot)); PackageId and PackageVersion are the metadata
+       the `trusted <id> <version>` closure line carries. -->
+  <ItemGroup>
+    <PackageDownload Include="Microsoft.CodeAnalysis.Analyzers" Version="[3.3.4];[3.11.0]" />
+    <PackageDownload Include="Humanizer.Core" Version="[3.0.10]" />
+    <PackageDownload Include="ModelContextProtocol.Core" Version="[2.1.0];[2.4.1]" />
+    <PackageDownload Include="Microsoft.NET.ILLink.Tasks" Version="[8.0.26];[8.0.34];[10.0.12];[10.0.13];[10.0.15];[11.0.0]" />
+    <PackageDownload Include="AWSSDK.S3" Version="[4.0.25.3]" />
+    <PackageDownload Include="AWSSDK.BedrockRuntime" Version="[4.0.100.5]" />
+    <PackageDownload Include="OpenCvSharp4" Version="[4.13.0.20260627]" />
+    <PackageDownload Include="xunit.analyzers" Version="[2.2.0];[2.3.0]" />
+    <_Sy11aTrustedPackage Include="microsoft.codeanalysis.analyzers/3.3.4">
+      <PackageId>microsoft.codeanalysis.analyzers</PackageId>
+      <PackageVersion>3.3.4</PackageVersion>
+    </_Sy11aTrustedPackage>
+    <_Sy11aTrustedPackage Include="microsoft.codeanalysis.analyzers/3.11.0">
+      <PackageId>microsoft.codeanalysis.analyzers</PackageId>
+      <PackageVersion>3.11.0</PackageVersion>
+    </_Sy11aTrustedPackage>
+    <_Sy11aTrustedPackage Include="humanizer.core/3.0.10">
+      <PackageId>humanizer.core</PackageId>
+      <PackageVersion>3.0.10</PackageVersion>
+    </_Sy11aTrustedPackage>
+    <_Sy11aTrustedPackage Include="modelcontextprotocol.core/2.1.0">
+      <PackageId>modelcontextprotocol.core</PackageId>
+      <PackageVersion>2.1.0</PackageVersion>
+    </_Sy11aTrustedPackage>
+    <_Sy11aTrustedPackage Include="modelcontextprotocol.core/2.4.1">
+      <PackageId>modelcontextprotocol.core</PackageId>
+      <PackageVersion>2.4.1</PackageVersion>
+    </_Sy11aTrustedPackage>
+    <_Sy11aTrustedPackage Include="microsoft.net.illink.tasks/8.0.26">
+      <PackageId>microsoft.net.illink.tasks</PackageId>
+      <PackageVersion>8.0.26</PackageVersion>
+    </_Sy11aTrustedPackage>
+    <_Sy11aTrustedPackage Include="microsoft.net.illink.tasks/8.0.34">
+      <PackageId>microsoft.net.illink.tasks</PackageId>
+      <PackageVersion>8.0.34</PackageVersion>
+    </_Sy11aTrustedPackage>
+    <_Sy11aTrustedPackage Include="microsoft.net.illink.tasks/10.0.12">
+      <PackageId>microsoft.net.illink.tasks</PackageId>
+      <PackageVersion>10.0.12</PackageVersion>
+    </_Sy11aTrustedPackage>
+    <_Sy11aTrustedPackage Include="microsoft.net.illink.tasks/10.0.13">
+      <PackageId>microsoft.net.illink.tasks</PackageId>
+      <PackageVersion>10.0.13</PackageVersion>
+    </_Sy11aTrustedPackage>
+    <_Sy11aTrustedPackage Include="microsoft.net.illink.tasks/10.0.15">
+      <PackageId>microsoft.net.illink.tasks</PackageId>
+      <PackageVersion>10.0.15</PackageVersion>
+    </_Sy11aTrustedPackage>
+    <_Sy11aTrustedPackage Include="microsoft.net.illink.tasks/11.0.0">
+      <PackageId>microsoft.net.illink.tasks</PackageId>
+      <PackageVersion>11.0.0</PackageVersion>
+    </_Sy11aTrustedPackage>
+    <_Sy11aTrustedPackage Include="awssdk.s3/4.0.25.3">
+      <PackageId>awssdk.s3</PackageId>
+      <PackageVersion>4.0.25.3</PackageVersion>
+    </_Sy11aTrustedPackage>
+    <_Sy11aTrustedPackage Include="awssdk.bedrockruntime/4.0.100.5">
+      <PackageId>awssdk.bedrockruntime</PackageId>
+      <PackageVersion>4.0.100.5</PackageVersion>
+    </_Sy11aTrustedPackage>
+    <_Sy11aTrustedPackage Include="opencvsharp4/4.13.0.20260627">
+      <PackageId>opencvsharp4</PackageId>
+      <PackageVersion>4.13.0.20260627</PackageVersion>
+    </_Sy11aTrustedPackage>
+    <_Sy11aTrustedPackage Include="xunit.analyzers/2.2.0">
+      <PackageId>xunit.analyzers</PackageId>
+      <PackageVersion>2.2.0</PackageVersion>
+    </_Sy11aTrustedPackage>
+    <_Sy11aTrustedPackage Include="xunit.analyzers/2.3.0">
+      <PackageId>xunit.analyzers</PackageId>
+      <PackageVersion>2.3.0</PackageVersion>
+    </_Sy11aTrustedPackage>
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The R-038 EF-migration file-name check has one C# source, in the shared library Sy11a.Metrics (#645): a plain
+         library reference (no OutputItemType="Analyzer", so the analyzer does not run on this build); the Metrics
+         project grants this assembly its internals. The lint must not reference an analyzer project: its dll would
+         ship under tools/ in the tool package and fail the release closure check. -->
+    <ProjectReference Include="../Sy11a.Metrics/Sy11a.Metrics.csproj" />
+    <ProjectReference Include="../Sy11a.Gate/Sy11a.Gate.csproj" />
+    <ProjectReference Include="../Sy11a.Gate.Verdicts/Sy11a.Gate.Verdicts.csproj" />
+    <ProjectReference Include="../Sy11a.Gate.Variants/Sy11a.Gate.Variants.csproj" />
+    <!-- The shared System.CommandLine component of the CLI tools (case 0012, #965). -->
+    <ProjectReference Include="../Sy11a.Cli/Sy11a.Cli.csproj" />
+    <!-- 0006 step 2 T5: the binlog replay lives in its own project so the
+         Microsoft.Build contract assemblies (compile-only here, the SDK
+         supplies them at run time) do not leak into the lint csproj. Only
+         Sy11a.Gate.MsbuildEvidence references Microsoft.Build (and
+         Microsoft.Build.Framework); the locator ships its own runtime
+         assembly and rides along via this normal project reference. -->
+    <ProjectReference Include="../Sy11a.Gate.MsbuildEvidence/Sy11a.Gate.MsbuildEvidence.csproj" />
+    <!-- The BuildLogger dll reaches the tool's output (and so the packed tool) once, through
+         the MsbuildEvidence reference above, which needs its types; a second, Content-typed
+         reference to the same project would copy it again. -->
+    <!-- R-023 step 2 (maintainer 2026-10-16): Sy11a.Analyzers is built first
+         (it owns the generated-props target the lint hashes below, and the
+         closure hash list expects that file to exist). Build-only
+         (ReferenceOutputAssembly="false"): the lint never imports a type
+         from the package; the analyzer assets come in as files on disk in
+         the in-tree project outputs, not as Content items in the tool's
+         build directory. PrivateAssets="all" keeps the package's analyzers
+         and build-transitive assets out of the tool's package. The five
+         sibling producing projects (Suppressors, TestGate, Policy,
+         Architecture, Metrics) are NOT listed here - they are built by the
+         single MSBuild call in the _Sy11aLintComputeContentHashes target,
+         which is the only place that needs the build and the per-TFM
+         assembly path. -->
+    <ProjectReference Include="../Sy11a.Analyzers/Sy11a.Analyzers.csproj"
+                      ReferenceOutputAssembly="false"
+                      Pack="false"
+                      PrivateAssets="all"
+                      Targets="Build" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="sy11a-lint.targets" Pack="true" PackagePath="tools" CopyToOutputDirectory="PreserveNewest" />
+    <!-- 0006 step 2, R-020/R-021: profile-mode inject targets file. Same
+         packing shape as sy11a-lint.targets. 0001 callers pass the
+         lint-targets path; profile mode passes the inject-targets path. -->
+    <None Include="sy11a.inject.targets" Pack="true" PackagePath="tools" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="../../catalog/rules.json">
+      <LogicalName>Sy11a.Lint.rules.json</LogicalName>
+    </EmbeddedResource>
+  </ItemGroup>
+
+  <!-- The policy closure is written to $(_Sy11aClosureFile) by the
+       hash-compute target below. MSBuild embeds EmbeddedResource items
+       as part of AssignTargetPaths; if the item is added too late
+       (e.g. inside a BeforeTargets=CoreCompile target) the resource
+       is silently dropped. This target runs before resource preparation
+       (BeforeTargets="AssignTargetPaths"), so the
+       Sy11a.Lint.policy-closure.txt LogicalName is in the item list
+       when AssignTargetPaths assigns paths. The file's content is
+       produced by _Sy11aLintComputeContentHashes below, which MSBuild
+       invokes later in the same build; by the time the assembly is
+       linked, the file exists on disk. No Inputs or Outputs is set
+       here, so a build that only re-runs the linker still re-runs
+       this target (the closure LogicalName registration must always
+       be present for the embedded resource to ship). The second
+       EmbeddedResource below registers the tool-targets manifest at
+       the same LogicalName the runtime reads (Sy11a.Lint.tool-targets.txt). -->
+  <Target Name="_Sy11aLintRegisterClosureResource"
+          BeforeTargets="AssignTargetPaths">
+    <ItemGroup>
+      <EmbeddedResource Include="$(_Sy11aClosureFile)">
+        <LogicalName>Sy11a.Lint.policy-closure.txt</LogicalName>
+      </EmbeddedResource>
+      <EmbeddedResource Include="$(_Sy11aToolTargetsFile)">
+        <LogicalName>Sy11a.Lint.tool-targets.txt</LogicalName>
+      </EmbeddedResource>
+    </ItemGroup>
+  </Target>
+
+  <!-- A design-time build (e.g. Buildalyzer under Stryker, which sets
+       DesignTimeBuild=true, SkipCompilerExecution=true,
+       ProvideCommandLineArgs=true) must not build the five sibling
+       projects: the inner MSBuild call inherits those global properties,
+       so Buildalyzer attributes the siblings' Csc source files to
+       Sy11a.Lint and Stryker crashes with FileNotFoundException on
+       MakeTypesInternalSuppressor.cs. The hashes the sibling build
+       produces are only needed for a real compile; a design-time build
+       compiles the metadata file the last normal build wrote
+       (_Sy11aLintDesignTimeGeneratedProps below). -->
+  <Target Name="_Sy11aLintComputeContentHashes"
+          BeforeTargets="CoreCompile"
+          Condition="'$(DesignTimeBuild)' != 'true'">
+    <!-- #1369 S4-1b: the folder of each hashed package (the four policy
+         packages and every _Sy11aTrustedPackage pair) is resolved over
+         $(NuGetPackageFolders), the list NuGet writes into nuget.g.props,
+         in that list's order: the first folder where <folder><id>/<version>/
+         holds NuGet's completion marker `.nupkg.metadata` (the file NuGet
+         writes last when it extracts a package and checks before it takes
+         one), as NuGet itself resolves a package (the packages folder
+         first, then the fallback folders); a folder without the marker is
+         a half-extracted or foreign one and is skipped. sy11a-test restores into a
+         per-run packages folder with the host's packages root as a
+         read-only fallback (NUGET_FALLBACK_PACKAGES), and builds with
+         a no-restore build: $(NuGetPackageRoot) is the run folder then, and a
+         warm package stays in the fallback, so a path over
+         $(NuGetPackageRoot) alone would miss it. The ids and versions are
+         the ones hashed before; nothing new is trusted. A package no folder
+         has (with its marker) resolves to the first folder's path, as
+         $(NuGetPackageRoot) gave it before: a missing package there fails
+         the build with the existing SY-MANIFEST errors as before; with one
+         folder (the packages root alone) every path is the one
+         $(NuGetPackageRoot) gave. $(NuGetPackageRoot) is the only folder
+         when $(NuGetPackageFolders) is empty.
+         The folders get a trailing slash (EnsureTrailingSlash): each folder
+         item is added in its own batch, and batches run in the order of
+         first appearance, so the list keeps its order (no property is
+         accumulated across batches: each batch would start from the
+         pre-batch value and keep only the last folder). A folder listed
+         twice counts once: its later candidates share the ItemSpec of the
+         earlier ones and the RemoveDuplicates below drops them. The
+         candidates are every (folder, package) pair, folder-major, so that
+         RemoveDuplicates (it keeps the first item of each ItemSpec, with its
+         metadata) picks the first folder with the marker per package, and
+         the first folder for a package no folder has. The ItemSpec is
+         `<kind>:<id>/<version>` (PackageKey holds `<id>/<version>`), so a
+         trusted pair and a policy package with the same id and version are
+         resolved each on its own and neither drops the other;
+         _Sy11aTrustedResolved turns the trusted ones back into their
+         `<id>/<version>` ItemSpec, the Identity the steps below read. -->
+    <PropertyGroup>
+      <_Sy11aPackageFolderList>$(NuGetPackageFolders)</_Sy11aPackageFolderList>
+      <_Sy11aPackageFolderList Condition="'$(_Sy11aPackageFolderList)' == ''">$(NuGetPackageRoot)</_Sy11aPackageFolderList>
+    </PropertyGroup>
+    <ItemGroup>
+      <_Sy11aPackageFolderSpelled Include="$(_Sy11aPackageFolderList)" />
+    </ItemGroup>
+    <ItemGroup>
+      <_Sy11aPackageFolder Include="$([MSBuild]::EnsureTrailingSlash('%(_Sy11aPackageFolderSpelled.Identity)'))" Condition="'%(_Sy11aPackageFolderSpelled.Identity)' != ''" />
+    </ItemGroup>
+    <ItemGroup>
+      <_Sy11aResolvePackage Include="policy:meziantou.analyzer/$(_Sy11aClosureVersionMeziantou)" Kind="policy" PackageKey="meziantou.analyzer/$(_Sy11aClosureVersionMeziantou)" />
+      <_Sy11aResolvePackage Include="policy:microsoft.visualstudio.threading.analyzers/$(_Sy11aClosureVersionVSThreading)" Kind="policy" PackageKey="microsoft.visualstudio.threading.analyzers/$(_Sy11aClosureVersionVSThreading)" />
+      <_Sy11aResolvePackage Include="policy:roslynator.analyzers/$(_Sy11aClosureVersionRoslynator)" Kind="policy" PackageKey="roslynator.analyzers/$(_Sy11aClosureVersionRoslynator)" />
+      <_Sy11aResolvePackage Include="policy:microsoft.codeanalysis.bannedapianalyzers/$(_Sy11aClosureVersionBannedApi)" Kind="policy" PackageKey="microsoft.codeanalysis.bannedapianalyzers/$(_Sy11aClosureVersionBannedApi)" />
+      <_Sy11aResolvePackage Include="@(_Sy11aTrustedPackage->'trusted:%(Identity)')" Kind="trusted" PackageKey="%(_Sy11aTrustedPackage.Identity)" />
+      <_Sy11aPackageCandidate Include="@(_Sy11aResolvePackage)">
+        <PackageFolder>%(_Sy11aPackageFolder.Identity)</PackageFolder>
+      </_Sy11aPackageCandidate>
+      <_Sy11aPackageFound Include="@(_Sy11aPackageCandidate)" Condition="Exists('%(PackageFolder)%(PackageKey)/.nupkg.metadata')" />
+      <_Sy11aPackageChoice Include="@(_Sy11aPackageFound);@(_Sy11aPackageCandidate)" />
+    </ItemGroup>
+    <RemoveDuplicates Inputs="@(_Sy11aPackageChoice)">
+      <Output TaskParameter="Filtered" ItemName="_Sy11aPackageResolved" />
+    </RemoveDuplicates>
+    <ItemGroup>
+      <_Sy11aTrustedResolved Include="@(_Sy11aPackageResolved->WithMetadataValue('Kind', 'trusted')->'%(PackageKey)')" />
+    </ItemGroup>
+    <PropertyGroup>
+      <_Sy11aMeziantouPackageDir Condition="'%(_Sy11aPackageResolved.Identity)' == 'policy:meziantou.analyzer/$(_Sy11aClosureVersionMeziantou)'">%(_Sy11aPackageResolved.PackageFolder)%(_Sy11aPackageResolved.PackageKey)/</_Sy11aMeziantouPackageDir>
+      <_Sy11aVSThreadingPackageDir Condition="'%(_Sy11aPackageResolved.Identity)' == 'policy:microsoft.visualstudio.threading.analyzers/$(_Sy11aClosureVersionVSThreading)'">%(_Sy11aPackageResolved.PackageFolder)%(_Sy11aPackageResolved.PackageKey)/</_Sy11aVSThreadingPackageDir>
+      <_Sy11aRoslynatorPackageDir Condition="'%(_Sy11aPackageResolved.Identity)' == 'policy:roslynator.analyzers/$(_Sy11aClosureVersionRoslynator)'">%(_Sy11aPackageResolved.PackageFolder)%(_Sy11aPackageResolved.PackageKey)/</_Sy11aRoslynatorPackageDir>
+      <_Sy11aBannedApiPackageDir Condition="'%(_Sy11aPackageResolved.Identity)' == 'policy:microsoft.codeanalysis.bannedapianalyzers/$(_Sy11aClosureVersionBannedApi)'">%(_Sy11aPackageResolved.PackageFolder)%(_Sy11aPackageResolved.PackageKey)/</_Sy11aBannedApiPackageDir>
+    </PropertyGroup>
+    <!-- A policy package with no folder at all (an empty folder list)
+         would leave its directory empty and its globs relative to this
+         project: that is the SY-MANIFEST error, before any glob. -->
+    <Error
+      Code="SY-MANIFEST"
+      Condition="'$(_Sy11aMeziantouPackageDir)' == '' Or '$(_Sy11aVSThreadingPackageDir)' == '' Or '$(_Sy11aRoslynatorPackageDir)' == '' Or '$(_Sy11aBannedApiPackageDir)' == ''"
+      Text="sy11a-lint: failed to read audit metadata at build time (no NuGet packages folder is known to the build: the package folder list and the packages root are both empty, so the policy packages cannot be found)" />
+    <PropertyGroup>
+      <_Sy11aMainConfigPath>$(MSBuildThisFileDirectory)/../Sy11a.Analyzers/buildTransitive/Sy11a.Analyzers.globalconfig</_Sy11aMainConfigPath>
+      <_Sy11aTestProjectsConfigPath>$(MSBuildThisFileDirectory)/../Sy11a.Analyzers/buildTransitive/Sy11a.Analyzers.TestProjects.globalconfig</_Sy11aTestProjectsConfigPath>
+      <_Sy11aTierMediumListPath>$(MSBuildThisFileDirectory)/../Sy11a.Analyzers/buildTransitive/BannedSymbols.Sy11a.TierMedium.txt</_Sy11aTierMediumListPath>
+      <_Sy11aTierSmallListPath>$(MSBuildThisFileDirectory)/../Sy11a.Analyzers/buildTransitive/BannedSymbols.Sy11a.TierSmall.txt</_Sy11aTierSmallListPath>
+      <_Sy11aTestProjectsListPath>$(MSBuildThisFileDirectory)/../Sy11a.Analyzers/buildTransitive/BannedSymbols.Sy11a.TestProjects.txt</_Sy11aTestProjectsListPath>
+      <_Sy11aProductionListPath>$(MSBuildThisFileDirectory)/../Sy11a.Analyzers/buildTransitive/BannedSymbols.Production.txt</_Sy11aProductionListPath>
+    </PropertyGroup>
+    <GetFileHash Files="$(_Sy11aMainConfigPath)" Algorithm="SHA256" HashEncoding="Hex">
+      <Output TaskParameter="Hash" PropertyName="_Sy11aMainConfigHash" />
+    </GetFileHash>
+    <GetFileHash Files="$(_Sy11aTestProjectsConfigPath)" Algorithm="SHA256" HashEncoding="Hex">
+      <Output TaskParameter="Hash" PropertyName="_Sy11aTestProjectsConfigHash" />
+    </GetFileHash>
+    <GetFileHash Files="$(_Sy11aTierMediumListPath)" Algorithm="SHA256" HashEncoding="Hex">
+      <Output TaskParameter="Hash" PropertyName="_Sy11aTierMediumListHash" />
+    </GetFileHash>
+    <GetFileHash Files="$(_Sy11aTierSmallListPath)" Algorithm="SHA256" HashEncoding="Hex">
+      <Output TaskParameter="Hash" PropertyName="_Sy11aTierSmallListHash" />
+    </GetFileHash>
+    <GetFileHash Files="$(_Sy11aTestProjectsListPath)" Algorithm="SHA256" HashEncoding="Hex">
+      <Output TaskParameter="Hash" PropertyName="_Sy11aTestProjectsListHash" />
+    </GetFileHash>
+    <GetFileHash Files="$(_Sy11aProductionListPath)" Algorithm="SHA256" HashEncoding="Hex">
+      <Output TaskParameter="Hash" PropertyName="_Sy11aProductionListHash" />
+    </GetFileHash>
+    <!-- The third-party packages' analyzer folder, globbed to ALL files (not
+         just *.dll) so any *.resources.dll or other side file the package
+         ships is in the embedded set. The keys are the package-relative
+         paths ('analyzers/...'), normalised to '/' in C# on read (one
+         Replace). The empty-glob check below is the per-package guard:
+         '@(_Sy11aMeziantouHashed)' == '' becomes a SY-MANIFEST error so a
+         package not restored on this build machine cannot embed a silent
+         empty set. -->
+    <ItemGroup>
+      <_Sy11aMeziantouFiles Include="$(_Sy11aMeziantouPackageDir)analyzers/**/*" />
+      <_Sy11aVSThreadingFiles Include="$(_Sy11aVSThreadingPackageDir)analyzers/**/*" />
+      <_Sy11aRoslynatorFiles Include="$(_Sy11aRoslynatorPackageDir)analyzers/**/*" />
+      <_Sy11aBannedApiFiles Include="$(_Sy11aBannedApiPackageDir)analyzers/**/*" />
+      <!-- #472: NuGet imports the build/, buildTransitive/, buildMultiTargeting/
+           (and legacy buildCrossTargeting/) folders of every third-party policy
+           package into every 0001 consumer build. A swap of those files during
+           the restore would persist (they ship once into the build and every
+           consumer sees them), so the closure must hash each one - the runtime
+           accepts the tag "msbuild" for such files (PolicyClosure) and the
+           post-restore check rejects unlisted files in every build*/ folder
+           (PostRestoreClosureCheck). The wildcard in the first segment means
+           %(RecursiveDir) starts at "build", "buildTransitive", etc., so the
+           RelativePath carries the leading folder (no "analyzers/" prefix,
+           unlike the dll lines above). -->
+      <_Sy11aMeziantouMsBuildFiles Include="$(_Sy11aMeziantouPackageDir)build*/**/*" />
+      <_Sy11aVSThreadingMsBuildFiles Include="$(_Sy11aVSThreadingPackageDir)build*/**/*" />
+      <_Sy11aRoslynatorMsBuildFiles Include="$(_Sy11aRoslynatorPackageDir)build*/**/*" />
+      <_Sy11aBannedApiMsBuildFiles Include="$(_Sy11aBannedApiPackageDir)build*/**/*" />
+    </ItemGroup>
+    <!-- The per-file relative path (under the package's analyzers/ folder)
+         is the key the runtime's GetRelativePath produces on read - and the
+         one Parse rejects on duplicate. GetFileHash's Items output does
+         NOT carry %(RecursiveDir), and the well-known metadata cannot be
+         referenced on the same Include line (MSBuild evaluates the
+         expressions before the glob is expanded), so the path is captured
+         on a separate Update step. GetFileHash preserves custom metadata,
+         so the transform below can use %(RelativePath) per-item. -->
+    <ItemGroup>
+      <_Sy11aMeziantouFiles Update="@(_Sy11aMeziantouFiles)" RelativePath="%(RecursiveDir)%(Filename)%(Extension)" />
+      <_Sy11aVSThreadingFiles Update="@(_Sy11aVSThreadingFiles)" RelativePath="%(RecursiveDir)%(Filename)%(Extension)" />
+      <_Sy11aRoslynatorFiles Update="@(_Sy11aRoslynatorFiles)" RelativePath="%(RecursiveDir)%(Filename)%(Extension)" />
+      <_Sy11aBannedApiFiles Update="@(_Sy11aBannedApiFiles)" RelativePath="%(RecursiveDir)%(Filename)%(Extension)" />
+      <_Sy11aMeziantouMsBuildFiles Update="@(_Sy11aMeziantouMsBuildFiles)" RelativePath="%(RecursiveDir)%(Filename)%(Extension)" />
+      <_Sy11aVSThreadingMsBuildFiles Update="@(_Sy11aVSThreadingMsBuildFiles)" RelativePath="%(RecursiveDir)%(Filename)%(Extension)" />
+      <_Sy11aRoslynatorMsBuildFiles Update="@(_Sy11aRoslynatorMsBuildFiles)" RelativePath="%(RecursiveDir)%(Filename)%(Extension)" />
+      <_Sy11aBannedApiMsBuildFiles Update="@(_Sy11aBannedApiMsBuildFiles)" RelativePath="%(RecursiveDir)%(Filename)%(Extension)" />
+    </ItemGroup>
+    <GetFileHash Files="@(_Sy11aMeziantouFiles)" Algorithm="SHA256" HashEncoding="Hex">
+      <Output TaskParameter="Items" ItemName="_Sy11aMeziantouHashed" />
+    </GetFileHash>
+    <GetFileHash Files="@(_Sy11aVSThreadingFiles)" Algorithm="SHA256" HashEncoding="Hex">
+      <Output TaskParameter="Items" ItemName="_Sy11aVSThreadingHashed" />
+    </GetFileHash>
+    <GetFileHash Files="@(_Sy11aRoslynatorFiles)" Algorithm="SHA256" HashEncoding="Hex">
+      <Output TaskParameter="Items" ItemName="_Sy11aRoslynatorHashed" />
+    </GetFileHash>
+    <GetFileHash Files="@(_Sy11aBannedApiFiles)" Algorithm="SHA256" HashEncoding="Hex">
+      <Output TaskParameter="Items" ItemName="_Sy11aBannedApiHashed" />
+    </GetFileHash>
+    <GetFileHash Files="@(_Sy11aMeziantouMsBuildFiles)" Algorithm="SHA256" HashEncoding="Hex">
+      <Output TaskParameter="Items" ItemName="_Sy11aMeziantouMsBuildHashed" />
+    </GetFileHash>
+    <GetFileHash Files="@(_Sy11aVSThreadingMsBuildFiles)" Algorithm="SHA256" HashEncoding="Hex">
+      <Output TaskParameter="Items" ItemName="_Sy11aVSThreadingMsBuildHashed" />
+    </GetFileHash>
+    <GetFileHash Files="@(_Sy11aRoslynatorMsBuildFiles)" Algorithm="SHA256" HashEncoding="Hex">
+      <Output TaskParameter="Items" ItemName="_Sy11aRoslynatorMsBuildHashed" />
+    </GetFileHash>
+    <GetFileHash Files="@(_Sy11aBannedApiMsBuildFiles)" Algorithm="SHA256" HashEncoding="Hex">
+      <Output TaskParameter="Items" ItemName="_Sy11aBannedApiMsBuildHashed" />
+    </GetFileHash>
+    <!-- The five sibling projects that produce Sy11a.Analyzers's
+         analyzers/dotnet/cs DLLs are built in one MSBuild call, with
+         Configuration=Release, BuildInParallel="false", and Targets=
+         "Build" so the projects build (Build) and the per-TFM assembly
+         path comes back as a target output (Build's standard outputs
+         include @(TargetPath) - the assembly). The six DLLs the
+         package ships are: the five TargetPath outputs
+         (Sy11a.Analyzers.{Suppressors,TestGate,Policy,Architecture,Metrics}.dll)
+         plus YamlDotNet.dll from the NuGet cache via
+         $(PkgYamlDotNet)/lib/netstandard2.0/YamlDotNet.dll. -->
+    <!-- RemoveProperties strips BuildingSolutionFile and
+         CurrentSolutionConfigurationContents: a solution build passes
+         them in, and without stripping the inner Release build would
+         resolve sibling references through the parent Debug configuration
+         (SY-TRUST hash mismatch on the packed bytes). -->
+    <MSBuild Projects="$(_Sy11aAnalyzersSiblingCsproj)"
+             Targets="Build"
+             Properties="Configuration=Release"
+             RemoveProperties="BuildingSolutionFile;CurrentSolutionConfigurationContents;SolutionDir;SolutionPath;SolutionName;SolutionFileName;SolutionExt"
+             BuildInParallel="false">
+      <Output TaskParameter="TargetOutputs" ItemName="_Sy11aAnalyzersSiblingOutputs" />
+    </MSBuild>
+    <ItemGroup>
+      <_Sy11aAnalyzersOwnDlls Include="@(_Sy11aAnalyzersSiblingOutputs);$(_Sy11aYamlDotNetPath)" />
+    </ItemGroup>
+    <GetFileHash Files="@(_Sy11aAnalyzersOwnDlls)" Algorithm="SHA256" HashEncoding="Hex">
+      <Output TaskParameter="Items" ItemName="_Sy11aAnalyzersOwnHashed" />
+    </GetFileHash>
+    <!-- Run the generated-props target on Sy11a.Analyzers.csproj FIRST so the
+         generated file the target writes actually exists before the
+         GetFileHash below runs. Configuration=Release matches the path the
+         target uses ($(IntermediateOutputPath)Sy11a.Analyzers.Generated.props).
+         The target's Outputs attribute exposes the file path; the MSBuild
+         task's TargetOutputs returns that file as a path RELATIVE to the
+         inner project directory (the path uses IntermediateOutputPath
+         without MSBuildProjectDir), so the consumer resolves it to an
+         absolute path against the known Sy11a.Analyzers project dir
+         before hashing. -->
+    <!-- RemoveProperties mirrors the sibling call above (a solution
+         build's BuildingSolutionFile/CurrentSolutionConfigurationContents
+         would build Sy11a.Analyzers' Release references in Debug). -->
+    <MSBuild Projects="$(Sy11aCsprojPath)"
+             Targets="_Sy11aPackGeneratedProps"
+             Properties="Configuration=Release"
+             RemoveProperties="BuildingSolutionFile;CurrentSolutionConfigurationContents;SolutionDir;SolutionPath;SolutionName;SolutionFileName;SolutionExt">
+      <Output TaskParameter="TargetOutputs" PropertyName="_Sy11aPackGeneratedPropsRelativePath" />
+    </MSBuild>
+    <PropertyGroup>
+      <_Sy11aPackGeneratedPropsPath>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)/../Sy11a.Analyzers/$(_Sy11aPackGeneratedPropsRelativePath)'))</_Sy11aPackGeneratedPropsPath>
+    </PropertyGroup>
+    <GetFileHash Files="$(_Sy11aPackGeneratedPropsPath)" Algorithm="SHA256" HashEncoding="Hex">
+      <Output TaskParameter="Hash" PropertyName="_Sy11aGeneratedPropsHash" />
+    </GetFileHash>
+    <!-- The buildTransitive folder under Sy11a.Analyzers is hashed by asking
+         Sy11a.Analyzers.csproj for the None items it actually packs under
+         buildTransitive (plus the generated props). A glob here would be
+         wider than the package (stray editor files would embed) or narrower
+         (a new <None Pack> line would not be hashed), so we use the same
+         list the pack target uses. The package layout is flat
+         (no nested subdirectories), so %(Filename)%(Extension) is the
+         relative path. RemoveProperties mirrors _Sy11aPackGeneratedProps
+         below. -->
+    <MSBuild Projects="$(Sy11aCsprojPath)"
+             Targets="_Sy11aPackedBuildTransitiveFiles"
+             Properties="Configuration=Release"
+             RemoveProperties="BuildingSolutionFile;CurrentSolutionConfigurationContents;SolutionDir;SolutionPath;SolutionName;SolutionFileName;SolutionExt">
+      <Output TaskParameter="TargetOutputs" ItemName="_Sy11aBuildTransitiveFiles" />
+    </MSBuild>
+    <Error
+      Code="SY-MANIFEST"
+      Condition="'@(_Sy11aBuildTransitiveFiles)' == ''"
+      Text="Sy11a.Lint: _Sy11aPackedBuildTransitiveFiles returned no files; the closure would hash only the generated props." />
+    <ItemGroup>
+      <_Sy11aBuildTransitiveFiles Update="@(_Sy11aBuildTransitiveFiles)" RelativePath="%(Filename)%(Extension)" />
+    </ItemGroup>
+    <GetFileHash Files="@(_Sy11aBuildTransitiveFiles)" Algorithm="SHA256" HashEncoding="Hex">
+      <Output TaskParameter="Items" ItemName="_Sy11aBuildTransitiveHashed" />
+    </GetFileHash>
+    <!-- #472: the build/ folder under Sy11a.Analyzers is hashed the same way:
+         ask Sy11a.Analyzers.csproj for the None items it actually packs
+         under build (the .props/.targets that NuGet imports into consumer
+         builds). A swap of those files would persist (NuGet imports them
+         once into the build and every consumer sees them), so the closure
+         must hash each one with the "msbuild" tag the runtime accepts for
+         such files (PolicyClosure). RemoveProperties mirrors the
+         buildTransitive call above. -->
+    <MSBuild Projects="$(Sy11aCsprojPath)"
+             Targets="_Sy11aPackedBuildFiles"
+             Properties="Configuration=Release"
+             RemoveProperties="BuildingSolutionFile;CurrentSolutionConfigurationContents;SolutionDir;SolutionPath;SolutionName;SolutionFileName;SolutionExt">
+      <Output TaskParameter="TargetOutputs" ItemName="_Sy11aBuildFiles" />
+    </MSBuild>
+    <Error
+      Code="SY-MANIFEST"
+      Condition="'@(_Sy11aBuildFiles)' == ''"
+      Text="Sy11a.Lint: _Sy11aPackedBuildFiles returned no files; the closure would hash no build/ files." />
+    <ItemGroup>
+      <_Sy11aBuildFiles Update="@(_Sy11aBuildFiles)" RelativePath="%(Filename)%(Extension)" />
+    </ItemGroup>
+    <GetFileHash Files="@(_Sy11aBuildFiles)" Algorithm="SHA256" HashEncoding="Hex">
+      <Output TaskParameter="Items" ItemName="_Sy11aBuildHashed" />
+    </GetFileHash>
+    <!-- #472 scope 2: every file under the six trusted packages' analyzers/
+         and build*/ folders is hashed into the closure - dll lines for the
+         analyzers/ glob, msbuild lines for the build*/ glob (humanizer.core
+         ships buildTransitive/, matching the wildcard the third-party
+         packages' MsBuild glob uses above). A pair whose cache folder is
+         missing would embed an empty set silently; the per-pair Exists
+         check below turns that into a SY-MANIFEST error at build time,
+         matching the per-package guard the four policy packages emit above.
+         TrustedKey / Tag / PathPrefix are carried through GetFileHash's
+         Items output (it preserves custom metadata) so the closure-line
+         transform below can rebuild each "<tag> <key> <path>" line from a
+         single batched Include. -->
+    <!-- #1369 S4-1b: each pair's folder is its resolution over
+         $(NuGetPackageFolders) (_Sy11aTrustedResolved, top of this target);
+         a pair no folder has keeps the first folder's path, as
+         $(NuGetPackageRoot) gave it, so this error fires as before. -->
+    <Error
+      Code="SY-MANIFEST"
+      Condition="!Exists('%(_Sy11aTrustedResolved.PackageFolder)%(_Sy11aTrustedResolved.Identity)/analyzers/')"
+      Text="sy11a-lint: trusted analyzer package '%(_Sy11aTrustedResolved.Identity)' not restored; the closure would embed no files." />
+    <ItemGroup>
+      <_Sy11aTrustedFiles Include="%(_Sy11aTrustedResolved.PackageFolder)%(_Sy11aTrustedResolved.Identity)/analyzers/**/*">
+        <TrustedKey>%(_Sy11aTrustedResolved.Identity)</TrustedKey>
+        <Tag>dll</Tag>
+        <PathPrefix>analyzers/</PathPrefix>
+      </_Sy11aTrustedFiles>
+      <_Sy11aTrustedFiles Include="%(_Sy11aTrustedResolved.PackageFolder)%(_Sy11aTrustedResolved.Identity)/build*/**/*">
+        <TrustedKey>%(_Sy11aTrustedResolved.Identity)</TrustedKey>
+        <Tag>msbuild</Tag>
+        <PathPrefix></PathPrefix>
+      </_Sy11aTrustedFiles>
+    </ItemGroup>
+    <ItemGroup>
+      <_Sy11aTrustedFiles Update="@(_Sy11aTrustedFiles)" RelativePath="%(RecursiveDir)%(Filename)%(Extension)" />
+    </ItemGroup>
+    <GetFileHash Files="@(_Sy11aTrustedFiles)" Algorithm="SHA256" HashEncoding="Hex">
+      <Output TaskParameter="Items" ItemName="_Sy11aTrustedHashed" />
+    </GetFileHash>
+    <!-- Build the closure lines: per-package "<tag> <id> <path> <hash>"
+         items from the GetFileHash outputs. The two item types (literal
+         package lines vs transform-produced file lines) are split so
+         MSB4096 (every metadata reference must resolve on every item)
+         does not mix literal strings with %(FileHash) references.
+         RelativePath comes from the Update step above because
+         GetFileHash's Items output drops %(RecursiveDir). -->
+    <ItemGroup>
+      <_Sy11aClosurePackageLine Include="package sy11a.analyzers $(Sy11aPackageVersion)" />
+      <_Sy11aClosurePackageLine Include="package meziantou.analyzer $(_Sy11aClosureVersionMeziantou)" />
+      <_Sy11aClosurePackageLine Include="package microsoft.visualstudio.threading.analyzers $(_Sy11aClosureVersionVSThreading)" />
+      <_Sy11aClosurePackageLine Include="package roslynator.analyzers $(_Sy11aClosureVersionRoslynator)" />
+      <_Sy11aClosurePackageLine Include="package microsoft.codeanalysis.bannedapianalyzers $(_Sy11aClosureVersionBannedApi)" />
+      <_Sy11aClosurePackageLine Include="file sy11a.analyzers buildTransitive/Sy11a.Analyzers.Generated.props $(_Sy11aGeneratedPropsHash)" />
+      <!-- #472 scope 2: one `trusted <id> <version>` line per pair (the
+           runtime parser's new shape; a later task wires PolicyClosure.Parse
+           to accept it). PackageId / PackageVersion are the metadata set on
+           _Sy11aTrustedPackage at evaluation time above. -->
+      <_Sy11aClosurePackageLine Include="@(_Sy11aTrustedPackage-&gt;'trusted %(PackageId) %(PackageVersion)')" />
+    </ItemGroup>
+    <ItemGroup>
+      <_Sy11aClosureFileLine Include="@(_Sy11aMeziantouHashed-&gt;'dll meziantou.analyzer analyzers/%(RelativePath) %(FileHash)')" />
+      <_Sy11aClosureFileLine Include="@(_Sy11aVSThreadingHashed-&gt;'dll microsoft.visualstudio.threading.analyzers analyzers/%(RelativePath) %(FileHash)')" />
+      <_Sy11aClosureFileLine Include="@(_Sy11aRoslynatorHashed-&gt;'dll roslynator.analyzers analyzers/%(RelativePath) %(FileHash)')" />
+      <_Sy11aClosureFileLine Include="@(_Sy11aBannedApiHashed-&gt;'dll microsoft.codeanalysis.bannedapianalyzers analyzers/%(RelativePath) %(FileHash)')" />
+      <_Sy11aClosureFileLine Include="@(_Sy11aMeziantouMsBuildHashed-&gt;'msbuild meziantou.analyzer %(RelativePath) %(FileHash)')" />
+      <_Sy11aClosureFileLine Include="@(_Sy11aVSThreadingMsBuildHashed-&gt;'msbuild microsoft.visualstudio.threading.analyzers %(RelativePath) %(FileHash)')" />
+      <_Sy11aClosureFileLine Include="@(_Sy11aRoslynatorMsBuildHashed-&gt;'msbuild roslynator.analyzers %(RelativePath) %(FileHash)')" />
+      <_Sy11aClosureFileLine Include="@(_Sy11aBannedApiMsBuildHashed-&gt;'msbuild microsoft.codeanalysis.bannedapianalyzers %(RelativePath) %(FileHash)')" />
+      <_Sy11aClosureFileLine Include="@(_Sy11aAnalyzersOwnHashed-&gt;'dll sy11a.analyzers analyzers/dotnet/cs/%(Filename)%(Extension) %(FileHash)')" />
+      <_Sy11aClosureFileLine Include="@(_Sy11aBuildTransitiveHashed-&gt;'file sy11a.analyzers buildTransitive/%(RelativePath) %(FileHash)')" />
+      <_Sy11aClosureFileLine Include="@(_Sy11aBuildHashed-&gt;'msbuild sy11a.analyzers build/%(RelativePath) %(FileHash)')" />
+      <!-- #472 scope 2: every file the GetFileHash above produced for the
+           six trusted pairs, with Tag ("dll" / "msbuild"), TrustedKey
+           (<lowercase id>/<version>) and PathPrefix ("analyzers/" or "")
+           carried through from the _Sy11aTrustedFiles metadata. The result
+           is one "dll <id>/<version> analyzers/<path> <hash>" line per
+           analyzers/ file and one "msbuild <id>/<version> <path> <hash>"
+           line per build*/ file. -->
+      <_Sy11aClosureFileLine Include="@(_Sy11aTrustedHashed-&gt;'%(Tag) %(TrustedKey) %(PathPrefix)%(RelativePath) %(FileHash)')" />
+    </ItemGroup>
+    <WriteLinesToFile
+      File="$(_Sy11aClosureFile)"
+      Lines="@(_Sy11aClosurePackageLine);@(_Sy11aClosureFileLine)"
+      Overwrite="true"
+      WriteOnlyWhenDifferent="true" />
+    <!-- #472: hashes the two project-dir targets files (sy11a-lint.targets,
+         sy11a.inject.targets) packed to tools/ and copied next to the assembly,
+         one line per file "<file name> <SHA256 hex>"; the tool verifies the
+         copies next to the assembly and the per-run copy against it
+         (ToolTargetsManifest). -->
+    <GetFileHash Files="$(MSBuildThisFileDirectory)sy11a-lint.targets;$(MSBuildThisFileDirectory)sy11a.inject.targets" Algorithm="SHA256" HashEncoding="Hex">
+      <Output TaskParameter="Items" ItemName="_Sy11aToolTargetsHashed" />
+    </GetFileHash>
+    <!-- #1369: the evidence logger the sandboxed build loads with -logger:
+         from the tool's directory, and the Sy11a.Gate.dll it loads from the
+         same directory, join the manifest: the tool checks both against it
+         right before the build (GateFilesCheck), so a logger rewritten
+         after the tool was built fails the run instead of writing its
+         evidence. The references are the very files copied next to the
+         assembly (and packed to tools/). -->
+    <ItemGroup>
+      <_Sy11aLoggerAssembly Include="@(ReferencePath)" Condition="'%(Filename)%(Extension)' == 'Sy11a.Gate.BuildLogger.dll' Or '%(Filename)%(Extension)' == 'Sy11a.Gate.dll'" />
+    </ItemGroup>
+    <Error
+      Code="SY-MANIFEST"
+      Condition="'@(_Sy11aLoggerAssembly->Count())' != '2'"
+      Text="sy11a-lint: the references hold no single Sy11a.Gate.BuildLogger.dll and Sy11a.Gate.dll pair to hash (found: @(_Sy11aLoggerAssembly)); the tool-targets manifest would not cover the logger the build loads." />
+    <GetFileHash Files="@(_Sy11aLoggerAssembly)" Algorithm="SHA256" HashEncoding="Hex">
+      <Output TaskParameter="Items" ItemName="_Sy11aToolTargetsHashed" />
+    </GetFileHash>
+    <WriteLinesToFile
+      File="$(_Sy11aToolTargetsFile)"
+      Lines="@(_Sy11aToolTargetsHashed-&gt;'%(Filename)%(Extension) %(FileHash)')"
+      Overwrite="true"
+      WriteOnlyWhenDifferent="true" />
+    <!-- Step 7 (R-080): the closure above only carries the netstandard2.0
+         YamlDotNet copy Sy11a.Analyzers packs; the tool loads the net10.0
+         copy (the package's own lib folder) at runtime. This target writes
+         that copy's SHA-256 to lint-yamldotnet.sha256 next to the closure
+         file. Lower-cased once via String.ToLowerInvariant so the shell-side
+         check compares in lowercase. -->
+    <Error
+      Code="SY-MANIFEST"
+      Condition="!Exists('$(_Sy11aYamlDotNetPathNet10)')"
+      Text="sy11a-lint: YamlDotNet package did not ship lib/net10.0/YamlDotNet.dll at '$(_Sy11aYamlDotNetPathNet10)'; the release pin expects lib/net10.0/YamlDotNet.dll (the package's own lib folder), so the YamlDotNet package layout changed and the pin needs a review." />
+    <GetFileHash Files="$(_Sy11aYamlDotNetPathNet10)" Algorithm="SHA256" HashEncoding="Hex">
+      <Output TaskParameter="Hash" PropertyName="_Sy11aYamlDotNetNet10Hash" />
+    </GetFileHash>
+    <PropertyGroup>
+      <_Sy11aYamlDotNetNet10HashLower>$([System.String]::Copy('$(_Sy11aYamlDotNetNet10Hash)').ToLowerInvariant())</_Sy11aYamlDotNetNet10HashLower>
+    </PropertyGroup>
+    <WriteLinesToFile
+      File="$(_Sy11aLintYamlDotNetSha256File)"
+      Lines="$(_Sy11aYamlDotNetNet10HashLower)"
+      Overwrite="true"
+      WriteOnlyWhenDifferent="true" />
+    <!-- The remaining audit metadata (SDK version, package version, the
+         globalconfig and banned-list hashes) is still emitted as
+         AssemblyMetadata attributes the C# reads through AuditedSdk
+         (see src/Sy11a.Lint/Report/AuditedSdk.cs). The closure itself is
+         NOT in the AssemblyMetadata any more; it lives in the embedded
+         resource above. -->
+    <WriteLinesToFile
+      File="$(_Sy11aGeneratedPropsFile)"
+      Lines="[assembly: System.Reflection.AssemblyMetadata(&quot;Sy11aAuditedSdkVersion&quot;, &quot;$(Sy11aAuditedSdkVersion)&quot;)];%0A[assembly: System.Reflection.AssemblyMetadata(&quot;Sy11aPackageVersion&quot;, &quot;$(Sy11aPackageVersion)&quot;)];%0A[assembly: System.Reflection.AssemblyMetadata(&quot;Sy11aMainConfigHash&quot;, &quot;$(_Sy11aMainConfigHash)&quot;)];%0A[assembly: System.Reflection.AssemblyMetadata(&quot;Sy11aTestProjectsConfigHash&quot;, &quot;$(_Sy11aTestProjectsConfigHash)&quot;)];%0A[assembly: System.Reflection.AssemblyMetadata(&quot;Sy11aTierMediumListHash&quot;, &quot;$(_Sy11aTierMediumListHash)&quot;)];%0A[assembly: System.Reflection.AssemblyMetadata(&quot;Sy11aTierSmallListHash&quot;, &quot;$(_Sy11aTierSmallListHash)&quot;)];%0A[assembly: System.Reflection.AssemblyMetadata(&quot;Sy11aTestProjectsListHash&quot;, &quot;$(_Sy11aTestProjectsListHash)&quot;)];%0A[assembly: System.Reflection.AssemblyMetadata(&quot;Sy11aProductionListHash&quot;, &quot;$(_Sy11aProductionListHash)&quot;)]"
+      Overwrite="true"
+      WriteOnlyWhenDifferent="true" />
+    <ItemGroup>
+      <Compile Include="$(_Sy11aGeneratedPropsFile)" />
+    </ItemGroup>
+    <!-- Per-entry emptiness check (review 6): the per-package item group is
+         empty whenever the corresponding file glob matched nothing. An
+         empty glob (package not restored on the build machine) silently
+         embeds an empty set for that package, and the runtime would then
+         fail closed with a misleading "missing on disk" for every analyzer
+         the package was supposed to ship. The five package lines and each
+         per-package hash set are checked here so a silent empty embed
+         becomes a SY-MANIFEST error at build time. -->
+    <Error
+      Code="SY-MANIFEST"
+      Condition="'$(Sy11aAuditedSdkVersion)' == '' Or '$(Sy11aPackageVersion)' == '' Or '$(_Sy11aMainConfigHash)' == '' Or '$(_Sy11aTestProjectsConfigHash)' == '' Or '$(_Sy11aTierMediumListHash)' == '' Or '$(_Sy11aTierSmallListHash)' == '' Or '$(_Sy11aTestProjectsListHash)' == '' Or '$(_Sy11aProductionListHash)' == '' Or '$(_Sy11aClosureVersionMeziantou)' == '' Or '$(_Sy11aClosureVersionVSThreading)' == '' Or '$(_Sy11aClosureVersionRoslynator)' == '' Or '$(_Sy11aClosureVersionBannedApi)' == ''"
+      Text="sy11a-lint: failed to read audit metadata at build time (the SDK version, the package's own version, the globalconfig and banned-symbol list SHA-256 hashes, and the four third-party analyzer package versions are required)" />
+    <Error
+      Code="SY-MANIFEST"
+      Condition="'@(_Sy11aMeziantouHashed)' == '' Or '@(_Sy11aVSThreadingHashed)' == '' Or '@(_Sy11aRoslynatorHashed)' == '' Or '@(_Sy11aBannedApiHashed)' == '' Or '@(_Sy11aAnalyzersOwnHashed)' == '' Or '@(_Sy11aBuildTransitiveHashed)' == '' Or '$(_Sy11aGeneratedPropsHash)' == ''"
+      Text="sy11a-lint: failed to read audit metadata at build time (every analyzer file the inject loads is required: an empty group means the corresponding package was not restored on this build machine, the producing in-tree project did not build before the hash step, or the buildTransitive folder under src/Sy11a.Analyzers is empty)" />
+    <!-- Roslynator may legitimately ship no MSBuild files in any build*/
+         folder, so it is intentionally NOT guarded; Meziantou, VSThreading and
+         BannedApi each ship at least one such file, so an empty group for any
+         of those three must surface as a build-time error instead of a silent
+         empty embed. -->
+    <Error
+      Code="SY-MANIFEST"
+      Condition="'@(_Sy11aMeziantouMsBuildHashed)' == '' Or '@(_Sy11aVSThreadingMsBuildHashed)' == '' Or '@(_Sy11aBannedApiMsBuildHashed)' == ''"
+      Text="sy11a-lint: failed to read audit metadata at build time (every third-party policy package's buildTransitive/ (or build/, buildMultiTargeting/ where shipped) MSBuild file is required: an empty group means the corresponding package's build*/ folder was not restored on this build machine, or the package's content layout changed and the MSBuild-file pin needs a review)" />
+    <!-- #472 scope 2: the six trusted pairs must collectively contribute at
+         least one file (a per-pair guards above turns a missing cache folder
+         into a SY-MANIFEST error; this one catches the residual case where
+         the folder exists but every file was filtered out). An empty hash
+         group means the closure embedded no trusted lines, so the runtime
+         would never accept any analyzer from one of these six pairs; fail
+         closed at build time instead. -->
+    <Error
+      Code="SY-MANIFEST"
+      Condition="'@(_Sy11aTrustedHashed)' == ''"
+      Text="sy11a-lint: trusted analyzer packages produced no analyzers/ or build*/ files; the closure would embed no trusted dll/msbuild lines." />
+    <Error
+      Code="SY-MANIFEST"
+      Condition="'@(_Sy11aToolTargetsHashed)' == ''"
+      Text="sy11a-lint: sy11a-lint.targets and/or sy11a.inject.targets were not hashed; the tool-targets manifest would embed no lines." />
+  </Target>
+
+  <!-- A design-time build skips the sibling build and the hashing (the
+       compute target above is gated on DesignTimeBuild != 'true'), so
+       WriteLinesToFile never refreshes $(_Sy11aGeneratedPropsFile).
+       This target still compiles the metadata file the last normal
+       build wrote, so a tool that recompiles from the design-time
+       source list (Stryker via Buildalyzer) keeps the AssemblyMetadata
+       attributes that carry the hashes (AuditedSdk reads them at
+       runtime). Without that file the design-time compile would
+       produce an assembly without its hashes, so the build fails with
+       a clear message rather than silently shipping a metadata-less
+       assembly. -->
+  <Target Name="_Sy11aLintDesignTimeGeneratedProps"
+          BeforeTargets="CoreCompile"
+          Condition="'$(DesignTimeBuild)' == 'true'">
+    <Error Code="SY-MANIFEST"
+           Condition="!Exists('$(_Sy11aGeneratedPropsFile)')"
+           Text="sy11a-lint: a design-time build of Sy11a.Lint needs the audit metadata file a normal build writes ($(_Sy11aGeneratedPropsFile)); run a normal build first." />
+    <ItemGroup>
+      <Compile Include="$(_Sy11aGeneratedPropsFile)" />
+    </ItemGroup>
+  </Target>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Sy11a.Lint.Tests" />
+    <InternalsVisibleTo Include="Sy11a.Lint.SmallTests" />
+    <!-- The shared test support of the lint's suites (case 0012, the e2e split): the support library reads the
+         internal policy closure. -->
+    <InternalsVisibleTo Include="Sy11a.Lint.TestSupport" />
+    <!-- The e2e suite is split into a support library and three test buckets (0012): the support's PolicyRoot reads the
+         internal policy closure, so only the support needs the grant. -->
+    <InternalsVisibleTo Include="Sy11a.Lint.EndToEndTests.Support" />
+    <!-- The three e2e bucket assemblies of the lint's suite (case 0012, the e2e split): they call the lint's own
+         internals (the profile engine's running version). -->
+    <InternalsVisibleTo Include="Sy11a.Lint.EndToEndTests.Check" />
+    <InternalsVisibleTo Include="Sy11a.Lint.EndToEndTests.Profile" />
+    <InternalsVisibleTo Include="Sy11a.Lint.EndToEndTests.Affected" />
+  </ItemGroup>
+
+</Project>

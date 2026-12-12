@@ -1,0 +1,10 @@
+// Sy11a.Analyzers banned-symbol list for the medium test tier.
+// Consumed by Microsoft.CodeAnalysis.BannedApiAnalyzers (RS0030), which is
+// shipped by Sy11a.Analyzers and set to `error`. The Sy11aAddTestProjectsGlobalConfig
+// target in this folder adds this file to BannedApiAnalyzers' AdditionalFiles for
+// projects whose Sy11aTestTier is `small` or `medium` (R-027: test support gets the
+// test-project rules and its tier's list). Cumulative with the small list (R-022).
+
+T:System.Diagnostics.Process;A process start makes a test large (R-025): drop the process or declare Sy11aTestTier=large
+T:System.Diagnostics.ProcessStartInfo;A process start makes a test large (R-025): drop the process or declare Sy11aTestTier=large
+N:Microsoft.Playwright;Browser automation makes a test large (R-025): drop the browser or declare Sy11aTestTier=large

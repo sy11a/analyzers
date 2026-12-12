@@ -1,0 +1,6 @@
+exit 0
+<!-- sy11a-arch pack <version> | budget none | jscpd 5.4.1 | semantic: not built -->
+## Rules
+- Core -> [@dotnet-core] [p]
+- Core -> [L:Legacy] [migration] debt
+- diagram: Core -.-> Legacy

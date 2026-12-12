@@ -1,0 +1,91 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <RootNamespace>Sy11a.Gate</RootNamespace>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <!-- UnixStat's libc stat P/Invoke (the gate's one stat read, in
+         FileTree) and UnixIdentity's passwd/group reads (#1369 S3-1, moved
+         from Sy11a.Lint with the packages root's trust check) go through
+         LibraryImport (SYSLIB1054), whose source-generated UTF-8 string marshaller is
+         emitted with unsafe constructs; no handwritten unsafe code exists. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- sy11a-lint and Sy11a.Deps live in the same solution tree as Sy11a.Gate
+         and consume it in production, so the internals of Gate are exposed to
+         them (MA0182 fires on otherwise-unused internal types: the consuming
+         compiles are what give RoslynFloor and similar internal helpers a
+         user). The deps head walk judges every entry with
+         GitObjects.EnsureBlobReadable before it starts the batched reader
+         (#934): the refusal a gitlink, a symbolic link or an unknown size
+         earns costs no git start, and one wording answers every reader.
+         The test project Sy11a.Gate.Tests sees them too: it holds the table
+         test of the ls-tree entry parser (LsTreeEntry), whose
+         malformed-entry branches real git never reaches, and the decode of
+         the settings file of a commit, whose BOM of another encoding is a
+         refusal that names the encoding (#844). -->
+    <InternalsVisibleTo Include="Sy11a.Lint" />
+    <InternalsVisibleTo Include="Sy11a.Deps" />
+    <InternalsVisibleTo Include="Sy11a.Gate.Tests" />
+    <!-- The ownership seam of SandboxProgramTrust (#995 item 2) is
+         internal: the test project Sy11a.Gate.ProcessTests drives it, to
+         reach the root-owned and world-writable shapes a test user
+         cannot create and the branches of the check that no host shape
+         reaches. -->
+    <InternalsVisibleTo Include="Sy11a.Gate.ProcessTests" />
+    <!-- The preflight's own rows drive the same seam: a bwrap the
+         ownership check accepts and the probe cannot start as a sandbox
+         — the owner of a path is the one thing a test user cannot
+         fake, so those rows reach that shape through the seam and not
+         through a plant they cannot make. -->
+    <InternalsVisibleTo Include="Sy11a.Test.ProcessTests" />
+    <!-- The tier rows of Sy11a.Test.Tests set the same seam, so that a
+         docker the host owns in a user directory does not decide a row
+         about the tier: a direct grant and not reflection. -->
+    <InternalsVisibleTo Include="Sy11a.Test.Tests" />
+    <!-- The stub gh and git of the in-process rows are user-owned files, which
+         the ownership check of git and gh (#1042) refuses: those rows answer
+         the read through the seam, as a root-owned chain. -->
+    <InternalsVisibleTo Include="Sy11a.Git.Tests" />
+    <!-- The same for the docs gate's fake-git row, which runs the command in
+         this process for it. -->
+    <InternalsVisibleTo Include="Sy11a.Docs.Tests" />
+    <!-- And for the deps gate's in-process rows with a fake or counting git. -->
+    <InternalsVisibleTo Include="Sy11a.Deps.Tests" />
+    <!-- And for the catalog's rows with a stand-in or wrapper git. -->
+    <InternalsVisibleTo Include="Sy11a.Catalog.Tests" />
+    <!-- And for the docs small tests whose fixture runs a real git inside the
+         test sandbox, where a root-owned path reads as the nobody user. -->
+    <InternalsVisibleTo Include="Sy11a.Docs.SmallTests" />
+    <!-- And for the small rows of the tool sandboxes' host packages root decision, ToolHostPackagesRoot.ReadOnlyPaths (#1425). -->
+    <InternalsVisibleTo Include="Sy11a.Lint.SmallTests" />
+    <!-- And for the lint's large rows of the packages root's trust check, whose chain walk, ownership rule, identity
+         reads and trusted find moved here with it (#1369 S3-1, #1426: OwnedDirectoryChain, TmpEntryOwnership,
+         UnixIdentity, TrustedFind), so the arch tool's host root is held to the same check. -->
+    <InternalsVisibleTo Include="Sy11a.Lint.Tests" />
+    <!-- The arch gate's check rows link the hostile-repository fixture, whose control git is found by
+         GitExecutable.Resolve, internal since #1219 (the PATH rules without the ownership check are no start
+         site's answer). -->
+    <InternalsVisibleTo Include="Sy11a.Arch.Tests.Check" />
+    <!-- Sy11a.Opsec consumes the gate in production too, like lint and deps above: its
+         shipped shape file loads through the shared embedded-policy-file pipeline
+         (EmbeddedPolicyFile, case 0013 R-020), the same boilerplate the rule-kinds
+         reader reads, so the strict loader stays one place. -->
+    <InternalsVisibleTo Include="Sy11a.Opsec" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- the package policy's kinds file (0006 R-043), embedded so lint and arch read the same bytes -->
+    <EmbeddedResource Include="../Sy11a.Analyzers/policy/rule-kinds.json" LogicalName="Sy11a.Gate.rule-kinds.json" />
+    <!-- the package policy's production globalconfig (0006 R-033, #534), embedded so the census reads the same bytes as the running engine -->
+    <EmbeddedResource Include="../Sy11a.Analyzers/buildTransitive/Sy11a.Analyzers.globalconfig" LogicalName="Sy11a.Gate.Sy11a.Analyzers.globalconfig" />
+    <!-- the package policy's profile-options file (0006 step 4), embedded so sy11a-lint reads the same bytes -->
+    <EmbeddedResource Include="../Sy11a.Analyzers/policy/profile-options.json" LogicalName="Sy11a.Gate.profile-options.json" />
+    <!-- the package policy's variant option map (0006 R-033), embedded so the census reads the same bytes as S3 -->
+    <EmbeddedResource Include="../Sy11a.Analyzers/policy/variant-options.json" LogicalName="Sy11a.Gate.variant-options.json" />
+    <!-- the repository-owned settings schema (decision 0010), embedded so every gate reads the same envelope -->
+    <EmbeddedResource Include="Settings/sy11a-analyzers.schema.json" LogicalName="Sy11a.Gate.sy11a-analyzers.schema.json" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,6 @@
+version: 1
+rules: []
+shape_debt:
+  - project: P
+    symbol: "T:A"
+    rule: SYA0105

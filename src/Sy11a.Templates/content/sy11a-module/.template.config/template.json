@@ -1,0 +1,104 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "sy11a",
+  "classifications": [ "Sy11a", "Architecture" ],
+  "identity": "Sy11a.Templates.Module",
+  "name": "Sy11a: Module",
+  "shortName": "sy11a-module",
+  "tags": {
+    "language": "C#",
+    "type": "item"
+  },
+  "preferNameDirectory": false,
+  "description": "Emits one marker interface and the first type of its shape: `--shape value-object` emits IValueObject.cs and a value object, `--shape aggregate` emits IAggregateRoot.cs, an aggregate and its item; `-n` names the type. Run it once per shape and namespace; add further types of that shape with sy11a-value-object or sy11a-aggregate. The sy11a shape rules SYA0201, SYA0202, SYA0203 and SYA0204 apply to a type whose own base list names the marker by simple name. The namespace is the project's RootNamespace plus the folder you run dotnet new in (relative to the project; -o is not folded in: run dotnet new from the target folder, or pass --namespace). A folder name that is not a C# identifier (such as 2nd or Sub-x) gives the RootNamespace alone; pass --namespace there. C# keywords are not escaped. A symlinked folder, or a PWD that a launcher did not update, gives the RootNamespace or a wrong folder namespace, which IDE0130 then reports; pass --namespace in those cases. Where the shell does not set PWD (cmd.exe, PowerShell) the namespace is the RootNamespace alone. The --namespace option overrides both. The project must be restored. Pass -n to name the first type: without it, the type takes the name of the current folder.",
+  "forms": {
+    "identity": {
+      "identifier": "identity"
+    }
+  },
+  "sources": [
+    {
+      "source": "./",
+      "target": "./",
+      "exclude": [ ".template.config/**" ],
+      "modifiers": [
+        {
+          "condition": "(shape != \"value-object\")",
+          "exclude": [ "IValueObject.cs" ]
+        },
+        {
+          "condition": "(shape != \"aggregate\")",
+          "exclude": [ "IAggregateRoot.cs" ]
+        }
+      ]
+    },
+    {
+      "source": "../sy11a-value-object/",
+      "target": "./",
+      "condition": "(shape == \"value-object\")",
+      "exclude": [ ".template.config/**" ]
+    },
+    {
+      "source": "../sy11a-aggregate/",
+      "target": "./",
+      "condition": "(shape == \"aggregate\")",
+      "exclude": [ ".template.config/**" ]
+    }
+  ],
+  "symbols": {
+    "rootNamespace": { "type": "bind", "binding": "msbuild:RootNamespace" },
+    "projectDirectory": { "type": "bind", "binding": "msbuild:MSBuildProjectDirectory" },
+    "workingDirectory": { "type": "bind", "binding": "env:PWD" },
+    "directoryPair": { "type": "generated", "generator": "join", "parameters": { "separator": "|", "symbols": [
+      { "type": "ref", "value": "projectDirectory" }, { "type": "ref", "value": "workingDirectory" } ] } },
+    "relativeFolder": { "type": "generated", "generator": "regex", "parameters": { "source": "directoryPair", "steps": [
+      { "regex": "^(.+?)[/\\\\]?\\|\\1(?:[/\\\\](.*))?$", "replacement": "$2" },
+      { "regex": "^.*\\|.*$", "replacement": "" },
+      { "regex": "^.*(?:[^A-Za-z0-9_./\\\\]|(?:^|[./\\\\])(?:[0-9]|[./\\\\]|$)).*$", "replacement": "" },
+      { "regex": "[/\\\\]", "replacement": "." } ] } },
+    "namespacePair": { "type": "generated", "generator": "join", "parameters": { "separator": ".", "symbols": [
+      { "type": "ref", "value": "rootNamespace" }, { "type": "ref", "value": "relativeFolder" } ] } },
+    "folderNamespace": { "type": "generated", "generator": "regex",
+      "parameters": { "source": "namespacePair", "steps": [ { "regex": "\\.$", "replacement": "" } ] } },
+    "namespace": {
+      "type": "parameter",
+      "datatype": "text",
+      "isRequired": false
+    },
+    "effectiveNamespace": { "type": "generated", "generator": "coalesce", "replaces": "Sy11aTemplateNamespace",
+      "parameters": { "sourceVariableName": "namespace", "fallbackVariableName": "folderNamespace" } },
+    "shape": {
+      "type": "parameter",
+      "datatype": "choice",
+      "isRequired": true,
+      "description": "The shape whose marker and first type to emit.",
+      "choices": [
+        {
+          "choice": "value-object",
+          "description": "IValueObject plus a value object"
+        },
+        {
+          "choice": "aggregate",
+          "description": "IAggregateRoot plus an aggregate and its item"
+        }
+      ]
+    },
+    "valueObjectName": {
+      "type": "derived",
+      "valueSource": "name",
+      "valueTransform": "identity",
+      "replaces": "Sy11aValueObjectName",
+      "fileRename": "Sy11aValueObjectName"
+    },
+    "aggregateName": {
+      "type": "derived",
+      "valueSource": "name",
+      "valueTransform": "identity",
+      "replaces": "Sy11aAggregateName",
+      "fileRename": "Sy11aAggregateName"
+    }
+  },
+  "constraints": {
+    "restored-csharp-project": { "type": "project-capability", "args": "CSharp" }
+  }
+}

@@ -1,0 +1,74 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- Case 0012 (the Lint e2e split, shape C): the helpers the lint's tests share are a real library. It runs no test
+         of its own; every consumer calls into it instead of compiling its own copy of the files. -->
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <!-- IDE0130 wants the RootNamespace plus the file's folder relative to the project. The support's folder
+         (Sy11a.Lint.Tests/) carries the namespace the files declare, so the root namespace is empty: the folder path
+         alone is then the namespace. With the default root namespace (the project name) every file would want the
+         namespace "Sy11a.Lint.TestSupport.Sy11a.Lint.Tests", which no file declares. The assembly name is the project
+         name, so the InternalsVisibleTo grants below name it unchanged. -->
+    <RootNamespace></RootNamespace>
+    <!-- The support is a manifest layer, not a test project (review 2026-11-03): it declares no
+         IsTestProject, so the architecture analyzer judges it against architecture.yaml and the shape analyzer does
+         not read it as a test application. A marker-carrying library would be judged as a test project. -->
+    <!-- The support is test code, so it declares the tier the banned-symbol lists and SYT0002 read (R-025). -->
+    <Sy11aTestTier>small</Sy11aTestTier>
+    <!-- declared test support for SY-TIERROLE (profile mode), operator 2026-11-12 -->
+    <Sy11aTestSupport>true</Sy11aTestSupport>
+    <!-- The 11 helpers of this support use no type of the lint tool: the helper that reads the tool's internal policy
+         closure (PolicyRoot) starts processes and lives in the large e2e support, which references the lint tool
+         itself. A reference this support does not use is a finding of its own (SYA1001), so there is none here. -->
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The support uses the xunit types (IAsyncLifetime, TestContext, Assert). It is a library and not a test project,
+         so it takes the xunit packages that do not demand an executable: the xunit.v3 metapackage fails the build on a
+         library ("xUnit.net v3 test projects must be executable"). The consumers reference xunit.v3 and bring the same
+         assemblies at run time. -->
+    <PackageReference Include="xunit.v3.extensibility.core" />
+    <PackageReference Include="xunit.v3.assert" />
+    <!-- The SarifSchema helper validates a SARIF file against the schema. -->
+    <PackageReference Include="JsonSchema.Net" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Every consumer of the shared helpers. The helpers are internal to the support library, and these grants are
+         what the linked files shared before: a consumer sees the same helpers it saw when it compiled them itself. -->
+    <InternalsVisibleTo Include="Sy11a.Lint.Tests" />
+    <InternalsVisibleTo Include="Sy11a.Lint.SmallTests" />
+    <InternalsVisibleTo Include="Sy11a.Lint.EndToEndTests.Support" />
+    <InternalsVisibleTo Include="Sy11a.Lint.EndToEndTests.Check" />
+    <InternalsVisibleTo Include="Sy11a.Lint.EndToEndTests.Profile" />
+    <InternalsVisibleTo Include="Sy11a.Lint.EndToEndTests.Affected" />
+    <InternalsVisibleTo Include="Sy11a.Analyzers.Tests.Support" />
+    <InternalsVisibleTo Include="Sy11a.Analyzers.Tests.Policy" />
+    <InternalsVisibleTo Include="Sy11a.Analyzers.Tests.Projects" />
+    <InternalsVisibleTo Include="Sy11a.Analyzers.Tests.Tiers" />
+    <InternalsVisibleTo Include="Sy11a.Arch.Tests.Support" />
+    <InternalsVisibleTo Include="Sy11a.Arch.Tests.Duplicates" />
+    <InternalsVisibleTo Include="Sy11a.Arch.Tests.Check" />
+    <InternalsVisibleTo Include="Sy11a.Arch.Tests.Pack" />
+    <InternalsVisibleTo Include="Sy11a.Arch.Tests.Profile" />
+    <InternalsVisibleTo Include="Sy11a.Arch.Tests.Workspace" />
+    <InternalsVisibleTo Include="Sy11a.Catalog.Tests" />
+    <InternalsVisibleTo Include="Sy11a.Catalog.SmallTests" />
+    <InternalsVisibleTo Include="Sy11a.Cli.SmallTests" />
+    <InternalsVisibleTo Include="Sy11a.Deps.Tests" />
+    <InternalsVisibleTo Include="Sy11a.Docs.Tests" />
+    <InternalsVisibleTo Include="Sy11a.Gate.MsbuildEvidence.Tests" />
+    <InternalsVisibleTo Include="Sy11a.Gate.Tests" />
+    <InternalsVisibleTo Include="Sy11a.Git.Tests" />
+    <InternalsVisibleTo Include="Sy11a.Templates.SmallTests" />
+    <InternalsVisibleTo Include="Sy11a.Test.EndToEndTests" />
+    <InternalsVisibleTo Include="Sy11a.Test.ProcessTests" />
+  </ItemGroup>
+
+</Project>

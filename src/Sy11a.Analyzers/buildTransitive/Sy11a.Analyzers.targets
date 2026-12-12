@@ -1,0 +1,525 @@
+<Project>
+
+  <PropertyGroup>
+    <WarningsAsErrors>$(WarningsAsErrors);CS8032;CS9057;AD0001;CS8784;CS8785</WarningsAsErrors>
+  </PropertyGroup>
+
+  <!-- The per-file generated_code editorconfig of R-038 (#121) is computed by a small
+       task, because MSBuild has no expression for a per-item test like "the file name
+       matches an EF migration pattern" or a per-item string rewrite like the glob
+       escaping of a path: property functions cannot read item metadata inside
+       transforms, and batching cannot produce the interleaved [section]/generated_code
+       lines. The task is precompiled (#1368): Sy11a.Analyzers.Tasks.dll and its
+       dependency Sy11a.Metrics.dll ship next to this file, so they are hashed into the policy closure with the rest of the folder,
+       and MSBuild no longer compiles an inline task in every build node. The task's
+       source is src/Sy11a.Analyzers.Tasks in the sy11a_analyzers repository. -->
+  <UsingTask
+    TaskName="Sy11aComputeGeneratedCodeLines"
+    TaskFactory="Sy11a.Analyzers.Tasks.GeneratedCodeLinesTaskFactory"
+    AssemblyFile="$(MSBuildThisFileDirectory)Sy11a.Analyzers.Tasks.dll" />
+
+  <!-- MSBuild keeps whitespace in property values ('large ' or a value broken across
+       lines), while the SYT analyzers read the trimmed value from the generated
+       editorconfig. The trimmed value must be computed when the targets run, not when
+       they are evaluated: NuGet imports this file before the consumer's
+       Directory.Build.targets, so a top-level property would read an empty
+       Sy11aTestTier for every repository that sets the tier there. Target conditions
+       are evaluated before DependsOnTargets runs, so the two tier targets below test
+       $(Sy11aTestTier.Trim()) directly in their Condition and rely on
+       _Sy11aTestTierTrimmed only inside the target body, after
+       _Sy11aComputeTestTier has run. -->
+  <Target Name="_Sy11aComputeTestTier">
+    <PropertyGroup>
+      <_Sy11aTestTierTrimmed>$(Sy11aTestTier.Trim())</_Sy11aTestTierTrimmed>
+    </PropertyGroup>
+  </Target>
+
+  <!-- The SDK band check. Feature band of M.m.p[xx][-suffix] is M.m.X where X is the
+       leading digit of the patch number (the hundreds digit when the patch has three).
+       A patch difference inside the same band (e.g. 10.0.106 -> 10.0.108) is silent;
+       crossing to a different band (10.0.106 -> 10.0.401) is a build error because a new
+       band can introduce new SDK-side analyzer rules the policy was not audited against. -->
+  <Target Name="Sy11aCheckSdkBand"
+          BeforeTargets="BeforeCompile;CoreCompile"
+          Condition="'$(Sy11aAuditedSdkVersion)' != '' And '$(NETCoreSdkVersion)' != ''">
+    <PropertyGroup>
+      <_Sy11aAuditedSdkBand>$([System.Text.RegularExpressions.Regex]::Match('$(Sy11aAuditedSdkVersion)', '^(\d+)\.(\d+)\.(\d)').Groups[0].Value)</_Sy11aAuditedSdkBand>
+      <_Sy11aActualSdkBand>$([System.Text.RegularExpressions.Regex]::Match('$(NETCoreSdkVersion)', '^(\d+)\.(\d+)\.(\d)').Groups[0].Value)</_Sy11aActualSdkBand>
+    </PropertyGroup>
+    <Error
+      Code="SY-SDK"
+      Condition="'$(_Sy11aAuditedSdkBand)' != '' And '$(_Sy11aAuditedSdkBand)' != '$(_Sy11aActualSdkBand)'"
+      Text="The Sy11a.Analyzers policy was audited against SDK $(Sy11aAuditedSdkVersion); SDK $(NETCoreSdkVersion) is in another feature band ($(_Sy11aActualSdkBand)) and turns on rules nobody reviewed. Pin global.json to $(Sy11aAuditedSdkVersion) with rollForward latestPatch, or move to a Sy11a.Analyzers version audited against $(NETCoreSdkVersion)." />
+  </Target>
+
+  <!-- Test-tier stamp (R-028): a project whose Sy11aTestTier is exactly one of the
+       three tiers is stamped with [assembly: AssemblyMetadata("Sy11aTestTier",
+       "<value>")] so that SYT0002 can read the tier of referenced assemblies from
+       their metadata. The stamp is always a generated source file added to Compile,
+       so it works whether GenerateAssemblyInfo is true or false. Only the exact
+       lowercase tier names are stamped, and the comparison is case-sensitive
+       (String.Equals with StringComparison.Ordinal; MSBuild's == ignores case): an
+       invalid value gets no stamp and is left to SYT0001, and since only the three
+       literals are ever written, nothing consumer-controlled reaches the generated
+       C#. The Language condition keeps the .cs file out of VB and F# projects.
+       FileWrites lets a clean remove the stamp; WriteOnlyWhenDifferent keeps the
+       build incremental. -->
+  <Target Name="Sy11aStampTestTier"
+          BeforeTargets="BeforeCompile;CoreCompile"
+          DependsOnTargets="_Sy11aComputeTestTier"
+          Condition="'$(Language)' == 'C#' And ($([System.String]::Equals('$(Sy11aTestTier.Trim())', 'small', StringComparison.Ordinal)) Or $([System.String]::Equals('$(Sy11aTestTier.Trim())', 'medium', StringComparison.Ordinal)) Or $([System.String]::Equals('$(Sy11aTestTier.Trim())', 'large', StringComparison.Ordinal)))">
+    <PropertyGroup>
+      <_Sy11aTestTierStampPath>$(IntermediateOutputPath)Sy11a.TestTier.g.cs</_Sy11aTestTierStampPath>
+      <_Sy11aTestTierStampLines>[assembly: System.Reflection.AssemblyMetadata("Sy11aTestTier", "$(_Sy11aTestTierTrimmed)")]</_Sy11aTestTierStampLines>
+    </PropertyGroup>
+    <ItemGroup>
+      <Compile Include="$(_Sy11aTestTierStampPath)" />
+      <FileWrites Include="$(_Sy11aTestTierStampPath)" />
+    </ItemGroup>
+    <WriteLinesToFile
+      File="$(_Sy11aTestTierStampPath)"
+      Lines="$(_Sy11aTestTierStampLines)"
+      Overwrite="true"
+      WriteOnlyWhenDifferent="true" />
+  </Target>
+
+  <!-- Test-project globalconfig is added at execution time, not evaluation time.
+       VSTest (Microsoft.NET.Test.Sdk) sets IsTestProject; MTP and xunit.v3 set
+       IsTestingPlatformApplication from their own .targets/.props, after our
+       .targets has been imported, so we cannot decide at evaluation time. The
+       EditorConfigFiles item (not GlobalAnalyzerConfigFiles, which is folded
+       into EditorConfigFiles only at evaluation time) added here before
+       BeforeCompile/CoreCompile is seen by Csc, mirroring how the SDK's
+       GenerateMSBuildEditorConfigFileCore target adds the generated
+       editorconfig. The banned-symbol lists ride the same target for the same
+       reason: BannedApiAnalyzers (RS0030) reads its AdditionalFiles at compile
+       time, so it must be wired in the same BeforeCompile/CoreCompile window.
+       Per R-027 the test-project rules also apply to test support: any project
+       whose trimmed Sy11aTestTier is non-empty gets them. The tier lists are
+       cumulative (R-022): TierMedium applies to the small and medium tiers,
+       TierSmall only to small. The list conditions use the same ordinal
+       String.Equals as the stamp condition (MSBuild's == ignores case), so a
+       casing variant like Small gets neither lists nor a stamp, and a large,
+       invalid or empty tier gets neither list. A repository's own
+       BannedSymbols*.txt adds on top of these lists; nothing here loosens the
+       package lists (R-026). -->
+  <Target Name="Sy11aAddTestProjectsGlobalConfig"
+          BeforeTargets="BeforeCompile;CoreCompile"
+          DependsOnTargets="_Sy11aComputeTestTier"
+          Condition="(('$(IsTestProject)' == 'true' Or '$(IsTestingPlatformApplication)' == 'true') Or '$(Sy11aTestTier.Trim())' != '')">
+    <ItemGroup>
+      <EditorConfigFiles Include="$(MSBuildThisFileDirectory)Sy11a.Analyzers.TestProjects.globalconfig" />
+      <AdditionalFiles Include="$(MSBuildThisFileDirectory)BannedSymbols.Sy11a.TestProjects.txt" />
+      <AdditionalFiles Include="$(MSBuildThisFileDirectory)BannedSymbols.Sy11a.TierMedium.txt"
+                       Condition="$([System.String]::Equals('$(_Sy11aTestTierTrimmed)', 'small', StringComparison.Ordinal)) Or $([System.String]::Equals('$(_Sy11aTestTierTrimmed)', 'medium', StringComparison.Ordinal))" />
+      <AdditionalFiles Include="$(MSBuildThisFileDirectory)BannedSymbols.Sy11a.TierSmall.txt"
+                       Condition="$([System.String]::Equals('$(_Sy11aTestTierTrimmed)', 'small', StringComparison.Ordinal))" />
+    </ItemGroup>
+  </Target>
+
+  <!-- The production banned-symbol list (#1118): the complement of the test-project
+       condition above, so a production project (this repository's own and a consumer's)
+       gets the ban and a test project does not - the test-project lists and the tier
+       lists stay exactly as they are. The list rides the same BeforeCompile/CoreCompile
+       window for the same reason: BannedApiAnalyzers (RS0030) reads its AdditionalFiles
+       at compile time, so it must be wired there. The condition is the negation of the
+       test-project one (De Morgan), evaluated when the target runs and not at
+       evaluation time: IsTestProject and IsTestingPlatformApplication are set by the
+       test SDKs after this file is imported. A repository's own BannedSymbols*.txt
+       adds on top of this list; nothing here loosens it (R-026). -->
+  <Target Name="Sy11aAddProductionBannedSymbols"
+          BeforeTargets="BeforeCompile;CoreCompile"
+          Condition="'$(IsTestProject)' != 'true' And '$(IsTestingPlatformApplication)' != 'true' And '$(Sy11aTestTier.Trim())' == ''">
+    <ItemGroup>
+      <AdditionalFiles Include="$(MSBuildThisFileDirectory)BannedSymbols.Production.txt" />
+    </ItemGroup>
+  </Target>
+
+  <!-- Test-project shape facts for SYT0003-SYT0006 (case 0002, R-010 to R-013) and
+       SYT0009 (R-064), computed
+       right before the SDK turns the CompilerVisibleProperty values into the generated
+       editorconfig (GenerateMSBuildEditorConfigFileCore, before Csc), and after the SDK
+       has asked the referenced projects for their target frameworks
+       (_GetProjectReferenceTargetFrameworkProperties, the GetTargetFrameworks results
+       that ResolveProjectReferences uses). Only test projects are computed: test support
+       (a tier but no IsTestProject / IsTestingPlatformApplication) gets none of the
+       shape diagnostics. The generated editorconfig cuts a value at '#' or ';' (inline
+       comment), so lists use ',' between items and '|' between reference entries
+       (Name=tfm1,tfm2|Name2=tfm), and any '#', ';', '|', '=', ',' or newline inside a
+       name or value becomes '_'. The marker is written last: a test project that did not
+       run this target (analyzers used without the package targets) reports SYT0003 and
+       stops, instead of being judged on missing facts. -->
+  <Target Name="Sy11aComputeTestShape"
+          BeforeTargets="GenerateMSBuildEditorConfigFileCore"
+          DependsOnTargets="_GetProjectReferenceTargetFrameworkProperties"
+          Condition="('$(IsTestProject)' == 'true' Or '$(IsTestingPlatformApplication)' == 'true')">
+
+    <!-- R-010: the direct xunit.v3 reference (identity compared case-insensitively,
+         like every MSBuild ==) and whether the project is on MTP, which the condition
+         above already established. R-011: inline is a Version or VersionOverride on the
+         reference, with or without central package management; the declared version is
+         the VersionOverride, else the inline Version, else the matching PackageVersion
+         under central package management. Empty, floating or otherwise unreadable
+         values are passed through for the analyzer to report (fail closed). -->
+    <ItemGroup>
+      <_Sy11aShapeXunit3 Include="@(PackageReference)" Condition="'%(Identity)' == 'xunit.v3'">
+        <Sy11aInline Condition="'%(PackageReference.Version)' != '' Or '%(PackageReference.VersionOverride)' != ''">true</Sy11aInline>
+        <Sy11aInline Condition="'%(PackageReference.Version)' == '' And '%(PackageReference.VersionOverride)' == ''">false</Sy11aInline>
+        <Sy11aVersion Condition="'%(PackageReference.VersionOverride)' != ''">$([System.String]::Copy('%(PackageReference.VersionOverride)').Trim())</Sy11aVersion>
+        <Sy11aVersion Condition="'%(PackageReference.VersionOverride)' == ''">$([System.String]::Copy('%(PackageReference.Version)').Trim())</Sy11aVersion>
+      </_Sy11aShapeXunit3>
+      <_Sy11aShapeXunit3Cpm Include="@(PackageVersion)" Condition="'%(Identity)' == 'xunit.v3'">
+        <Sy11aVersion>%(PackageVersion.Version)</Sy11aVersion>
+      </_Sy11aShapeXunit3Cpm>
+    </ItemGroup>
+    <PropertyGroup>
+      <!-- Property functions do not expand item lists, so every transform is
+           materialized into a plain property first. -->
+      <_Sy11aShapeXunit3InlineRaw>@(_Sy11aShapeXunit3->'%(Sy11aInline)')</_Sy11aShapeXunit3InlineRaw>
+      <_Sy11aShapeXunit3VersionRaw>@(_Sy11aShapeXunit3->'%(Sy11aVersion)')</_Sy11aShapeXunit3VersionRaw>
+      <_Sy11aShapeXunit3VersionRaw Condition="'$(_Sy11aShapeXunit3VersionRaw)' == ''">@(_Sy11aShapeXunit3Cpm->'%(Sy11aVersion)')</_Sy11aShapeXunit3VersionRaw>
+      <_Sy11aShapeXunit3Version>$([System.Text.RegularExpressions.Regex]::Replace($([System.String]::Copy('$(_Sy11aShapeXunit3VersionRaw)').Trim()), '[#;=|,\r\n]', '_'))</_Sy11aShapeXunit3Version>
+      <Sy11aShapeXunit3Version>$(_Sy11aShapeXunit3Version)</Sy11aShapeXunit3Version>
+      <Sy11aShapeHasXunit3 Condition="'@(_Sy11aShapeXunit3)' != ''">true</Sy11aShapeHasXunit3>
+      <Sy11aShapeHasXunit3 Condition="'@(_Sy11aShapeXunit3)' == ''">false</Sy11aShapeHasXunit3>
+      <!-- 'true' when any of the references is inline; the raw list holds one
+           true/false per xunit.v3 reference, so a substring test covers duplicates. -->
+      <Sy11aShapeXunit3Inline Condition="$([System.String]::Copy('$(_Sy11aShapeXunit3InlineRaw)').Contains('true'))">true</Sy11aShapeXunit3Inline>
+      <Sy11aShapeXunit3Inline Condition="$([System.String]::Copy('$(_Sy11aShapeXunit3InlineRaw)').Contains('true')) == 'false'">false</Sy11aShapeXunit3Inline>
+    </PropertyGroup>
+
+    <!-- R-064: the direct coverlet.MTP reference and its version, computed exactly like
+         the xunit.v3 facts above: inline is a Version or VersionOverride on the
+         reference; the declared version is the VersionOverride, else the inline
+         Version, else the matching PackageVersion under central package management,
+         sanitized like every version value. The identity comparison is
+         case-insensitive like every MSBuild ==, and NuGet ids are case-insensitive
+         too. The package cannot add the reference itself (R-064 lab): the project
+         references it, SYT0009 judges the facts. -->
+    <ItemGroup>
+      <_Sy11aShapeCoverletMtp Include="@(PackageReference)" Condition="'%(Identity)' == 'coverlet.MTP'">
+        <Sy11aInline Condition="'%(PackageReference.Version)' != '' Or '%(PackageReference.VersionOverride)' != ''">true</Sy11aInline>
+        <Sy11aInline Condition="'%(PackageReference.Version)' == '' And '%(PackageReference.VersionOverride)' == ''">false</Sy11aInline>
+        <Sy11aVersion Condition="'%(PackageReference.VersionOverride)' != ''">$([System.String]::Copy('%(PackageReference.VersionOverride)').Trim())</Sy11aVersion>
+        <Sy11aVersion Condition="'%(PackageReference.VersionOverride)' == ''">$([System.String]::Copy('%(PackageReference.Version)').Trim())</Sy11aVersion>
+      </_Sy11aShapeCoverletMtp>
+      <_Sy11aShapeCoverletMtpCpm Include="@(PackageVersion)" Condition="'%(Identity)' == 'coverlet.MTP'">
+        <Sy11aVersion>%(PackageVersion.Version)</Sy11aVersion>
+      </_Sy11aShapeCoverletMtpCpm>
+    </ItemGroup>
+    <PropertyGroup>
+      <_Sy11aShapeCoverletMtpInlineRaw>@(_Sy11aShapeCoverletMtp->'%(Sy11aInline)')</_Sy11aShapeCoverletMtpInlineRaw>
+      <_Sy11aShapeCoverletMtpVersionRaw>@(_Sy11aShapeCoverletMtp->'%(Sy11aVersion)')</_Sy11aShapeCoverletMtpVersionRaw>
+      <_Sy11aShapeCoverletMtpVersionRaw Condition="'$(_Sy11aShapeCoverletMtpVersionRaw)' == ''">@(_Sy11aShapeCoverletMtpCpm->'%(Sy11aVersion)')</_Sy11aShapeCoverletMtpVersionRaw>
+      <_Sy11aShapeCoverletMtpVersion>$([System.Text.RegularExpressions.Regex]::Replace($([System.String]::Copy('$(_Sy11aShapeCoverletMtpVersionRaw)').Trim()), '[#;=|,\r\n]', '_'))</_Sy11aShapeCoverletMtpVersion>
+      <Sy11aShapeCoverletMtpVersion>$(_Sy11aShapeCoverletMtpVersion)</Sy11aShapeCoverletMtpVersion>
+      <Sy11aShapeHasCoverletMtp Condition="'@(_Sy11aShapeCoverletMtp)' != ''">true</Sy11aShapeHasCoverletMtp>
+      <Sy11aShapeHasCoverletMtp Condition="'@(_Sy11aShapeCoverletMtp)' == ''">false</Sy11aShapeHasCoverletMtp>
+      <Sy11aShapeCoverletMtpInline Condition="$([System.String]::Copy('$(_Sy11aShapeCoverletMtpInlineRaw)').Contains('true'))">true</Sy11aShapeCoverletMtpInline>
+      <Sy11aShapeCoverletMtpInline Condition="$([System.String]::Copy('$(_Sy11aShapeCoverletMtpInlineRaw)').Contains('true')) == 'false'">false</Sy11aShapeCoverletMtpInline>
+    </PropertyGroup>
+
+    <!-- R-012: the project's own target frameworks, TargetFrameworks when set and
+         TargetFramework otherwise. Each entry is trimmed and its reserved characters
+         ([#=|,\r\n]) sanitized to '_' BEFORE the entries are joined with ',': the
+         sanitizer must not see the separator itself, or 'net8.0;net11.0' would
+         collapse into the single token 'net8.0_net11.0' and the analyzer's set
+         comparison would become order-dependent ('netstandard2.0;net8.0' would read
+         as netstandard-only). Entries are trimmed around ';' first (a list may be
+         broken across lines; sanitizing first would turn those newlines into '_'
+         that sticks to the entry), then runs of ';' collapse and empty entries are
+         dropped. -->
+    <PropertyGroup>
+      <_Sy11aShapeOwnTfms Condition="'$(TargetFrameworks)' != ''">$(TargetFrameworks)</_Sy11aShapeOwnTfms>
+      <_Sy11aShapeOwnTfms Condition="'$(TargetFrameworks)' == ''">$(TargetFramework)</_Sy11aShapeOwnTfms>
+      <_Sy11aShapeOwnTfmsList>$([System.Text.RegularExpressions.Regex]::Replace($([System.String]::Copy('$(_Sy11aShapeOwnTfms)').Trim()), '\s*;\s*', ';'))</_Sy11aShapeOwnTfmsList>
+      <_Sy11aShapeOwnTfmsList>$([System.Text.RegularExpressions.Regex]::Replace('$(_Sy11aShapeOwnTfmsList)', ';+', ';'))</_Sy11aShapeOwnTfmsList>
+      <_Sy11aShapeOwnTfmsList>$([System.Text.RegularExpressions.Regex]::Replace('$(_Sy11aShapeOwnTfmsList)', '^;|;$', ''))</_Sy11aShapeOwnTfmsList>
+      <Sy11aShapeTargetFrameworks>$([System.String]::Copy($([System.Text.RegularExpressions.Regex]::Replace('$(_Sy11aShapeOwnTfmsList)', '[#=|,\r\n]', '_'))).Replace(';', ','))</Sy11aShapeTargetFrameworks>
+    </PropertyGroup>
+
+    <!-- R-012: each referenced project with its target frameworks, entries trimmed
+         and sanitized like the own set above, joined with ',' after the
+         sanitizer has run. Out: references with ReferenceOutputAssembly=false or
+         OutputItemType=Analyzer; the analyzer itself skips projects whose every TFM
+         is netstandard and treats an empty set as a mismatch (fail closed). -->
+    <ItemGroup>
+      <_Sy11aShapeReference Include="@(_ProjectReferenceTargetFrameworkPossibilities)"
+                            Exclude="@(ProjectReference->WithMetadataValue('ReferenceOutputAssembly', 'false')->'%(Identity)');@(ProjectReference->WithMetadataValue('OutputItemType', 'Analyzer')->'%(Identity)')">
+        <Sy11aName>$([System.Text.RegularExpressions.Regex]::Replace('%(_ProjectReferenceTargetFrameworkPossibilities.Identity)', '[#;=|,\r\n]', '_'))</Sy11aName>
+        <Sy11aTfms>$([System.String]::Copy($([System.Text.RegularExpressions.Regex]::Replace($([System.Text.RegularExpressions.Regex]::Replace($([System.Text.RegularExpressions.Regex]::Replace($([System.Text.RegularExpressions.Regex]::Replace($([System.String]::Copy('%(_ProjectReferenceTargetFrameworkPossibilities.TargetFrameworks)').Trim()), '\s*;\s*', ';')), ';+', ';')), '^;|;$', '')), '[#=|,\r\n]', '_'))).Replace(';', ','))</Sy11aTfms>
+      </_Sy11aShapeReference>
+    </ItemGroup>
+    <PropertyGroup>
+      <Sy11aShapeReferenceTargetFrameworks>@(_Sy11aShapeReference->'%(Sy11aName)=%(Sy11aTfms)', '|')</Sy11aShapeReferenceTargetFrameworks>
+    </PropertyGroup>
+
+    <!-- R-013 (lab #134): the MTP properties xUnit v3 already provides, detected as
+         declarations with XmlPeek and local-name() so a namespaced project still
+         matches, from the project file and the nearest Directory.Build.props and
+         Directory.Build.targets. A declaration in any other imported file is not seen,
+         and UseMicrosoftTestingPlatformRunner stays out: xunit 4.0.1 still reads it.
+         The four proved properties count with any value, including an empty element
+         (the outer XML of a match is never empty);
+         IsTestingPlatformApplication only with a declared value of true
+         (case-insensitive, through translate()). A query without a match, like a file
+         that does not exist, leaves the property empty, which reads as no declaration;
+         the output must be bound with an Output element, an attribute of the same name
+         does not flow. -->
+    <XmlPeek XmlInputPath="$(MSBuildProjectFullPath)"
+             Query="//*[local-name()='PropertyGroup']/*[local-name()='TestingPlatformDotnetTestSupport']"
+             Condition="Exists('$(MSBuildProjectFullPath)')">
+      <Output TaskParameter="Result" PropertyName="_Sy11aShapeMtpProjectSupport" />
+    </XmlPeek>
+    <XmlPeek XmlInputPath="$(MSBuildProjectFullPath)"
+             Query="//*[local-name()='PropertyGroup']/*[local-name()='GenerateTestingPlatformEntryPoint']"
+             Condition="Exists('$(MSBuildProjectFullPath)')">
+      <Output TaskParameter="Result" PropertyName="_Sy11aShapeMtpProjectEntryPoint" />
+    </XmlPeek>
+    <XmlPeek XmlInputPath="$(MSBuildProjectFullPath)"
+             Query="//*[local-name()='PropertyGroup']/*[local-name()='TestingPlatformShowTestsFailure']"
+             Condition="Exists('$(MSBuildProjectFullPath)')">
+      <Output TaskParameter="Result" PropertyName="_Sy11aShapeMtpProjectShowFailure" />
+    </XmlPeek>
+    <XmlPeek XmlInputPath="$(MSBuildProjectFullPath)"
+             Query="//*[local-name()='PropertyGroup']/*[local-name()='TestingPlatformCaptureOutput']"
+             Condition="Exists('$(MSBuildProjectFullPath)')">
+      <Output TaskParameter="Result" PropertyName="_Sy11aShapeMtpProjectCaptureOutput" />
+    </XmlPeek>
+    <XmlPeek XmlInputPath="$(MSBuildProjectFullPath)"
+             Query="//*[local-name()='PropertyGroup']/*[local-name()='IsTestingPlatformApplication' and translate(normalize-space(), 'TRUE', 'true') = 'true']"
+             Condition="Exists('$(MSBuildProjectFullPath)')">
+      <Output TaskParameter="Result" PropertyName="_Sy11aShapeMtpProjectApplicationTrue" />
+    </XmlPeek>
+    <XmlPeek XmlInputPath="$(DirectoryBuildPropsPath)"
+             Query="//*[local-name()='PropertyGroup']/*[local-name()='TestingPlatformDotnetTestSupport']"
+             Condition="'$(ImportDirectoryBuildProps)' != 'false' And Exists('$(DirectoryBuildPropsPath)')">
+      <Output TaskParameter="Result" PropertyName="_Sy11aShapeMtpPropsSupport" />
+    </XmlPeek>
+    <XmlPeek XmlInputPath="$(DirectoryBuildPropsPath)"
+             Query="//*[local-name()='PropertyGroup']/*[local-name()='GenerateTestingPlatformEntryPoint']"
+             Condition="'$(ImportDirectoryBuildProps)' != 'false' And Exists('$(DirectoryBuildPropsPath)')">
+      <Output TaskParameter="Result" PropertyName="_Sy11aShapeMtpPropsEntryPoint" />
+    </XmlPeek>
+    <XmlPeek XmlInputPath="$(DirectoryBuildPropsPath)"
+             Query="//*[local-name()='PropertyGroup']/*[local-name()='TestingPlatformShowTestsFailure']"
+             Condition="'$(ImportDirectoryBuildProps)' != 'false' And Exists('$(DirectoryBuildPropsPath)')">
+      <Output TaskParameter="Result" PropertyName="_Sy11aShapeMtpPropsShowFailure" />
+    </XmlPeek>
+    <XmlPeek XmlInputPath="$(DirectoryBuildPropsPath)"
+             Query="//*[local-name()='PropertyGroup']/*[local-name()='TestingPlatformCaptureOutput']"
+             Condition="'$(ImportDirectoryBuildProps)' != 'false' And Exists('$(DirectoryBuildPropsPath)')">
+      <Output TaskParameter="Result" PropertyName="_Sy11aShapeMtpPropsCaptureOutput" />
+    </XmlPeek>
+    <XmlPeek XmlInputPath="$(DirectoryBuildPropsPath)"
+             Query="//*[local-name()='PropertyGroup']/*[local-name()='IsTestingPlatformApplication' and translate(normalize-space(), 'TRUE', 'true') = 'true']"
+             Condition="'$(ImportDirectoryBuildProps)' != 'false' And Exists('$(DirectoryBuildPropsPath)')">
+      <Output TaskParameter="Result" PropertyName="_Sy11aShapeMtpPropsApplicationTrue" />
+    </XmlPeek>
+    <XmlPeek XmlInputPath="$(DirectoryBuildTargetsPath)"
+             Query="//*[local-name()='PropertyGroup']/*[local-name()='TestingPlatformDotnetTestSupport']"
+             Condition="'$(ImportDirectoryBuildTargets)' != 'false' And Exists('$(DirectoryBuildTargetsPath)')">
+      <Output TaskParameter="Result" PropertyName="_Sy11aShapeMtpTargetsSupport" />
+    </XmlPeek>
+    <XmlPeek XmlInputPath="$(DirectoryBuildTargetsPath)"
+             Query="//*[local-name()='PropertyGroup']/*[local-name()='GenerateTestingPlatformEntryPoint']"
+             Condition="'$(ImportDirectoryBuildTargets)' != 'false' And Exists('$(DirectoryBuildTargetsPath)')">
+      <Output TaskParameter="Result" PropertyName="_Sy11aShapeMtpTargetsEntryPoint" />
+    </XmlPeek>
+    <XmlPeek XmlInputPath="$(DirectoryBuildTargetsPath)"
+             Query="//*[local-name()='PropertyGroup']/*[local-name()='TestingPlatformShowTestsFailure']"
+             Condition="'$(ImportDirectoryBuildTargets)' != 'false' And Exists('$(DirectoryBuildTargetsPath)')">
+      <Output TaskParameter="Result" PropertyName="_Sy11aShapeMtpTargetsShowFailure" />
+    </XmlPeek>
+    <XmlPeek XmlInputPath="$(DirectoryBuildTargetsPath)"
+             Query="//*[local-name()='PropertyGroup']/*[local-name()='TestingPlatformCaptureOutput']"
+             Condition="'$(ImportDirectoryBuildTargets)' != 'false' And Exists('$(DirectoryBuildTargetsPath)')">
+      <Output TaskParameter="Result" PropertyName="_Sy11aShapeMtpTargetsCaptureOutput" />
+    </XmlPeek>
+    <XmlPeek XmlInputPath="$(DirectoryBuildTargetsPath)"
+             Query="//*[local-name()='PropertyGroup']/*[local-name()='IsTestingPlatformApplication' and translate(normalize-space(), 'TRUE', 'true') = 'true']"
+             Condition="'$(ImportDirectoryBuildTargets)' != 'false' And Exists('$(DirectoryBuildTargetsPath)')">
+      <Output TaskParameter="Result" PropertyName="_Sy11aShapeMtpTargetsApplicationTrue" />
+    </XmlPeek>
+    <ItemGroup>
+      <_Sy11aShapeMtpProperty Include="TestingPlatformDotnetTestSupport"
+                              Condition="('$(_Sy11aShapeMtpProjectSupport)' != '') Or ('$(_Sy11aShapeMtpPropsSupport)' != '') Or ('$(_Sy11aShapeMtpTargetsSupport)' != '')" />
+      <_Sy11aShapeMtpProperty Include="GenerateTestingPlatformEntryPoint"
+                              Condition="('$(_Sy11aShapeMtpProjectEntryPoint)' != '') Or ('$(_Sy11aShapeMtpPropsEntryPoint)' != '') Or ('$(_Sy11aShapeMtpTargetsEntryPoint)' != '')" />
+      <_Sy11aShapeMtpProperty Include="TestingPlatformShowTestsFailure"
+                              Condition="('$(_Sy11aShapeMtpProjectShowFailure)' != '') Or ('$(_Sy11aShapeMtpPropsShowFailure)' != '') Or ('$(_Sy11aShapeMtpTargetsShowFailure)' != '')" />
+      <_Sy11aShapeMtpProperty Include="TestingPlatformCaptureOutput"
+                              Condition="('$(_Sy11aShapeMtpProjectCaptureOutput)' != '') Or ('$(_Sy11aShapeMtpPropsCaptureOutput)' != '') Or ('$(_Sy11aShapeMtpTargetsCaptureOutput)' != '')" />
+      <_Sy11aShapeMtpProperty Include="IsTestingPlatformApplication"
+                              Condition="('$(_Sy11aShapeMtpProjectApplicationTrue)' != '') Or ('$(_Sy11aShapeMtpPropsApplicationTrue)' != '') Or ('$(_Sy11aShapeMtpTargetsApplicationTrue)' != '')" />
+    </ItemGroup>
+    <PropertyGroup>
+      <Sy11aShapeMtpProperties>@(_Sy11aShapeMtpProperty->'%(Identity)', ',')</Sy11aShapeMtpProperties>
+    </PropertyGroup>
+
+    <!-- Written last, after every fact above: SYT0003 reports a test project without it
+         once (the shape checks were not computed) and skips the rest. -->
+    <PropertyGroup>
+      <Sy11aShapeComputed>true</Sy11aShapeComputed>
+    </PropertyGroup>
+  </Target>
+
+  <!-- The project reference assemblies of the build (#686). The repository
+       boundary of SYA0104 (depth of inheritance) read the path of the
+       reference assembly alone: a base type from a project whose build output
+       lies outside the repository was read as outside, the walk stopped there
+       and the depth was under-counted - fail-OPEN. The list below names the
+       assemblies that are the repository's own code, whatever path they were
+       built to, so the analyzer counts through them. Every project computes
+       it: the repository boundary is not a test-project question. The paths
+       come from @(ReferencePathWithRefAssemblies), the item the compiler gets
+       as /reference, so a reference assembly (obj/.../ref/X.dll) is listed
+       rather than the implementation dll, and the FilePath of the PE
+       reference matches an entry exactly - reference assemblies included.
+
+       The value the analyzer reads is one line of percent-encoded paths, so
+       that no character of a path can cut the value short and no path is
+       lost. The characters that are encoded, and why:
+         - '%' comes first, so that the escape sequences the other encodes
+           write are not encoded again;
+         - '|', the separator of the value;
+         - '#' and ';', where the editorconfig of the build starts a comment,
+           so that the value would be cut there;
+         - CR, LF, U+0085, U+2028 and U+2029, the line breaks of the text the
+           editorconfig is read as: a line break in a value would end the
+           line and take the rest of the value with it;
+         - the value is wrapped in a '|' on both ends, because the
+           editorconfig trims the whitespace at both ends of a value: a path
+           that starts or ends with a space would lose it.
+       The analyzer decodes every entry. -->
+  <Target Name="Sy11aComputeProjectReferenceAssemblies"
+          BeforeTargets="GenerateMSBuildEditorConfigFileCore"
+          DependsOnTargets="FindReferenceAssembliesForReferences">
+
+    <ItemGroup>
+      <_Sy11aProjectReferenceAssembly Include="@(ReferencePathWithRefAssemblies)" Condition="'%(ReferencePathWithRefAssemblies.ReferenceSourceTarget)' == 'ProjectReference'" />
+    </ItemGroup>
+
+    <!-- The encoded spelling of every path, in one expression. MSBuild has no
+         Uri.EscapeDataString among its property functions (System.Uri is not
+         one of the allowed types), so every character that must not occur in
+         the value is replaced by its percent-encoded form. The replaces are
+         chained: a property function nested in, or chained after, another one
+         IS evaluated inside an item's metadata, so the whole chain runs for
+         every item. The '%' comes first, so that the escape sequences the
+         replaces below write are not encoded again, and MSBuild unescapes an
+         argument before the call, so a replacement is written '%25xx'. The
+         characters that are not printable are written as XML character
+         references, which the XML reader keeps as they are (a literal CR, or
+         CR LF, in the file would be normalized to a line feed). -->
+    <ItemGroup>
+      <_Sy11aProjectReferenceAssembly>
+        <Sy11aEncodedPath>$([System.String]::Copy('%(FullPath)').Replace('%', '%2525').Replace('|', '%257C').Replace('#', '%2523').Replace(';', '%253B').Replace('&#xD;', '%250D').Replace('&#xA;', '%250A').Replace('&#x85;', '%25C2%2585').Replace('&#x2028;', '%25E2%2580%25A8').Replace('&#x2029;', '%25E2%2580%25A9'))</Sy11aEncodedPath>
+      </_Sy11aProjectReferenceAssembly>
+    </ItemGroup>
+
+    <!-- The value the analyzer reads: the encoded paths, separated by '|' and
+         wrapped in a '|' on both ends, so that the whitespace at the end of
+         the first or the last path survives the trim the editorconfig makes.
+         The parser skips the empty entries the wrappers leave, so every path
+         reaches it. An empty list stays an empty value: the property is
+         always set here, so a value a project set itself never survives. -->
+    <PropertyGroup Condition="'@(_Sy11aProjectReferenceAssembly)' != ''">
+      <Sy11aProjectReferenceAssemblies>|@(_Sy11aProjectReferenceAssembly->'%(Sy11aEncodedPath)', '|')|</Sy11aProjectReferenceAssemblies>
+    </PropertyGroup>
+    <PropertyGroup Condition="'@(_Sy11aProjectReferenceAssembly)' == ''">
+      <Sy11aProjectReferenceAssemblies></Sy11aProjectReferenceAssemblies>
+    </PropertyGroup>
+  </Target>
+
+  <!-- Generated-code stamp (R-038, #121): the compiler must analyze every compiled
+       file of the repository's source tree - R-038's wording; the plan said project
+       directory, but a linked file like `<Compile Include="../Shared/X.cs" />` is
+       compiled yet lives outside the project directory and would escape - whatever
+       its name or header says, so this target writes one editorconfig into
+       $(IntermediateOutputPath) with `generated_code = false` for every compile item
+       that is not under the build's obj/bin roots and does not carry NuGetPackageId
+       metadata (a file straight from a package; an item whose package lacks that
+       metadata is analyzed, which fails closed), and `generated_code = true` only
+       for files named like EF Core migrations - the one R-038 exception, judged by
+       SYG0001 in the Policy assembly. Like
+       Sy11aAddTestProjectsGlobalConfig, the file is added as an EditorConfigFiles
+       item (not GlobalAnalyzerConfigFiles, which is folded into EditorConfigFiles
+       only at evaluation time) and runs before GenerateMSBuildEditorConfigFileCore,
+       so Csc receives it like the SDK's own generated editorconfig. The inline task
+       writes the file itself (a TaskItem would run its ItemSpec through FixFilePath,
+       turning the glob escapes' '\' into '/' on Linux, and through MSBuild
+       %-escaping) and only when the content differs. Source-generator output is not
+       a compile item and is unaffected. FileWrites lets a clean remove the file. -->
+  <!-- The path of the file above, fixed at evaluation time so the sy11a-lint
+       recording target (sy11a-lint.targets, case 0001 T62) can record it in the run
+       manifest and RepositoryChecks can verify that exactly this file reached the
+       compiler with the expected content (SY-GENERATED). The target below reads this
+       same property instead of a private one, so a reassignment between evaluation
+       and execution changes both what Csc is fed and what the manifest records - a
+       consumer cannot point the two at different files. -->
+  <PropertyGroup>
+    <Sy11aGeneratedCodeConfigFile>$(IntermediateOutputPath)$(MSBuildProjectName).Sy11aGeneratedCode.globalconfig</Sy11aGeneratedCodeConfigFile>
+  </PropertyGroup>
+
+  <Target Name="Sy11aAddGeneratedCodeConfig"
+          BeforeTargets="GenerateMSBuildEditorConfigFileCore"
+          Condition="'$(Language)' == 'C#'">
+    <Sy11aComputeGeneratedCodeLines
+      CompileItems="@(Compile)"
+      ProjectDirectory="$(MSBuildProjectDirectory)"
+      BaseIntermediateOutputPath="$(BaseIntermediateOutputPath)"
+      BaseOutputPath="$(BaseOutputPath)"
+      File="$(Sy11aGeneratedCodeConfigFile)" />
+    <ItemGroup>
+      <EditorConfigFiles Include="$(Sy11aGeneratedCodeConfigFile)" />
+      <FileWrites Include="$(Sy11aGeneratedCodeConfigFile)" />
+    </ItemGroup>
+  </Target>
+
+  <!-- The pins of the solution (SYT0010, #1119): the nearest
+       Directory.Packages.props above the project, the file central package
+       management reads. The analyzer needs it as an AdditionalFile, the way the
+       architecture manifest is handed over, so the version a test spells as a
+       literal is compared with the pin the solution itself declares - a consumer
+       is checked against the consumer's pins, never against ours, and our own
+       repository gets the file through these in-tree targets the same way.
+       GetPathOfFileAbove walks up from the project directory and returns the
+       first file with that name, the lookup NuGet does: the nearest props file
+       wins. With no such file above the project the target adds nothing and the
+       rule stays silent. Only a test project gets the file (the rule is silent
+       elsewhere), and an entry the project already has is not added twice. -->
+  <Target Name="Sy11aAddDirectoryPackagesProps"
+          BeforeTargets="BeforeCompile;CoreCompile"
+          Condition="'$(Language)' == 'C#' And ('$(IsTestProject)' == 'true' Or '$(IsTestingPlatformApplication)' == 'true' Or '$(Sy11aTestTier.Trim())' != '')">
+    <PropertyGroup>
+      <_Sy11aDirectoryPackagesPropsPath>$([MSBuild]::GetPathOfFileAbove('Directory.Packages.props', '$(MSBuildProjectDirectory)'))</_Sy11aDirectoryPackagesPropsPath>
+    </PropertyGroup>
+    <ItemGroup Condition="'$(_Sy11aDirectoryPackagesPropsPath)' != ''">
+      <AdditionalFiles Include="$(_Sy11aDirectoryPackagesPropsPath)" Exclude="@(AdditionalFiles)" />
+    </ItemGroup>
+  </Target>
+
+  <!-- Case 0003 T08: the architecture manifest (R-035 / R-036). The analyzer needs
+       one architecture.yaml above the project directory; the package must not let the
+       consumer override where it lives (the analyzer recognises the file by name, and
+       anything it has not approved leaks into the build). GetPathOfFileAbove walks
+       up from $(MSBuildProjectDirectory) and returns the full path of the first
+       file with the given name, or empty when none is found. The upward search does
+       not stop at a repository root (R-035: the nearest architecture.yaml above the
+       project wins). With no file the target adds nothing; the analyzer then reports
+       SYA0901 itself (R-036). Same hook as the rest of these targets: BeforeCompile
+       (the public extension point) and CoreCompile (the SDK's actual compile
+       target), so Csc sees the item alongside every other additional file. -->
+  <Target Name="Sy11aAddArchitectureManifest"
+          BeforeTargets="BeforeCompile;CoreCompile"
+          Condition="'$(Language)' == 'C#'">
+    <PropertyGroup>
+      <_Sy11aArchitectureManifestPath>$([MSBuild]::GetPathOfFileAbove('architecture.yaml', '$(MSBuildProjectDirectory)'))</_Sy11aArchitectureManifestPath>
+    </PropertyGroup>
+    <ItemGroup Condition="'$(_Sy11aArchitectureManifestPath)' != ''">
+      <AdditionalFiles Include="$(_Sy11aArchitectureManifestPath)" />
+    </ItemGroup>
+  </Target>
+
+</Project>

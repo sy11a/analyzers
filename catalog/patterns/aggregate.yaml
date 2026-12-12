@@ -1,0 +1,16 @@
+id: aggregate
+kind: pattern
+source:
+  name: Martin Fowler, DDD Aggregate
+  url: https://martinfowler.com/bliki/DDD_Aggregate.html
+text:
+  why: Objects that must change together to keep a rule true need one owner; without it, any caller can break the rule by changing one part alone.
+  do: "public sealed class Order { private readonly List<OrderLine> _lines = []; public void AddLine(Sku sku, int quantity) { /* check the rule, then add */ } }"
+  not: "order.Lines.Add(new OrderLine(sku, quantity)); order.Total += line.Price;"
+operation:
+  - worker: pick the root entity and list the objects whose rules must hold in every state
+  - worker: make the parts private to the root and expose methods that keep the rules true
+  - worker: move the callers that changed the parts directly to the root's methods
+  - worker: make other aggregates refer to this one by identity, not by object reference
+manifest_requires: [layers]
+template: sy11a-aggregate

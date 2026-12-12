@@ -1,0 +1,11 @@
+// Sy11a.Analyzers banned-symbol list for production code.
+// Consumed by Microsoft.CodeAnalysis.BannedApiAnalyzers (RS0030), which is
+// shipped by Sy11a.Analyzers and set to `error`. The
+// Sy11aAddProductionBannedSymbols target in this folder adds this file to
+// BannedApiAnalyzers' AdditionalFiles for every project that is not a test
+// project: a production project (this repository's own and a consumer's)
+// gets the ban, a test project does not - the test-project lists stay as they
+// are.
+
+M:System.IO.Path.IsPathRooted(System.String);Production code must not use Path.IsPathRooted. To ask if a path is absolute and usable as is, use Path.IsPathFullyQualified. To guard against a path leaving a base, use Path.GetFullPath(path, base) plus a containment check, and refuse drive-relative (C:x) and root-relative (\x) forms explicitly where an absolute path is required (#1118, #1329)
+M:System.IO.Path.IsPathRooted(System.ReadOnlySpan{System.Char});Production code must not use Path.IsPathRooted. To ask if a path is absolute and usable as is, use Path.IsPathFullyQualified. To guard against a path leaving a base, use Path.GetFullPath(path, base) plus a containment check, and refuse drive-relative (C:x) and root-relative (\x) forms explicitly where an absolute path is required (#1118, #1329)

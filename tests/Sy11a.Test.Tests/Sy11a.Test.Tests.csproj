@@ -1,0 +1,53 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <Sy11aTestTier>small</Sy11aTestTier>
+    <!-- RunResultLinkTests' libc mkfifo P/Invoke goes through LibraryImport
+         (SYSLIB1054), whose source-generated UTF-8 string marshaller is
+         emitted with unsafe constructs; no handwritten unsafe code exists. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="coverlet.MTP" />
+    <!-- Renders the Markdown report in MutateMarkdownReportHostileTextTests (#792); the pin is the docs gate's. -->
+    <PackageReference Include="Markdig" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <!-- The linked helpers keep their own namespaces. -->
+    <Using Include="Sy11a.Gate.Tests" />
+    <Using Include="Sy11a.Test.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Recorded Stryker JSON reports (RecordedReportPipelineTests). -->
+    <Content Include="recorded/**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/Sy11a.Test/Sy11a.Test.csproj" />
+    <ProjectReference Include="../../src/Sy11a.Analyzers.Architecture/Sy11a.Analyzers.Architecture.csproj" />
+    <!-- Sy11a.Test no longer uses PrivateAssets="all" on its Sy11a.Metrics reference, so
+         Sy11a.Metrics flows transitively into this project's deps.json and bin folder
+         (ChangedMethodFinder loads it at run time; a direct reference here would be
+         compile-only and would fail the no-unused-type ProjectReference rule). -->
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The link-safe report write is tested the same way in every gate (#794): linked, not copied. -->
+    <Compile Include="../Sy11a.Gate.Tests/LinkLab.cs" Link="Shared/LinkLab.cs" />
+    <Compile Include="../Sy11a.Gate.Tests/TestLinks.cs" Link="Shared/TestLinks.cs" />
+    <Compile Include="../Sy11a.Gate.Tests/ReportRefusal.cs" Link="Shared/ReportRefusal.cs" />
+    <Compile Include="../Sy11a.Gate.Tests/TargetLinkRepository.cs" Link="Shared/TargetLinkRepository.cs" />
+    <Compile Include="../Sy11a.Gate.Tests/NoRepositoryRoot.cs" Link="Shared/NoRepositoryRoot.cs" />
+    <Compile Include="../Sy11a.Cli.SmallTests/ConsoleCapture.cs" Link="Shared/ConsoleCapture.cs" />
+  </ItemGroup>
+
+</Project>

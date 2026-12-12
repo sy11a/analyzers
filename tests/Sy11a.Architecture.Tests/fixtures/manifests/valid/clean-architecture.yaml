@@ -1,0 +1,31 @@
+version: 1
+style: clean-architecture
+modules:
+  Orders: ["Shop.Orders.*"]
+  Catalog: ["Shop.Catalog.*"]
+layers:
+  Domain:
+    namespaces: ["Shop.*.Domain.*"]
+    deny: ["P:System.DateTime.Now", "T:System.Console", "N:System.IO"]
+  Application:
+    namespaces: ["Shop.*.Application.*"]
+  Infrastructure:
+    namespaces: ["Shop.*.Infrastructure.*"]
+sets:
+  persistence:
+    allow: ["N:Microsoft.EntityFrameworkCore.*"]
+rules:
+  - from: Domain
+    to: ["@dotnet-core", "[Module]"]
+    principle: pure-domain
+  - from: Application
+    to: ["@dotnet-core", Domain, "[Module]"]
+    principle: dependency-rule
+  - from: Infrastructure
+    to: ["@dotnet-host", Domain, Application, persistence, "N:Microsoft.Extensions.*"]
+    principle: dependency-rule
+  - from: Orders
+    to: ["[Module]", "N:Shop.Shared"]
+    principle: module-isolation
+    debt: true
+    reason: "Orders reads the catalog directly until the API exists"

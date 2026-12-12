@@ -1,0 +1,292 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <PackageId>Sy11a.Analyzers</PackageId>
+    <RepositoryUrl>https://github.com/sy11a/sy11a_analyzers</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <Version>0.46.2</Version> <!-- x-release-please-version -->
+    <Authors>sy11a</Authors>
+    <Description>Pinned Roslyn analyzer packages and a global analyzer config that turn analyzer findings into build errors.</Description>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <DevelopmentDependency>true</DevelopmentDependency>
+    <GeneratePackageOnBuild>false</GeneratePackageOnBuild>
+    <TargetsForTfmSpecificContentInPackage>$(TargetsForTfmSpecificContentInPackage);_PackSuppressors;_PackTestGate;_PackPolicy;_PackArchitecture;_PackTasks;_Sy11aPackGeneratedProps</TargetsForTfmSpecificContentInPackage>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Meziantou.Analyzer" PrivateAssets="none" />
+    <PackageReference Include="Microsoft.VisualStudio.Threading.Analyzers" PrivateAssets="none" />
+    <PackageReference Include="Roslynator.Analyzers" PrivateAssets="none" />
+    <PackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" PrivateAssets="none" />
+    <PackageReference Include="YamlDotNet" PrivateAssets="all" GeneratePathProperty="true" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Sy11a.Analyzers.Suppressors/Sy11a.Analyzers.Suppressors.csproj" PrivateAssets="all" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="../Sy11a.Analyzers.TestGate/Sy11a.Analyzers.TestGate.csproj" PrivateAssets="all" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="../Sy11a.Analyzers.Policy/Sy11a.Analyzers.Policy.csproj" PrivateAssets="all" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="../Sy11a.Analyzers.Architecture/Sy11a.Analyzers.Architecture.csproj" PrivateAssets="all" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="../Sy11a.Analyzers.Tasks/Sy11a.Analyzers.Tasks.csproj" PrivateAssets="all" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="buildTransitive/Sy11a.Analyzers.globalconfig" Pack="true" PackagePath="buildTransitive" />
+    <None Include="buildTransitive/Sy11a.Analyzers.TestProjects.globalconfig" Pack="true" PackagePath="buildTransitive" />
+    <None Include="buildTransitive/BannedSymbols.Sy11a.TestProjects.txt" Pack="true" PackagePath="buildTransitive" />
+    <None Include="buildTransitive/BannedSymbols.Sy11a.TierMedium.txt" Pack="true" PackagePath="buildTransitive" />
+    <None Include="buildTransitive/BannedSymbols.Sy11a.TierSmall.txt" Pack="true" PackagePath="buildTransitive" />
+    <None Include="buildTransitive/BannedSymbols.Production.txt" Pack="true" PackagePath="buildTransitive" />
+    <None Include="../Sy11a.Analyzers.Architecture/architecture.schema.json" Pack="true" PackagePath="schema" />
+    <None Include="policy/rule-kinds.json" Pack="true" PackagePath="policy" />
+    <None Include="policy/profile-options.json" Pack="true" PackagePath="policy" />
+    <None Include="build/Sy11a.Analyzers.props" Pack="true" PackagePath="build" />
+    <None Include="build/Sy11a.Analyzers.targets" Pack="true" PackagePath="build" />
+    <None Include="buildTransitive/Sy11a.Analyzers.props" Pack="true" PackagePath="buildTransitive" />
+    <None Include="buildTransitive/Sy11a.Analyzers.targets" Pack="true" PackagePath="buildTransitive" />
+    <None Include="_._" Pack="true" PackagePath="lib/netstandard2.0" />
+  </ItemGroup>
+
+  <Import Project="Sy11a.SdkHelper.props" />
+
+  <PropertyGroup>
+    <Sy11aCsprojPath>$(MSBuildProjectFullPath)</Sy11aCsprojPath>
+    <_Sy11aTasksCsproj>$(MSBuildThisFileDirectory)../Sy11a.Analyzers.Tasks/Sy11a.Analyzers.Tasks.csproj</_Sy11aTasksCsproj>
+    <_Sy11aMetricsCsproj>$(MSBuildThisFileDirectory)../Sy11a.Metrics/Sy11a.Metrics.csproj</_Sy11aMetricsCsproj>
+    <Sy11aGlobalJsonPath>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)/../../global.json'))</Sy11aGlobalJsonPath>
+    <Sy11aAuditedSdkVersion>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText($(Sy11aGlobalJsonPath))), $(Sy11aGlobalJsonSdkVersionRegex)).Groups[1].Value)</Sy11aAuditedSdkVersion>
+  </PropertyGroup>
+
+  <Target Name="_Sy11aPackGeneratedProps" Returns="$(_Sy11aGeneratedPropsPath)">
+    <PropertyGroup>
+      <_Sy11aGeneratedPropsPath>$(IntermediateOutputPath)Sy11a.Analyzers.Generated.props</_Sy11aGeneratedPropsPath>
+    </PropertyGroup>
+
+    <Error
+      Code="SY-NOPACKVERSION"
+      Text="Sy11a.Analyzers: failed to extract sdk.version from $(Sy11aGlobalJsonPath)"
+      Condition="'$(Sy11aAuditedSdkVersion)' == ''" />
+
+    <WriteLinesToFile
+      File="$(_Sy11aGeneratedPropsPath)"
+      Lines="&lt;Project&gt;;&lt;PropertyGroup&gt;;&lt;Sy11aAnalyzersVersion&gt;$(Version)&lt;/Sy11aAnalyzersVersion&gt;;&lt;Sy11aAuditedSdkVersion&gt;$(Sy11aAuditedSdkVersion)&lt;/Sy11aAuditedSdkVersion&gt;;&lt;/PropertyGroup&gt;;&lt;/Project&gt;"
+      Overwrite="true" />
+
+    <ItemGroup>
+      <TfmSpecificPackageFile Include="$(_Sy11aGeneratedPropsPath)">
+        <PackagePath>buildTransitive</PackagePath>
+      </TfmSpecificPackageFile>
+    </ItemGroup>
+  </Target>
+
+  <!-- Returns the None items packed under buildTransitive and the precompiled
+       task assembly and its Sy11a.Metrics.dll _PackTasks packs there, so the lint closure hashes exactly
+       what ships; the generated props is hashed separately by the lint. The
+       task project is built here (Targets="Build", in the caller's
+       configuration) rather than only asked for its path, because the lint
+       calls this target to hash the bytes before any pack has built them.
+       The closure assumes a flat buildTransitive folder (every item's
+       package-relative path is just the file name with no nested
+       subdirectory), so any None whose PackagePath starts with
+       'buildTransitive' but is not exactly 'buildTransitive' is rejected
+       here: a stray subfolder would be packed into the nupkg but never
+       hashed into the closure, and every profile run would then fail with
+       a misleading 'not in the embedded set' SY-TRUST. -->
+  <Target Name="_Sy11aPackedBuildTransitiveFiles" Returns="@(_Sy11aPackedBuildTransitive)">
+    <Error
+      Code="SY-MANIFEST"
+      Condition="'%(None.Pack)' == 'true' And '%(None.PackagePath)' != '' And '%(None.PackagePath)' != 'buildTransitive' And $([System.String]::Copy('%(None.PackagePath)').StartsWith('buildTransitive', StringComparison.OrdinalIgnoreCase))"
+      Text="Sy11a.Analyzers: a packed None item has PackagePath '%(None.PackagePath)' which is under buildTransitive but not exactly 'buildTransitive'; the closure assumes a flat buildTransitive folder, so any nested path would be packed without being hashed. Rename the file or change the PackagePath." />
+    <!-- RemoveProperties and BuildInParallel="false" mirror the lint's call that
+         builds the sibling analyzer dlls for the closure: the solution's
+         properties are stripped so the bytes match a plain Release pack, and the
+         build is not run in parallel with the solution's own instance of the
+         task project, which writes the same bin/Release output. -->
+    <MSBuild Projects="$(_Sy11aTasksCsproj)"
+             Targets="Build"
+             RemoveProperties="BuildingSolutionFile;CurrentSolutionConfigurationContents;SolutionDir;SolutionPath;SolutionName;SolutionFileName;SolutionExt"
+             BuildInParallel="false">
+      <Output TaskParameter="TargetOutputs" ItemName="_Sy11aPackedBuildTransitive" />
+    </MSBuild>
+    <!-- The task's one Sy11a dependency, Sy11a.Metrics.dll, ships next to it (_PackTasks):
+         the Build above has built it through the task's ProjectReference, so its path is
+         asked for here and the same bytes are hashed that _PackTasks packs. -->
+    <MSBuild Projects="$(_Sy11aMetricsCsproj)"
+             Targets="GetTargetPath"
+             RemoveProperties="BuildingSolutionFile;CurrentSolutionConfigurationContents;SolutionDir;SolutionPath;SolutionName;SolutionFileName;SolutionExt"
+             BuildInParallel="false">
+      <Output TaskParameter="TargetOutputs" ItemName="_Sy11aPackedBuildTransitive" />
+    </MSBuild>
+    <ItemGroup>
+      <_Sy11aPackedBuildTransitive Include="@(None->'%(FullPath)')" Condition="'%(None.Pack)' == 'true' And '%(None.PackagePath)' == 'buildTransitive'" />
+    </ItemGroup>
+  </Target>
+
+  <!-- Returns the None items packed under build, so the lint closure hashes
+       exactly what ships. The closure assumes a flat build folder (every
+       item's package-relative path is just the file name with no nested
+       subdirectory), so any None whose PackagePath starts with 'build/'
+       but is not exactly 'build' is rejected here: a stray subfolder would
+       be packed into the nupkg but never hashed into the closure, and
+       every profile run would then fail with a misleading 'not in the
+       embedded set' SY-TRUST. The buildTransitive target above checks
+       StartsWith('buildTransitive'), so 'build' (and any 'build/' entry)
+       are not caught by that error; only this target rejects them. -->
+  <Target Name="_Sy11aPackedBuildFiles" Returns="@(_Sy11aPackedBuild)">
+    <Error
+      Code="SY-MANIFEST"
+      Condition="'%(None.Pack)' == 'true' And '%(None.PackagePath)' != '' And '%(None.PackagePath)' != 'build' And $([System.String]::Copy('%(None.PackagePath)').StartsWith('build/', StringComparison.OrdinalIgnoreCase))"
+      Text="Sy11a.Analyzers: a packed None item has PackagePath '%(None.PackagePath)' which is under build but not exactly 'build'; the closure assumes a flat build folder, so any nested path would be packed without being hashed. Rename the file or change the PackagePath." />
+    <ItemGroup>
+      <_Sy11aPackedBuild Include="@(None->'%(FullPath)')" Condition="'%(None.Pack)' == 'true' And '%(None.PackagePath)' == 'build'" />
+    </ItemGroup>
+  </Target>
+
+  <Target Name="_PackSuppressors">
+    <MSBuild Projects="../Sy11a.Analyzers.Suppressors/Sy11a.Analyzers.Suppressors.csproj"
+             Targets="GetTargetPath">
+      <Output TaskParameter="TargetOutputs" PropertyName="_SuppressorTargetPath" />
+    </MSBuild>
+    <ItemGroup>
+      <TfmSpecificPackageFile Include="$(_SuppressorTargetPath)">
+        <PackagePath>analyzers/dotnet/cs</PackagePath>
+      </TfmSpecificPackageFile>
+    </ItemGroup>
+  </Target>
+
+  <Target Name="_PackTestGate">
+    <MSBuild Projects="../Sy11a.Analyzers.TestGate/Sy11a.Analyzers.TestGate.csproj"
+             Targets="GetTargetPath">
+      <Output TaskParameter="TargetOutputs" PropertyName="_TestGateTargetPath" />
+    </MSBuild>
+    <ItemGroup>
+      <TfmSpecificPackageFile Include="$(_TestGateTargetPath)">
+        <PackagePath>analyzers/dotnet/cs</PackagePath>
+      </TfmSpecificPackageFile>
+    </ItemGroup>
+  </Target>
+
+  <Target Name="_PackPolicy">
+    <MSBuild Projects="../Sy11a.Analyzers.Policy/Sy11a.Analyzers.Policy.csproj"
+             Targets="GetTargetPath">
+      <Output TaskParameter="TargetOutputs" PropertyName="_PolicyTargetPath" />
+    </MSBuild>
+    <ItemGroup>
+      <TfmSpecificPackageFile Include="$(_PolicyTargetPath)">
+        <PackagePath>analyzers/dotnet/cs</PackagePath>
+      </TfmSpecificPackageFile>
+    </ItemGroup>
+  </Target>
+
+  <!-- #1368 C1: the precompiled Sy11aComputeGeneratedCodeLines task. It ships flat in
+       buildTransitive next to Sy11a.Analyzers.targets, which loads it through
+       $(MSBuildThisFileDirectory): every copy of the folder (the NuGet cache, the
+       profile-mode policy copy) carries the dll beside the targets that name it, and
+       the closure hashes it with the folder's other files ("file" lines). The task's
+       assembly and its one Sy11a dependency are packed, each as the exact output of
+       its own project: Sy11a.Metrics.dll (the EF-migration check, #645) goes next to
+       the task, where MSBuild resolves the task's dependencies from. No other
+       assembly ships there: Microsoft.Build.Framework comes from the MSBuild that
+       loads the task, and Sy11a.Metrics' Roslyn reference is never loaded by it. -->
+  <Target Name="_PackTasks">
+    <MSBuild Projects="$(_Sy11aTasksCsproj)"
+             Targets="GetTargetPath">
+      <Output TaskParameter="TargetOutputs" PropertyName="_TasksTargetPath" />
+    </MSBuild>
+    <MSBuild Projects="$(_Sy11aMetricsCsproj)"
+             Targets="GetTargetPath">
+      <Output TaskParameter="TargetOutputs" PropertyName="_TasksMetricsTargetPath" />
+    </MSBuild>
+    <ItemGroup>
+      <TfmSpecificPackageFile Include="$(_TasksTargetPath)">
+        <PackagePath>buildTransitive</PackagePath>
+      </TfmSpecificPackageFile>
+      <TfmSpecificPackageFile Include="$(_TasksMetricsTargetPath)">
+        <PackagePath>buildTransitive</PackagePath>
+      </TfmSpecificPackageFile>
+    </ItemGroup>
+  </Target>
+
+  <!-- Case 0003 T08 activation. The architecture analyzer (SYA0001..SYA0901) ships next to
+       the test-gate dlls in analyzers/dotnet/cs, and the analyzer's other two runtime
+       assemblies alongside: its own helper library Sy11a.Metrics (R-053, the metric code
+       case 0002 R-065 also reads), and the third-party YamlDotNet that the manifest
+       parser uses. YamlDotNet is PrivateAssets on the packaging project (so consumers
+       do not pull it as a transitive PackageReference), but at runtime the compiler
+       host needs the dll next to the analyzer: a separate copy is taken from the
+       NuGet cache (via the GeneratePathProperty produced for the PackageReference)
+       and packed alongside. The path is the netstandard2.0 build of the version
+       pinned in Directory.Packages.props. -->
+  <Target Name="_PackArchitecture">
+    <MSBuild Projects="../Sy11a.Analyzers.Architecture/Sy11a.Analyzers.Architecture.csproj"
+             Targets="GetTargetPath">
+      <Output TaskParameter="TargetOutputs" PropertyName="_ArchitectureTargetPath" />
+    </MSBuild>
+    <MSBuild Projects="../Sy11a.Metrics/Sy11a.Metrics.csproj"
+             Targets="GetTargetPath">
+      <Output TaskParameter="TargetOutputs" PropertyName="_MetricsTargetPath" />
+    </MSBuild>
+    <ItemGroup>
+      <TfmSpecificPackageFile Include="$(_ArchitectureTargetPath)">
+        <PackagePath>analyzers/dotnet/cs</PackagePath>
+      </TfmSpecificPackageFile>
+      <TfmSpecificPackageFile Include="$(_MetricsTargetPath)">
+        <PackagePath>analyzers/dotnet/cs</PackagePath>
+      </TfmSpecificPackageFile>
+      <TfmSpecificPackageFile Include="$(PkgYamlDotNet)/lib/netstandard2.0/YamlDotNet.dll">
+        <PackagePath>analyzers/dotnet/cs</PackagePath>
+      </TfmSpecificPackageFile>
+    </ItemGroup>
+  </Target>
+
+  <!-- 0006 R-043: every rule the policy raises to error by its own line must have a
+       kind in policy/rule-kinds.json; a rule with no kind is a package build error.
+       Rules raised only by the bulk key ('dotnet_analyzer_diagnostic.severity') are
+       checked by the catalog completeness test, not here, because the bulk key's ID
+       space is the whole catalog. The check runs before pack (so a policy with a
+       kindless error rule can never produce a nupkg) and after every normal build
+       (so the mismatch is caught without packing). Each globalconfig line that sets
+       a rule to error by its own line is turned into an item whose identity is the
+       captured rule ID, and each item must appear in the kinds file as "id": "<ID>".
+       The rule id is passed through Regex.Escape before it goes into the pattern, so
+       an id with regex metacharacters matches only itself (#501).
+       The kinds file's validity (sorted ids, known keys, kind/effect spelling) is
+       checked when Sy11a.Gate parses it (RuleKinds.Embedded, pinned by a test);
+       this target only checks that the explicit error rules have a kind. -->
+  <Target Name="_Sy11aCheckRuleKinds" BeforeTargets="GenerateNuspec" AfterTargets="Build">
+    <Error
+      Code="SY-NOKIND"
+      Condition="!Exists('$(MSBuildThisFileDirectory)policy/rule-kinds.json')"
+      Text="Sy11a.Analyzers: policy/rule-kinds.json is missing, so no rule can have a kind; every rule the policy raises to error must have one (0006 R-043). Restore the file." />
+    <Error
+      Code="SY-NOKIND"
+      Condition="!Exists('$(MSBuildThisFileDirectory)buildTransitive/Sy11a.Analyzers.globalconfig')"
+      Text="Sy11a.Analyzers: buildTransitive/Sy11a.Analyzers.globalconfig is missing, so the policy's error rules cannot be checked against policy/rule-kinds.json (0006 R-043). Restore the file." />
+    <Error
+      Code="SY-NOKIND"
+      Condition="!Exists('$(MSBuildThisFileDirectory)buildTransitive/Sy11a.Analyzers.TestProjects.globalconfig')"
+      Text="Sy11a.Analyzers: buildTransitive/Sy11a.Analyzers.TestProjects.globalconfig is missing, so the policy's error rules cannot be checked against policy/rule-kinds.json (0006 R-043). Restore the file." />
+
+    <ReadLinesFromFile File="$(MSBuildThisFileDirectory)buildTransitive/Sy11a.Analyzers.globalconfig">
+      <Output TaskParameter="Lines" ItemName="_Sy11aConfigLine" />
+    </ReadLinesFromFile>
+    <ReadLinesFromFile File="$(MSBuildThisFileDirectory)buildTransitive/Sy11a.Analyzers.TestProjects.globalconfig">
+      <Output TaskParameter="Lines" ItemName="_Sy11aConfigLine" />
+    </ReadLinesFromFile>
+
+    <ItemGroup>
+      <_Sy11aErrorLine Include="@(_Sy11aConfigLine)"
+        Condition="$([System.Text.RegularExpressions.Regex]::IsMatch('%(Identity)', '^dotnet_diagnostic\.[^.\s]+\.severity\s*=\s*error\s*$'))" />
+      <_Sy11aErrorRuleId
+        Include="$([System.Text.RegularExpressions.Regex]::Replace('%(_Sy11aErrorLine.Identity)', '^dotnet_diagnostic\.([^.\s]+)\..*$', '$1'))" />
+    </ItemGroup>
+
+    <PropertyGroup>
+      <_Sy11aKindsText>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)policy/rule-kinds.json'))</_Sy11aKindsText>
+    </PropertyGroup>
+
+    <Error Code="SY-NOKIND" Condition="!$([System.Text.RegularExpressions.Regex]::IsMatch('$(_Sy11aKindsText)', '&quot;id&quot;\s*:\s*&quot;$([System.Text.RegularExpressions.Regex]::Escape('%(_Sy11aErrorRuleId.Identity)'))&quot;'))"
+      Text="Sy11a.Analyzers: the policy sets %(_Sy11aErrorRuleId.Identity) to error, but policy/rule-kinds.json has no kind for it (0006 R-043). Add a line with its kind, effect and reason." />
+  </Target>
+
+</Project>

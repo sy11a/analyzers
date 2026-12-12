@@ -1,0 +1,40 @@
+# yaml-language-server: $schema=./architecture.schema.json
+version: 1
+style: clean-architecture
+modules:
+  Billing: ["Acme.Billing", "Acme.Billing.*"]
+  Shipping: ["Acme.Shipping.*"]
+layers:
+  Domain:
+    namespaces: ["Acme.*.Domain"]
+    deny: ["T:System.Threading.Thread", "M:System.Guid.NewGuid"]
+    shapes: []
+  Application:
+    namespaces: ["Acme.*.Application", "Acme.Application.*"]
+sets:
+  persistence:
+    allow: ["N:Microsoft.EntityFrameworkCore", "N:Microsoft.EntityFrameworkCore.*", "T:Acme.Db.Context"]
+    deny: ["M:Microsoft.EntityFrameworkCore.DbContext.SaveChanges"]
+rules:
+  - from: Domain
+    to: ["@dotnet-core", "[Module]", persistence, "N:Acme.Shared.*"]
+    principle: pure-domain
+  - from: Application
+    to: ["@dotnet-host", Domain, "[Other]", Billing]
+    principle: layered-dependencies
+    debt: true
+    reason: "migration pending"
+  - from: "*"
+    to: ["N:System"]
+    principle: base-allowed
+    debt: false
+metric_debt:
+  - project: Acme.Billing
+    symbol: "M:Acme.Billing.Invoice.Total"
+    cyclomatic_complexity: 24
+    maintainability_index: 8
+    class_coupling: 100
+    depth_of_inheritance: 6
+  - project: Acme.Shipping
+    symbol: "T:Acme.Shipping.Router"
+    class_coupling: 0

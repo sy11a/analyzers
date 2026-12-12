@@ -1,0 +1,11 @@
+{
+  "repository": "{{REPOSITORY}}",
+  "targetBranch": "main",
+  "build": {
+    "tool": "{{BUILD_TOOL}}",
+    "solution": "{{SOLUTION}}"
+  },
+  "engine": {
+    "version": "{{ENGINE_VERSION}}"
+  }
+}

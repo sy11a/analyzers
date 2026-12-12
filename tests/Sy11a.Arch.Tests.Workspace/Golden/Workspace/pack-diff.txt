@@ -1,0 +1,18 @@
+exit 0
+<!-- sy11a-arch pack <version> | budget 2000 tokens | jscpd 5.4.1 | diff base <sha> | semantic: not built -->
+## Rules
+- Core -> [@dotnet-core] [p]
+- Core -> [L:Legacy] [migration] debt
+- diagram: Core -.-> Legacy
+## Debt
+- Core -> [L:Legacy] [migration] debt
+- M:Shop.Core.Hub.Use(System.Boolean) (App): cc=40
+## Advisory
+- clone App/Code.cs:14-393 ~ App/Code.cs:16-394
+## Catalog suggestions
+- consolidate-duplicate: type3-clone on clone/App/Code.cs:14/App/Code.cs:16
+- extract-class: SYA0102 on M:Shop.Core.Hub.Use(System.Boolean) (App)
+- extract-class: SYA0103 on M:Shop.Core.Hub.Use(System.Boolean) (App)
+- extract-method: SYA0101 on M:Shop.Core.Hub.Use(System.Boolean) (App)
+- extract-method: SYA0102 on M:Shop.Core.Hub.Use(System.Boolean) (App)
+- replace-inheritance-with-delegation: SYA0104 on T:Shop.Core.Hub (App)

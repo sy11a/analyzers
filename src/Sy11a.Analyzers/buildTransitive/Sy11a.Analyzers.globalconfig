@@ -1,0 +1,694 @@
+# Sy11a.Analyzers production globalconfig (M2 strict gate).
+# Every rule of every included package is an error; the operator choices below
+# set matching options and turn off the losing side of each pair with a one-line
+# comment directly above it. The catalog tool reads that comment as the reason
+# for every `none` line.
+
+is_global = true
+global_level = 100
+
+# All enabled-by-default rules become errors.
+dotnet_analyzer_diagnostic.severity = error
+
+# Rules disabled by default, switched on (bulk severity does not reach them).
+dotnet_diagnostic.CA1003.severity = error
+dotnet_diagnostic.CA1005.severity = error
+dotnet_diagnostic.CA1008.severity = error
+dotnet_diagnostic.CA1012.severity = error
+dotnet_diagnostic.CA1014.severity = error
+dotnet_diagnostic.CA1017.severity = error
+dotnet_diagnostic.CA1019.severity = error
+dotnet_diagnostic.CA1024.severity = error
+dotnet_diagnostic.CA1027.severity = error
+dotnet_diagnostic.CA1028.severity = error
+dotnet_diagnostic.CA1030.severity = error
+dotnet_diagnostic.CA1031.severity = error
+dotnet_diagnostic.CA1033.severity = error
+dotnet_diagnostic.CA1040.severity = error
+dotnet_diagnostic.CA1043.severity = error
+dotnet_diagnostic.CA1044.severity = error
+dotnet_diagnostic.CA1045.severity = error
+dotnet_diagnostic.CA1046.severity = error
+dotnet_diagnostic.CA1052.severity = error
+dotnet_diagnostic.CA1054.severity = error
+dotnet_diagnostic.CA1055.severity = error
+dotnet_diagnostic.CA1056.severity = error
+dotnet_diagnostic.CA1058.severity = error
+dotnet_diagnostic.CA1060.severity = error
+dotnet_diagnostic.CA1063.severity = error
+dotnet_diagnostic.CA1064.severity = error
+dotnet_diagnostic.CA1065.severity = error
+dotnet_diagnostic.CA1066.severity = error
+dotnet_diagnostic.CA1307.severity = error
+# duplicate of SYA0104
+dotnet_diagnostic.CA1501.severity = none
+# duplicate of SYA0101
+dotnet_diagnostic.CA1502.severity = none
+# duplicate of SYA0102
+dotnet_diagnostic.CA1505.severity = none
+# duplicate of SYA0103
+dotnet_diagnostic.CA1506.severity = none
+dotnet_diagnostic.CA1509.severity = error
+dotnet_diagnostic.CA1515.severity = error
+dotnet_diagnostic.CA1516.severity = error
+dotnet_diagnostic.CA1713.severity = error
+dotnet_diagnostic.CA1721.severity = error
+dotnet_diagnostic.CA1724.severity = error
+dotnet_diagnostic.CA1802.severity = error
+dotnet_diagnostic.CA1810.severity = error
+dotnet_diagnostic.CA1813.severity = error
+dotnet_diagnostic.CA1814.severity = error
+dotnet_diagnostic.CA1815.severity = error
+dotnet_diagnostic.CA1819.severity = error
+dotnet_diagnostic.CA1820.severity = error
+# duplicate of VSTHRD103
+dotnet_diagnostic.CA1849.severity = none
+dotnet_diagnostic.CA1851.severity = error
+dotnet_diagnostic.CA1867.severity = error
+dotnet_diagnostic.CA2000.severity = error
+dotnet_diagnostic.CA2002.severity = error
+dotnet_diagnostic.CA2008.severity = error
+dotnet_diagnostic.CA2025.severity = error
+dotnet_diagnostic.CA2100.severity = error
+dotnet_diagnostic.CA2119.severity = error
+dotnet_diagnostic.CA2153.severity = error
+dotnet_diagnostic.CA2207.severity = error
+dotnet_diagnostic.CA2213.severity = error
+dotnet_diagnostic.CA2214.severity = error
+dotnet_diagnostic.CA2216.severity = error
+dotnet_diagnostic.CA2217.severity = error
+dotnet_diagnostic.CA2225.severity = error
+dotnet_diagnostic.CA2226.severity = error
+dotnet_diagnostic.CA2227.severity = error
+dotnet_diagnostic.CA2234.severity = error
+dotnet_diagnostic.CA2235.severity = error
+dotnet_diagnostic.CA2237.severity = error
+dotnet_diagnostic.CA2243.severity = error
+dotnet_diagnostic.CA2300.severity = error
+dotnet_diagnostic.CA2301.severity = error
+dotnet_diagnostic.CA2302.severity = error
+dotnet_diagnostic.CA2305.severity = error
+dotnet_diagnostic.CA2310.severity = error
+dotnet_diagnostic.CA2311.severity = error
+dotnet_diagnostic.CA2312.severity = error
+dotnet_diagnostic.CA2315.severity = error
+dotnet_diagnostic.CA2321.severity = error
+dotnet_diagnostic.CA2322.severity = error
+dotnet_diagnostic.CA2326.severity = error
+dotnet_diagnostic.CA2327.severity = error
+dotnet_diagnostic.CA2328.severity = error
+dotnet_diagnostic.CA2329.severity = error
+dotnet_diagnostic.CA2330.severity = error
+dotnet_diagnostic.CA2350.severity = error
+dotnet_diagnostic.CA2351.severity = error
+dotnet_diagnostic.CA2352.severity = error
+dotnet_diagnostic.CA2353.severity = error
+dotnet_diagnostic.CA2354.severity = error
+dotnet_diagnostic.CA2355.severity = error
+dotnet_diagnostic.CA2356.severity = error
+dotnet_diagnostic.CA2361.severity = error
+dotnet_diagnostic.CA2362.severity = error
+dotnet_diagnostic.CA3001.severity = error
+dotnet_diagnostic.CA3002.severity = error
+dotnet_diagnostic.CA3003.severity = error
+dotnet_diagnostic.CA3004.severity = error
+dotnet_diagnostic.CA3005.severity = error
+dotnet_diagnostic.CA3006.severity = error
+dotnet_diagnostic.CA3007.severity = error
+dotnet_diagnostic.CA3008.severity = error
+dotnet_diagnostic.CA3009.severity = error
+dotnet_diagnostic.CA3010.severity = error
+dotnet_diagnostic.CA3011.severity = error
+dotnet_diagnostic.CA3012.severity = error
+dotnet_diagnostic.CA5358.severity = error
+dotnet_diagnostic.CA5361.severity = error
+dotnet_diagnostic.CA5362.severity = error
+dotnet_diagnostic.CA5367.severity = error
+dotnet_diagnostic.CA5375.severity = error
+dotnet_diagnostic.CA5376.severity = error
+dotnet_diagnostic.CA5377.severity = error
+dotnet_diagnostic.CA5378.severity = error
+dotnet_diagnostic.CA5380.severity = error
+dotnet_diagnostic.CA5381.severity = error
+dotnet_diagnostic.CA5382.severity = error
+dotnet_diagnostic.CA5383.severity = error
+dotnet_diagnostic.CA5386.severity = error
+dotnet_diagnostic.CA5387.severity = error
+dotnet_diagnostic.CA5388.severity = error
+dotnet_diagnostic.CA5389.severity = error
+dotnet_diagnostic.CA5390.severity = error
+dotnet_diagnostic.CA5391.severity = error
+dotnet_diagnostic.CA5392.severity = error
+dotnet_diagnostic.CA5393.severity = error
+dotnet_diagnostic.CA5394.severity = error
+dotnet_diagnostic.CA5395.severity = error
+dotnet_diagnostic.CA5396.severity = error
+dotnet_diagnostic.CA5398.severity = error
+dotnet_diagnostic.CA5399.severity = error
+dotnet_diagnostic.CA5400.severity = error
+dotnet_diagnostic.CA5401.severity = error
+dotnet_diagnostic.CA5402.severity = error
+dotnet_diagnostic.CA5403.severity = error
+dotnet_diagnostic.CA5404.severity = error
+dotnet_diagnostic.CA5405.severity = error
+dotnet_diagnostic.MA0032.severity = error
+dotnet_diagnostic.MA0080.severity = error
+dotnet_diagnostic.MA0107.severity = error
+dotnet_diagnostic.MA0109.severity = error
+dotnet_diagnostic.MA0112.severity = error
+dotnet_diagnostic.MA0121.severity = error
+dotnet_diagnostic.MA0135.severity = error
+dotnet_diagnostic.MA0148.severity = error
+dotnet_diagnostic.MA0149.severity = error
+dotnet_diagnostic.MA0155.severity = error
+dotnet_diagnostic.MA0161.severity = error
+dotnet_diagnostic.MA0162.severity = error
+dotnet_diagnostic.MA0167.severity = error
+dotnet_diagnostic.MA0168.severity = error
+dotnet_diagnostic.MA0170.severity = error
+dotnet_diagnostic.MA0171.severity = error
+dotnet_diagnostic.MA0172.severity = error
+dotnet_diagnostic.MA0180.severity = error
+dotnet_diagnostic.MA0186.severity = error
+dotnet_diagnostic.MA0187.severity = error
+dotnet_diagnostic.MA0209.severity = error
+dotnet_diagnostic.MA0210.severity = error
+dotnet_diagnostic.MA0213.severity = error
+dotnet_diagnostic.MA0221.severity = error
+dotnet_diagnostic.MA0222.severity = error
+dotnet_diagnostic.MA0223.severity = error
+dotnet_diagnostic.MA0224.severity = error
+dotnet_diagnostic.MA0225.severity = error
+dotnet_diagnostic.MA0226.severity = error
+dotnet_diagnostic.MA0227.severity = error
+dotnet_diagnostic.MA0228.severity = error
+dotnet_diagnostic.MA0229.severity = error
+dotnet_diagnostic.MA0230.severity = error
+dotnet_diagnostic.MA0231.severity = error
+dotnet_diagnostic.MA0232.severity = error
+dotnet_diagnostic.MA0233.severity = error
+dotnet_diagnostic.MA0234.severity = error
+dotnet_diagnostic.MA0235.severity = error
+dotnet_diagnostic.MA0236.severity = error
+dotnet_diagnostic.MA0237.severity = error
+dotnet_diagnostic.MA0238.severity = error
+dotnet_diagnostic.MA0239.severity = error
+dotnet_diagnostic.MA0243.severity = error
+dotnet_diagnostic.RCS1019.severity = error
+dotnet_diagnostic.RCS1052.severity = error
+dotnet_diagnostic.RCS1079.severity = error
+dotnet_diagnostic.RCS1080.severity = error
+dotnet_diagnostic.RCS1081.severity = error
+dotnet_diagnostic.RCS1094.severity = error
+dotnet_diagnostic.RCS1111.severity = error
+dotnet_diagnostic.RCS1162.severity = error
+dotnet_diagnostic.RCS1198.severity = error
+dotnet_diagnostic.RCS1208.severity = error
+dotnet_diagnostic.RCS1255.severity = error
+dotnet_diagnostic.ROS0003.severity = error
+
+# Explicit types
+csharp_style_var_for_built_in_types = false
+csharp_style_var_when_type_is_apparent = false
+csharp_style_var_elsewhere = false
+roslynator_use_var = never
+dotnet_diagnostic.IDE0008.severity = error
+# duplicate of IDE0008
+dotnet_diagnostic.RCS1264.severity = none
+# operator choice: explicit types
+dotnet_diagnostic.IDE0007.severity = none
+
+# File-scoped namespace
+csharp_style_namespace_declarations = file_scoped
+dotnet_diagnostic.IDE0161.severity = error
+# operator choice: file-scoped namespace
+dotnet_diagnostic.IDE0160.severity = none
+
+# Braces always
+csharp_prefer_braces = true
+dotnet_diagnostic.IDE0011.severity = error
+# duplicate of IDE0011
+dotnet_diagnostic.RCS1001.severity = none
+# duplicate of IDE0011
+dotnet_diagnostic.RCS1003.severity = none
+# duplicate of IDE0011
+dotnet_diagnostic.RCS1007.severity = none
+# duplicate of IDE0011
+dotnet_diagnostic.RCS1126.severity = none
+# operator choice: braces always
+dotnet_diagnostic.RCS1002.severity = none
+# operator choice: braces always
+dotnet_diagnostic.RCS1004.severity = none
+# contradicts RCS1111 (braces around a switch section with several statements)
+dotnet_diagnostic.RCS1031.severity = none
+
+# Expression bodies on one line
+csharp_style_expression_bodied_methods = when_on_single_line
+csharp_style_expression_bodied_constructors = when_on_single_line
+csharp_style_expression_bodied_operators = when_on_single_line
+csharp_style_expression_bodied_properties = when_on_single_line
+csharp_style_expression_bodied_indexers = when_on_single_line
+csharp_style_expression_bodied_accessors = when_on_single_line
+csharp_style_expression_bodied_lambdas = when_on_single_line
+csharp_style_expression_bodied_local_functions = when_on_single_line
+roslynator_body_style = expression
+# false: a wrapped declaration alone must not ask for a block body; it contradicted IDE0022 (when_on_single_line)
+roslynator_use_block_body_when_declaration_spans_over_multiple_lines = false
+roslynator_use_block_body_when_expression_spans_over_multiple_lines = true
+# RCS1016 is the one body-style rule: the IDE body rules read a multi-line raw string as one line and contradict it
+# duplicate of RCS1016
+dotnet_diagnostic.IDE0021.severity = none
+# duplicate of RCS1016
+dotnet_diagnostic.IDE0022.severity = none
+# duplicate of RCS1016
+dotnet_diagnostic.IDE0023.severity = none
+# duplicate of RCS1016
+dotnet_diagnostic.IDE0024.severity = none
+# duplicate of RCS1016
+dotnet_diagnostic.IDE0025.severity = none
+# duplicate of RCS1016
+dotnet_diagnostic.IDE0026.severity = none
+# duplicate of RCS1016
+dotnet_diagnostic.IDE0027.severity = none
+dotnet_diagnostic.IDE0053.severity = error
+# duplicate of RCS1016
+dotnet_diagnostic.IDE0061.severity = none
+dotnet_diagnostic.RCS1016.severity = error
+dotnet_diagnostic.RCS1021.severity = error
+
+# No `this.`
+dotnet_style_qualification_for_field = false
+dotnet_style_qualification_for_property = false
+dotnet_style_qualification_for_method = false
+dotnet_style_qualification_for_event = false
+# operator choice: no `this.`
+dotnet_diagnostic.IDE0009.severity = none
+
+# Predefined types
+dotnet_style_predefined_type_for_locals_parameters_members = true
+dotnet_style_predefined_type_for_member_access = true
+dotnet_diagnostic.RCS1013.severity = error
+
+# Target-typed `new()`
+csharp_style_implicit_object_creation_when_type_is_apparent = true
+roslynator_object_creation_type_style = implicit_when_type_is_obvious
+roslynator_use_var_instead_of_implicit_object_creation = false
+dotnet_diagnostic.IDE0090.severity = error
+# duplicate of IDE0090
+dotnet_diagnostic.RCS1250.severity = none
+
+# Collection expressions
+dotnet_style_prefer_collection_expression = true
+roslynator_use_collection_expression = true
+roslynator_array_creation_type_style = implicit_when_type_is_obvious
+dotnet_diagnostic.IDE0028.severity = error
+dotnet_diagnostic.IDE0300.severity = error
+dotnet_diagnostic.IDE0301.severity = error
+dotnet_diagnostic.IDE0302.severity = error
+dotnet_diagnostic.IDE0303.severity = error
+dotnet_diagnostic.IDE0304.severity = error
+dotnet_diagnostic.IDE0305.severity = error
+# operator ruling 2026-11-02 (#629): IDE0300/IDE0301 govern the collection expressions; the two rules' fixes were each other's finding, so no spelling satisfied both
+dotnet_diagnostic.RCS1014.severity = none
+
+# Primary constructors
+csharp_style_prefer_primary_constructors = false
+dotnet_diagnostic.MA0143.severity = error
+# operator choice: primary constructors
+dotnet_diagnostic.IDE0290.severity = none
+
+# Usings outside namespace
+csharp_using_directive_placement = outside_namespace
+dotnet_diagnostic.IDE0065.severity = error
+
+# Simple using
+csharp_prefer_simple_using_statement = true
+dotnet_diagnostic.IDE0063.severity = error
+
+# `Program.Main`
+csharp_style_prefer_top_level_statements = false
+dotnet_diagnostic.IDE0211.severity = error
+# operator choice: `Program.Main`
+dotnet_diagnostic.IDE0210.severity = none
+
+# Accessibility modifiers
+# operator ruling 2026-11-02 (#634): no accessibility modifier on interface members
+# IDE0040 carries the rule (`for_non_interface_members`); with Roslynator's option unset RCS1018 is silent
+# the measured alternative was a repo-wide wave: RCS1018 would then demand the removal of every redundant modifier
+dotnet_style_require_accessibility_modifiers = for_non_interface_members
+dotnet_diagnostic.IDE0040.severity = error
+# RCS1018 leaves the error set: the Roslynator option cannot be left unset (ROS0003, at error in this policy, fires on every project when RCS1018 is enabled without it), `explicit` re-opens the #634 loop and `implicit` is the measured repo-wide wave.
+dotnet_diagnostic.RCS1018.severity = none
+
+# Unused call result
+csharp_style_unused_value_expression_statement_preference = discard_variable
+dotnet_diagnostic.IDE0058.severity = error
+
+# Unused assignment
+csharp_style_unused_value_assignment_preference = discard_variable
+dotnet_diagnostic.IDE0059.severity = error
+
+# Clarifying parentheses
+dotnet_style_parentheses_in_arithmetic_binary_operators = always_for_clarity
+dotnet_style_parentheses_in_relational_binary_operators = always_for_clarity
+dotnet_style_parentheses_in_other_binary_operators = always_for_clarity
+dotnet_style_parentheses_in_other_operators = never_if_unnecessary
+dotnet_diagnostic.IDE0047.severity = error
+dotnet_diagnostic.IDE0048.severity = error
+# duplicate of IDE0048
+dotnet_diagnostic.RCS1123.severity = none
+# removes the clarifying parentheses IDE0048 requires
+dotnet_diagnostic.RCS1032.severity = none
+
+# Lambda over method group
+csharp_style_prefer_method_group_conversion = false
+roslynator_use_anonymous_function_or_method_group = anonymous_function
+dotnet_diagnostic.RCS1207.severity = error
+# operator choice: lambda over method group
+dotnet_diagnostic.IDE0200.severity = none
+
+# `string.Empty`
+roslynator_empty_string_style = field
+dotnet_diagnostic.RCS1078.severity = error
+
+# `is null`
+dotnet_style_prefer_is_null_check_over_reference_equality_method = true
+roslynator_null_check_style = pattern_matching
+dotnet_diagnostic.IDE0041.severity = error
+dotnet_diagnostic.RCS1248.severity = error
+dotnet_diagnostic.MA0141.severity = error
+dotnet_diagnostic.MA0142.severity = error
+
+# Trailing comma
+roslynator_trailing_comma_style = omit_when_single_line
+dotnet_diagnostic.MA0007.severity = error
+dotnet_diagnostic.RCS1260.severity = error
+
+# `new Foo { }`
+roslynator_object_creation_parentheses_style = omit
+dotnet_diagnostic.RCS1050.severity = error
+
+# `?:` condition
+roslynator_conditional_operator_condition_parentheses_style = omit
+dotnet_diagnostic.RCS1051.severity = error
+
+# `HasFlag`
+roslynator_enum_has_flag_style = method
+dotnet_diagnostic.RCS1096.severity = error
+dotnet_diagnostic.MA0192.severity = error
+
+# `ConfigureAwait(false)` (production)
+roslynator_configure_await = true
+dotnet_diagnostic.CA2007.severity = error
+# duplicate of CA2007
+dotnet_diagnostic.MA0004.severity = none
+# duplicate of CA2007
+dotnet_diagnostic.VSTHRD111.severity = none
+# duplicate of CA2007
+dotnet_diagnostic.RCS1090.severity = none
+
+# `record Foo`
+dotnet_diagnostic.MA0175.severity = error
+# operator choice: `record Foo`
+dotnet_diagnostic.MA0174.severity = none
+
+# Always `await`
+dotnet_diagnostic.MA0214.severity = error
+# operator choice: always `await`
+dotnet_diagnostic.MA0215.severity = none
+# carve-out: SYS0005 suppresses it on an interface or override member that forwards one await (#1275)
+dotnet_diagnostic.VSTHRD202.severity = error
+# operator choice: always `await`
+dotnet_diagnostic.RCS1174.severity = none
+
+# `Async` suffix
+# duplicate of MA0137
+dotnet_diagnostic.VSTHRD200.severity = none
+dotnet_diagnostic.MA0137.severity = error
+dotnet_diagnostic.MA0138.severity = error
+dotnet_diagnostic.MA0156.severity = error
+dotnet_diagnostic.RCS1046.severity = error
+dotnet_diagnostic.RCS1047.severity = error
+# operator choice: `Async` suffix
+dotnet_diagnostic.MA0157.severity = none
+
+# Multi-line `<summary>`
+roslynator_doc_comment_summary_style = multi_line
+dotnet_diagnostic.MA0211.severity = error
+# duplicate of MA0211
+dotnet_diagnostic.RCS1253.severity = none
+# operator choice: multi-line `<summary>`
+dotnet_diagnostic.MA0177.severity = none
+
+# `while (true)`
+roslynator_infinite_loop_style = while
+dotnet_diagnostic.RCS1252.severity = error
+
+# `[Flags]` as `1 << n`
+roslynator_enum_flag_value_style = shift_operator
+dotnet_diagnostic.RCS1254.severity = error
+
+# Interpolation
+dotnet_diagnostic.RCS1267.severity = error
+# operator choice: interpolation
+dotnet_diagnostic.RCS1217.severity = none
+
+# `_camelCase` private fields (private constants stay PascalCase)
+roslynator_prefix_field_identifier_with_underscore = true
+dotnet_naming_symbols.sy11a_private_constants.applicable_kinds = field
+dotnet_naming_symbols.sy11a_private_constants.applicable_accessibilities = private
+dotnet_naming_symbols.sy11a_private_constants.required_modifiers = const
+dotnet_naming_style.sy11a_pascal_case.capitalization = pascal_case
+dotnet_naming_rule.sy11a_private_constants_pascal.symbols = sy11a_private_constants
+dotnet_naming_rule.sy11a_private_constants_pascal.style = sy11a_pascal_case
+dotnet_naming_rule.sy11a_private_constants_pascal.severity = error
+dotnet_naming_symbols.sy11a_private_fields.applicable_kinds = field
+dotnet_naming_symbols.sy11a_private_fields.applicable_accessibilities = private
+dotnet_naming_style.sy11a_underscore_camel.capitalization = camel_case
+dotnet_naming_style.sy11a_underscore_camel.required_prefix = _
+# the plain camel style a profile without the `_` prefix points the private-field rule at; defined here so a
+# profile can only choose between two defined styles (a rule that names an undefined style is dropped by Roslyn)
+dotnet_naming_style.sy11a_camel.capitalization = camel_case
+dotnet_naming_rule.sy11a_private_fields_underscore.symbols = sy11a_private_fields
+dotnet_naming_rule.sy11a_private_fields_underscore.style = sy11a_underscore_camel
+dotnet_naming_rule.sy11a_private_fields_underscore.severity = error
+dotnet_diagnostic.IDE1006.severity = error
+
+# Local function
+csharp_style_prefer_local_over_anonymous_function = true
+dotnet_diagnostic.IDE0039.severity = error
+
+# TODO comments
+dotnet_diagnostic.MA0026.severity = error
+
+# One type per file
+dotnet_diagnostic.MA0048.severity = error
+dotnet_diagnostic.RCS1060.severity = error
+
+# Method length
+dotnet_diagnostic.MA0051.severity = error
+
+# Localization
+dotnet_diagnostic.CA1303.severity = error
+
+# XML docs not required
+# operator choice: XML docs not required
+dotnet_diagnostic.CS1591.severity = none
+# operator choice: XML docs not required
+dotnet_diagnostic.RCS1138.severity = none
+# operator choice: XML docs not required
+dotnet_diagnostic.RCS1139.severity = none
+# operator choice: XML docs not required
+dotnet_diagnostic.RCS1140.severity = none
+# operator choice: XML docs not required
+dotnet_diagnostic.RCS1141.severity = none
+# operator choice: XML docs not required
+dotnet_diagnostic.RCS1142.severity = none
+# operator choice: XML docs not required
+dotnet_diagnostic.MA0197.severity = none
+
+# Argument null checks
+# nullable reference types cover it
+dotnet_diagnostic.CA1062.severity = none
+
+# Uninstantiated internal classes
+# false positives with DI
+dotnet_diagnostic.CA1812.severity = none
+
+# `[DebuggerDisplay]`
+# operator choice: `[DebuggerDisplay]`
+dotnet_diagnostic.RCS1223.severity = none
+
+# File header
+# operator choice: file header
+dotnet_diagnostic.IDE0073.severity = none
+
+# Null-forgiving `!` (production)
+dotnet_diagnostic.MA0191.severity = error
+
+# Sealed classes
+# carve-out: SYS0006 suppresses it on a class derived from System.Reflection.DispatchProxy, which cannot be sealed
+dotnet_diagnostic.MA0053.severity = error
+# carve-out: SYS0006 suppresses it on a class derived from System.Reflection.DispatchProxy, which cannot be sealed
+dotnet_diagnostic.CA1852.severity = error
+
+# Duplicates across packages (decision 9, T23)
+# duplicate of MA0016
+dotnet_diagnostic.CA1002.severity = none
+# duplicate of IDE0052
+dotnet_diagnostic.CA1823.severity = none
+# duplicate of RCS1163
+dotnet_diagnostic.IDE0060.severity = none
+# duplicate of RCS1197
+dotnet_diagnostic.MA0028.severity = none
+# duplicate of CA1822
+dotnet_diagnostic.MA0038.severity = none
+# duplicate of CA1822
+dotnet_diagnostic.MA0041.severity = none
+# duplicate of CA1724
+dotnet_diagnostic.MA0049.severity = none
+# duplicate of RCS1015
+dotnet_diagnostic.MA0052.severity = none
+# duplicate of IDE0032
+dotnet_diagnostic.RCS1085.severity = none
+# duplicate of IDE0075
+dotnet_diagnostic.RCS1104.severity = none
+# duplicate of CA1802
+dotnet_diagnostic.RCS1187.severity = none
+# duplicate of IDE0031
+dotnet_diagnostic.RCS1206.severity = none
+# duplicate of IDE0051
+dotnet_diagnostic.RCS1213.severity = none
+# duplicate of MA0184
+dotnet_diagnostic.RCS1214.severity = none
+# duplicate of IDE0019
+dotnet_diagnostic.RCS1221.severity = none
+# duplicate of MA0053
+dotnet_diagnostic.RCS1225.severity = none
+# duplicate of MA0206
+dotnet_diagnostic.RCS1251.severity = none
+
+# Exceptions approved in the T23 audit review
+# conflicts with the Try pattern (bool TryX(out T))
+dotnet_diagnostic.CA1021.severity = none
+# noise: standard constructors are boilerplate on sealed exceptions
+dotnet_diagnostic.CA1032.severity = none
+# nested public types are a deliberate grouping
+dotnet_diagnostic.CA1034.severity = none
+# noise: lower case is wanted for display and paths
+dotnet_diagnostic.CA1308.severity = none
+# false positives in its flow analysis (nullable ?? DBNull.Value)
+dotnet_diagnostic.CA1508.severity = none
+# returning interfaces is the intended design
+dotnet_diagnostic.CA1859.severity = none
+# false positives on domain vocabulary: the rule judges the name 'Reserved', not a placeholder
+dotnet_diagnostic.CA1700.severity = none
+# noise: fires even when a default section handles the rest
+dotnet_diagnostic.IDE0010.severity = none
+# noise: if-to-conditional rewrites produce long nested ternaries
+dotnet_diagnostic.IDE0045.severity = none
+# noise: if-to-conditional rewrites produce long nested ternaries
+dotnet_diagnostic.IDE0046.severity = none
+# noise: fires even when a discard arm handles the rest
+dotnet_diagnostic.IDE0072.severity = none
+# noise: == on strings is already ordinal
+dotnet_diagnostic.MA0006.severity = none
+# operator choice: StructLayout only matters for interop structs, and its namespace is outside @dotnet-core (#648)
+dotnet_diagnostic.MA0008.severity = none
+# forces async through CLIs and tests; MA0042 and VSTHRD103 cover blocking calls in async methods
+dotnet_diagnostic.MA0045.severity = none
+# noise: the BCL holds most short names (Run, Size)
+dotnet_diagnostic.MA0104.severity = none
+# contradicts MA0148 (is patterns for constants)
+dotnet_diagnostic.MA0127.severity = none
+# noise: multi-line raw string literals are intended
+dotnet_diagnostic.MA0136.severity = none
+# XML docs are not required (decision 4)
+dotnet_diagnostic.MA0154.severity = none
+# a ban on casts with no alternative
+dotnet_diagnostic.MA0181.severity = none
+# noise: the compiler already caches non-capturing lambdas
+dotnet_diagnostic.MA0217.severity = none
+# XML docs are not required (decision 4)
+dotnet_diagnostic.MA0219.severity = none
+# audit for the .NET 11 float/double-to-decimal change; a kept conversion can only be suppressed (no suppressions); revisit when the fleet SDK moves to .NET 11
+dotnet_diagnostic.MA0245.severity = none
+# using aliases resolve real name clashes
+dotnet_diagnostic.RCS1056.severity = none
+# noise: a named local documents the value
+dotnet_diagnostic.RCS1124.severity = none
+# explicit enum values matter only for persisted enums
+dotnet_diagnostic.RCS1161.severity = none
+# conflicts with "XML docs not required" (decision 4)
+dotnet_diagnostic.RCS1181.severity = none
+# noise: standard constructors are boilerplate on sealed exceptions
+dotnet_diagnostic.RCS1194.severity = none
+# noise: chaining is not clearer than separate statements
+dotnet_diagnostic.RCS1201.severity = none
+# XML docs are not required (decision 4)
+dotnet_diagnostic.RCS1226.severity = none
+# noise: in on small structs gains nothing and changes signatures
+dotnet_diagnostic.RCS1231.severity = none
+
+# Case 0002 test gate (Sy11a's own SYT analyzers)
+
+# SYT0001: every test project must declare a valid Sy11aTestTier (R-020, R-027)
+dotnet_diagnostic.SYT0001.severity = error
+# SYT0002: a tiered project may only reference equal or lower tiers (R-027, R-028)
+dotnet_diagnostic.SYT0002.severity = error
+# SYT0003: every test project must be xUnit v3 on Microsoft.Testing.Platform (R-010, R-013)
+dotnet_diagnostic.SYT0003.severity = error
+# SYT0004: the xunit.v3 version must come from Directory.Packages.props and be at least 4.0.0 (R-011)
+dotnet_diagnostic.SYT0004.severity = error
+# SYT0005: a test project's target frameworks must equal the referenced projects' (R-012)
+dotnet_diagnostic.SYT0005.severity = error
+# SYT0006: xUnit v3 provides the proved-redundant MTP properties itself (R-013, lab #134)
+dotnet_diagnostic.SYT0006.severity = error
+# SYT0007: a test must not overwrite a compared file behind a switch (R-004)
+dotnet_diagnostic.SYT0007.severity = error
+# SYT0008: a test must not retry a failing action by hand (R-005)
+dotnet_diagnostic.SYT0008.severity = error
+# SYT0009: every test project must reference coverlet.MTP, pinned exactly (R-064)
+dotnet_diagnostic.SYT0009.severity = error
+# SYT0010: a test must not spell the version of a pinned package as a literal (#1119)
+dotnet_diagnostic.SYT0010.severity = error
+
+# Case 0001 policy gate (Sy11a's own SYG analyzer)
+
+# SYG0001: a file named like an EF Core migration is analyzed as generated code, so every type in it must be a migration or a model snapshot (R-038, #121)
+dotnet_diagnostic.SYG0001.severity = error
+
+# Case 0003 architecture gate (Sy11a's own SYA analyzers)
+
+# SYA0001: a use that no architecture rule allows (R-004, R-020)
+dotnet_diagnostic.SYA0001.severity = error
+# SYA0002: a use of a denied API (R-005, R-020)
+dotnet_diagnostic.SYA0002.severity = error
+# SYA0003: a namespace cycle, reported at compilation end (R-020)
+dotnet_diagnostic.SYA0003.severity = error
+# SYA0004: a `debt` edge that no longer occurs in this compilation, remove it from architecture.yaml (R-040)
+dotnet_diagnostic.SYA0004.severity = error
+# SYA0101: cyclomatic complexity over the threshold (R-050, R-052)
+dotnet_diagnostic.SYA0101.severity = error
+# SYA0102: maintainability index under the threshold (R-050, R-052)
+dotnet_diagnostic.SYA0102.severity = error
+# SYA0103: class coupling over the threshold (R-050, R-052)
+dotnet_diagnostic.SYA0103.severity = error
+# SYA0104: depth of inheritance over the threshold (R-050, R-052)
+dotnet_diagnostic.SYA0104.severity = error
+# SYA0105: a metric value above its recorded debt (R-052)
+dotnet_diagnostic.SYA0105.severity = error
+# SYA0106: a debt entry that is stale or recorded higher than the current value (R-052)
+dotnet_diagnostic.SYA0106.severity = error
+# SYA0201: a value object that is not a sealed record or a readonly record struct (0005 R-030)
+dotnet_diagnostic.SYA0201.severity = error
+# SYA0202: a value object with mutable state (0005 R-030)
+dotnet_diagnostic.SYA0202.severity = error
+# SYA0203: an aggregate with a non-private setter or mutable field (0005 R-030, S-4)
+dotnet_diagnostic.SYA0203.severity = error
+# SYA0204: an aggregate that exposes a mutable collection (0005 R-030)
+dotnet_diagnostic.SYA0204.severity = error
+# SYA0205: a shape_debt entry that is stale (0005 R-032)
+dotnet_diagnostic.SYA0205.severity = error
+# SYA0901: the architecture manifest is missing, unparsable, invalid against the schema, or has a broken internal reference (R-031, R-036)
+dotnet_diagnostic.SYA0901.severity = error

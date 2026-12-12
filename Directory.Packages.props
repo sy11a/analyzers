@@ -1,0 +1,67 @@
+<Project>
+
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <CentralPackageVersionOverrideEnabled>false</CentralPackageVersionOverrideEnabled>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Markdig: the Markdown parser of the docs gate (case 0009 R-130); the parser fidelity lab measured 1.4.2, the walk tests pin its behaviour at 1.6.0. -->
+    <PackageVersion Include="Markdig" Version="[1.6.0]" />
+    <PackageVersion Include="Meziantou.Analyzer" Version="[3.0.340]" />
+    <PackageVersion Include="Microsoft.VisualStudio.Threading.Analyzers" Version="[18.12.1]" />
+    <PackageVersion Include="Roslynator.Analyzers" Version="[5.0.1]" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" Version="[5.6.0]" />
+    <!-- Roslyn, split by target framework: the analyzers (netstandard2.0) keep the 5.0.0
+         floor, so they load in the SDK 10 and SDK 11 compilers and in the IDE's Roslyn
+         (an analyzer built against a newer Roslyn than the consumer's compiler fails to
+         load); the net11.0 tools that parse consumer code use 5.12.0, the Roslyn of SDK
+         11.0.1xx, so they parse C# 15.
+         The netstandard2.0 rows are a floor ([5.0.0, )), not an exact pin: NuGet records
+         a referenced project's dependency range on every project-reference edge, so an
+         exact [5.0.0] would put "= 5.0.0" on every consumer of the netstandard2.0
+         analyzers and conflict with the tools' 5.12.0 (NU1608). The floor still resolves
+         to exactly 5.0.0 there (NuGet takes the lowest applicable version). -->
+    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="[5.0.0, )" Condition="'$(TargetFramework)' == 'netstandard2.0'" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="[5.12.0]" Condition="'$(TargetFramework)' != 'netstandard2.0'" />
+    <PackageVersion Include="YamlDotNet" Version="[18.1.0]" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp.Workspaces" Version="[5.0.0, )" Condition="'$(TargetFramework)' == 'netstandard2.0'" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp.Workspaces" Version="[5.12.0]" Condition="'$(TargetFramework)' != 'netstandard2.0'" />
+    <PackageVersion Include="xunit.v3" Version="4.0.3" />
+    <!-- The e2e support library is a library, not a test project: it takes the xunit packages that do not demand an
+         executable (the xunit.v3 metapackage fails the build on a library). -->
+    <PackageVersion Include="xunit.v3.extensibility.core" Version="4.0.3" />
+    <PackageVersion Include="xunit.v3.assert" Version="4.0.3" />
+    <PackageVersion Include="coverlet.MTP" Version="[10.1.0]" />
+    <PackageVersion Include="JsonSchema.Net" Version="9.7.0" />
+    <PackageVersion Include="System.CommandLine" Version="[3.0.0]" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.Workspaces.MSBuild" Version="[5.0.0, )" Condition="'$(TargetFramework)' == 'netstandard2.0'" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.Workspaces.MSBuild" Version="[5.12.0]" Condition="'$(TargetFramework)' != 'netstandard2.0'" />
+    <PackageVersion Include="Microsoft.Build.Locator" Version="[1.11.2]" />
+    <!-- Locked to 18.12.2 (agreed with track A) so every consumer's restore picks the same contract.
+         Never bump past 18.12.2 (the MSBuild shipped with SDK 11.0.100). Microsoft.Build.Locator
+         stays at its own pin: it is not an MSBuild contract assembly.
+         Microsoft.NET.StringTools rides the same band: Microsoft.Build.Framework 18.12.2 depends
+         on it, and no tool may carry a second copy of it (the SDK's own MSBuild loads it at run
+         time), so the projects that reference the contract assemblies pin it here and exclude
+         its runtime assets. -->
+    <PackageVersion Include="Microsoft.Build.Framework" Version="[18.12.2]" />
+    <PackageVersion Include="Microsoft.Build.Utilities.Core" Version="[18.12.2]" />
+    <PackageVersion Include="Microsoft.Build" Version="[18.12.2]" />
+    <PackageVersion Include="Microsoft.NET.StringTools" Version="[18.12.2]" />
+    <!-- M4 fix 24: SignedCms decoding of a package's .signature.p7s. Not part of the
+         Microsoft.NETCore.App shared framework (checked: no System.Security.Cryptography
+         .Pkcs.dll under shared/Microsoft.NETCore.App/11.0.0), so the package is pinned.
+         M4 review 10 finding 5: pinned to the 10.0 servicing line matching the runtime
+         (10.0.6), not the never-serviced 9.0.0 release.
+         Moved to 10.0.13, the first version patched for GHSA-846f-f764-76mx and
+         GHSA-2fmv-rv2c-59x7 (2026-10-13), ahead of this machine's 10.0.6 runtime;
+         10.0.15 follows the servicing line. Moved to 11.0.0 (2026-11-19, #1317): the
+         #1266 hold is released - on net11.0 System.Formats.Asn1 11.0.0 is part of the
+         shared framework (shared/Microsoft.NETCore.App/11.0.0/System.Formats.Asn1.dll),
+         so 11.0.0 adds no package to the graph, and Pkcs itself is still not in the
+         shared framework. Its majors are deliberately not taken. -->
+    <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="[11.0.0]" />
+  </ItemGroup>
+
+</Project>

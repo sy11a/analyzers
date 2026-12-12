@@ -1,0 +1,57 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <Sy11aTestTier>large</Sy11aTestTier>
+    <Sy11aTestMemoryMb>3072</Sy11aTestMemoryMb>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="coverlet.MTP" />
+    <PackageReference Include="JsonSchema.Net" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/Sy11a.Lint/Sy11a.Lint.csproj" />
+    <!-- The shared helpers of the lint's test support are referenced, not linked: the support is a library. -->
+    <ProjectReference Include="../Sy11a.Lint.TestSupport/Sy11a.Lint.TestSupport.csproj" />
+    <!-- The process-heavy helpers (ChildProcess, Git, ToolHarness, RealPackages) live in the e2e support. -->
+    <ProjectReference Include="../Sy11a.Lint.EndToEndTests.Support/Sy11a.Lint.EndToEndTests.Support.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="assets/**" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Helper shared with the gate test projects: linked, not copied. -->
+    <Compile Include="../Sy11a.Gate.Tests/TargetLinkRepository.cs" Link="Shared/TargetLinkRepository.cs" />
+    <!-- The sandbox argument expectations (#1473, #1474), shared with the gate test projects. -->
+    <Compile Include="../Sy11a.Gate.Tests/SandboxArgumentExpectations.cs" Link="Shared/SandboxArgumentExpectations.cs" />
+    <!-- The linked tool-path layout of the #1510 link-refusal rows, shared with Sy11a.Gate.Tests (SYA1201). -->
+    <Compile Include="../Sy11a.Gate.Tests/ToolPathLinkLayouts.cs" Link="Shared/ToolPathLinkLayouts.cs" />
+    <!-- The busy-file launcher of the ETXTBSY rows (#1222), shared with Sy11a.Gate.ProcessTests. -->
+    <Compile Include="../Sy11a.Gate.ProcessTests/BusyExecutable.cs" Link="Shared/BusyExecutable.cs" />
+    <Compile Include="../Sy11a.Gate.ProcessTests/UnixTrustModes.cs" Link="Shared/UnixTrustModes.cs" />
+    <!-- The real-bwrap attacks of the sandbox rows (#1510, #1511), shared with Sy11a.Gate.ProcessTests. -->
+    <Compile Include="../Sy11a.Gate.ProcessTests/SandboxAttacks.cs" Link="Shared/SandboxAttacks.cs" />
+    <Compile Remove="fixtures/**" />
+    <Content Include="fixtures/**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The repository files the tests read as text (#1233): the affected selection runs this project when one of them changes, and SYA1004 refuses a read that is not declared here. -->
+    <Sy11aTestRepositoryReads Include="../../Directory.Packages.props" />
+    <Sy11aTestRepositoryReads Include="../../src/Sy11a.Analyzers/buildTransitive/*" />
+    <Sy11aTestRepositoryReads Include="../../src/Sy11a.Analyzers/buildTransitive/Sy11a.Analyzers.props" />
+    <Sy11aTestRepositoryReads Include="../../tools/release/check-policy-closure.sh" />
+    <Sy11aTestRepositoryReads Include="../../src/Sy11a.Analyzers/buildTransitive/Sy11a.Analyzers.targets" />
+    <Sy11aTestRepositoryReads Include="../../global.json" />
+  </ItemGroup>
+
+</Project>

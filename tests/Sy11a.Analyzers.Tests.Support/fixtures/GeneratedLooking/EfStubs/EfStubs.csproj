@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Stand-ins for the EF Core types the SYG0001 analyzer resolves by metadata name. Not a package consumer: no analyzers. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <OutputType>Library</OutputType>
+  </PropertyGroup>
+
+</Project>

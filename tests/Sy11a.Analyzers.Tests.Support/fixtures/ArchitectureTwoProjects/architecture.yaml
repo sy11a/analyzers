@@ -1,0 +1,10 @@
+version: 1
+layers:
+  Alpha:
+    namespaces: ["Alpha"]
+  Beta:
+    namespaces: ["Beta"]
+rules:
+  - from: "*"
+    to: ["N:System"]
+    principle: bcl

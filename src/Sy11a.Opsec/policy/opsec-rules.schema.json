@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "sy11a-opsec shape rules",
+  "description": "The shape file of the sy11a-opsec gate (case 0013 R-020): the secret shapes of SYO0002 and the candidate patterns of SYO0003. Read strictly - an unknown schemaVersion, an unknown key, a duplicate id, an unknown rule or an empty field refuses the tool.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "shapes"],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "shapes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/shape"
+      }
+    }
+  },
+  "$defs": {
+    "shape": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "rule", "kind", "pattern", "description"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "description": "The kebab-case id a finding names, unique in the file."
+        },
+        "rule": {
+          "type": "string",
+          "enum": ["SYO0002", "SYO0003"],
+          "description": "The rule the shape serves: SYO0002 secret shapes, SYO0003 engagement data."
+        },
+        "kind": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The human name a finding's message spells: \"GitHub token\", \"public IPv4 address\", ..."
+        },
+        "pattern": {
+          "type": "string",
+          "minLength": 1,
+          "description": "A .NET regular expression compiled with RegexOptions.NonBacktracking | RegexOptions.CultureInvariant; a pattern that does not compile refuses the tool."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "description": "One line that names the family and its bounds."
+        },
+        "hyphenJoinsWord": {
+          "type": "boolean",
+          "default": false,
+          "description": "A hyphen directly before the match is part of a word, not a boundary (R-021: the sk- shape). An absent flag reads false; it serves SYO0002 only - an SYO0003 shape that sets it refuses the tool."
+        }
+      }
+    }
+  }
+}

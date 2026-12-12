@@ -1,0 +1,52 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <!-- The test files keep the Sy11a.Lint.EndToEndTests namespace (they moved here unchanged), so the root namespace
+         is set explicitly instead of following the project file name. -->
+    <RootNamespace>Sy11a.Lint.EndToEndTests</RootNamespace>
+    <Sy11aTestTier>large</Sy11aTestTier>
+    <Sy11aTestMemoryMb>4608</Sy11aTestMemoryMb>
+    <!-- #1079: this project packs fixtures and shares the Release tree, so it never runs beside another project. -->
+    <Sy11aTestRunAlone>true</Sy11aTestRunAlone>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="coverlet.MTP" />
+    <PackageReference Include="JsonSchema.Net" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <!-- The shared helpers keep their Sy11a.Lint.Tests namespace. -->
+    <Using Include="Sy11a.Lint.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The e2e support is a library: the support files are referenced, not linked. The library brings the helpers and the
+         e2e fixtures (they are read from the output folder) with it. -->
+    <ProjectReference Include="../Sy11a.Lint.EndToEndTests.Support/Sy11a.Lint.EndToEndTests.Support.csproj" />
+    <!-- The shared helpers of the lint's test support are referenced, not linked: the support is a library. -->
+    <ProjectReference Include="../Sy11a.Lint.TestSupport/Sy11a.Lint.TestSupport.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The ProfileRepoFixture of the support copies fixtures/Profile and the SarifSchema of the support reads assets/ from
+         the output folder; both stay in Sy11a.Lint.Tests, which still needs them. -->
+    <Content Include="../Sy11a.Lint.Tests/assets/**" Link="assets/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../Sy11a.Lint.Tests/fixtures/Profile/**" Link="fixtures/Profile/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <!-- #864: the suite is CPU-bound (every check restores and rebuilds without incremental builds), so more than six test
+         classes at once only slow each other down and add memory pressure. -->
+    <None Include="xunit.runner.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The repository files the tests read as text (#1233): the affected selection runs this project when one of them changes, and SYA1004 refuses a read that is not declared here. global.json: the e2e support copies the repository's SDK pin into its fixture repositories (PolicyConsumerRepository, PackedPolicy). -->
+    <Sy11aTestRepositoryReads Include="../../global.json" />
+  </ItemGroup>
+
+</Project>

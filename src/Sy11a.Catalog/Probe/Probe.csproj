@@ -1,0 +1,62 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <Import Project="../../Sy11a.Analyzers/buildTransitive/Sy11a.Analyzers.props" />
+
+  <ItemGroup>
+    <PackageReference Include="Meziantou.Analyzer" PrivateAssets="none" />
+    <PackageReference Include="Microsoft.VisualStudio.Threading.Analyzers" PrivateAssets="none" />
+    <PackageReference Include="Roslynator.Analyzers" PrivateAssets="none" />
+    <PackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" PrivateAssets="none" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../Sy11a.Analyzers.TestGate/Sy11a.Analyzers.TestGate.csproj"
+                      OutputItemType="Analyzer"
+                      ReferenceOutputAssembly="false"
+                      PrivateAssets="all" />
+    <ProjectReference Include="../../Sy11a.Analyzers.Policy/Sy11a.Analyzers.Policy.csproj"
+                      OutputItemType="Analyzer"
+                      ReferenceOutputAssembly="false"
+                      PrivateAssets="all" />
+    <ProjectReference Include="../../Sy11a.Analyzers.Architecture/Sy11a.Analyzers.Architecture.csproj"
+                      OutputItemType="Analyzer"
+                      ReferenceOutputAssembly="false"
+                      PrivateAssets="all" />
+  </ItemGroup>
+
+  <!-- Pulls Sy11a.Metrics.dll + YamlDotNet.dll from the Architecture
+       project's bin folder as Analyzer items so the catalog audit is
+       deterministic regardless of compiler server state; same gap #229
+       closed in Directory.Build.targets. See #356. The path of the
+       Architecture project is written out here, the way the crossing
+       task in Directory.Build.targets carries it: the target of the
+       crossing task must be readable as a literal, and the reference
+       below still decides whether this project references it at all. -->
+  <Target Name="Sy11aProbeArchitectureDependencies" AfterTargets="ResolveProjectReferences">
+    <ItemGroup>
+      <_Sy11aProbeArchitectureCsproj Include="@(ProjectReference)"
+                                     Condition="'%(Filename)' == 'Sy11a.Analyzers.Architecture'" />
+    </ItemGroup>
+    <MSBuild Projects="../../Sy11a.Analyzers.Architecture/Sy11a.Analyzers.Architecture.csproj"
+             Targets="GetTargetPath"
+             Properties="TargetFramework=netstandard2.0"
+             Condition="'@(_Sy11aProbeArchitectureCsproj)' != ''">
+      <Output TaskParameter="TargetOutputs" PropertyName="_Sy11aProbeArchitectureTargetPath" />
+    </MSBuild>
+    <PropertyGroup>
+      <_Sy11aProbeArchitectureDir>$([System.IO.Path]::GetDirectoryName('$(_Sy11aProbeArchitectureTargetPath)'))</_Sy11aProbeArchitectureDir>
+    </PropertyGroup>
+    <ItemGroup>
+      <Analyzer Include="$(_Sy11aProbeArchitectureDir)/Sy11a.Metrics.dll" />
+      <Analyzer Include="$(_Sy11aProbeArchitectureDir)/YamlDotNet.dll" />
+    </ItemGroup>
+  </Target>
+
+</Project>

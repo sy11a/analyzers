@@ -1,0 +1,23 @@
+id: consolidate-duplicate
+kind: refactoring
+source:
+  name: Refactoring.Guru, Duplicate Code
+  url: https://refactoring.guru/smells/duplicate-code
+text:
+  why: Code copied to a second place has to be fixed twice, and the two copies drift apart until one of them is wrong.
+  do: "decimal a = Discount(orderA); decimal b = Discount(orderB);"
+  not: "decimal a = /* ten lines of discount logic */; decimal b = /* the same ten lines again */;"
+smell:
+  - rule: SYA1201
+  - advisory: type3-clone
+  - advisory: structural-candidate
+operation:
+  - mechanical: extract-method
+  - worker: call the shared method from both sites and delete the second copy, passing the differences as parameters
+effect_on_metrics:
+  clones: down
+  maintainability: up
+  cyclomatic: same
+  class_coupling: same
+  depth: same
+verify: [build, tests, arch-check, no-new-clone]

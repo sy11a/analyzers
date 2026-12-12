@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <Sy11aTestTier>large</Sy11aTestTier>
+    <Sy11aTestMemoryMb>2048</Sy11aTestMemoryMb>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="coverlet.MTP" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Microsoft.Build is compile-only in the replay project (PrivateAssets=all,
+         ExcludeAssets=runtime), so it does not flow here: the only MSBuild this test
+         process ever loads is the one MSBuildLocator registers from the SDK.
+         Sy11a.Gate.BuildLogger.dll, which the golden test's live -logger: run needs,
+         reaches the output directory transitively through the replay project. -->
+    <ProjectReference Include="../../src/Sy11a.Gate.MsbuildEvidence/Sy11a.Gate.MsbuildEvidence.csproj" />
+    <!-- The shared helpers of the lint's test support are referenced, not linked: the support is a library. -->
+    <ProjectReference Include="../Sy11a.Lint.TestSupport/Sy11a.Lint.TestSupport.csproj" />
+    <!-- The process-heavy helpers (ChildProcess) live in the e2e support, which this large-tier suite calls into. -->
+    <ProjectReference Include="../Sy11a.Lint.EndToEndTests.Support/Sy11a.Lint.EndToEndTests.Support.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The repository files the tests read as text (#1233): the affected selection runs this project when one of them changes, and SYA1004 refuses a read that is not declared here. global.json: the e2e support copies the repository's SDK pin into its fixture repositories (PolicyConsumerRepository, PackedPolicy). -->
+    <Sy11aTestRepositoryReads Include="../../global.json" />
+  </ItemGroup>
+
+</Project>

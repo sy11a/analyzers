@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <Sy11aTestTier>small</Sy11aTestTier>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="coverlet.MTP" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/Sy11a.Analyzers.TestGate/Sy11a.Analyzers.TestGate.csproj" />
+    <ProjectReference Include="../../src/Sy11a.Analyzers.Policy/Sy11a.Analyzers.Policy.csproj" />
+    <ProjectReference Include="../../src/Sy11a.Analyzers.Suppressors/Sy11a.Analyzers.Suppressors.csproj" />
+    <ProjectReference Include="../../src/Sy11a.Metrics/Sy11a.Metrics.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The R-038 EF-migration file-name check has one C# source (#645): referenced here (Sy11a.Metrics) so the test compares it with the
+         MSBuild inline-task copy, which since #1368 lives in this repository's Directory.Build.targets (the package ships the
+         precompiled task), copied next to the test assembly. -->
+    <None Include="../../Directory.Build.targets" Link="Shared/Directory.Build.targets" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

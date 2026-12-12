@@ -1,0 +1,15 @@
+version: 1
+modules:
+  Host: ["<global>", "Acme.Host"]
+layers:
+  host:
+    namespaces: ["<global>"]
+  Infra:
+    namespaces: ["Acme.Infrastructure.*", "<global>"]
+rules:
+  - from: host
+    to: ["@dotnet-core", Infra, Host]
+    principle: host-composes
+  - from: "*"
+    to: ["N:Acme.Shared"]
+    principle: shared

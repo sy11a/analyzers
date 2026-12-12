@@ -1,0 +1,294 @@
+<Project>
+
+  <!-- This repository's own build cannot load the package's precompiled
+       Sy11aComputeGeneratedCodeLines (src/Sy11a.Analyzers.Tasks, #1368): that project is
+       itself built under the policy, so its editorconfig would need the task it is
+       compiling, and a second compile of it inside a policy project would give the
+       project two Csc runs (SY-BUILDLOG). The in-tree build therefore keeps the inline
+       task the package carried before #1368. MSBuild uses the first UsingTask
+       registered for a task name, so this one, declared before the import below, wins
+       over the package targets' AssemblyFile UsingTask in-tree, and a consumer only
+       ever sees the precompiled one. The inline body is the same code as
+       src/Sy11a.Analyzers.Tasks/GeneratedCodeLinesTask.cs; a test holds the two to
+       byte-identical output. -->
+  <UsingTask
+    TaskName="Sy11aComputeGeneratedCodeLines"
+    Condition="'$(Sy11aSelfPolicyApplies)' == 'true'"
+    TaskFactory="RoslynCodeTaskFactory"
+    AssemblyFile="$(MSBuildBinPath)/Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <CompileItems ParameterType="Microsoft.Build.Framework.ITaskItem[]" Required="true" />
+      <ProjectDirectory ParameterType="System.String" Required="true" />
+      <BaseIntermediateOutputPath ParameterType="System.String" Required="true" />
+      <BaseOutputPath ParameterType="System.String" Required="true" />
+      <File ParameterType="System.String" Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Reference Include="$(MSBuildBinPath)/Microsoft.Build.Framework.dll" />
+      <Reference Include="$(MSBuildBinPath)/Microsoft.Build.Utilities.Core.dll" />
+      <Using Namespace="System" />
+      <Using Namespace="System.Collections.Generic" />
+      <Using Namespace="System.IO" />
+      <Using Namespace="System.Runtime.InteropServices" />
+      <Using Namespace="System.Text" />
+      <Using Namespace="Microsoft.Build.Framework" />
+      <Using Namespace="Microsoft.Build.Utilities" />
+      <Code>
+        <![CDATA[
+StringBuilder content = new StringBuilder();
+content.Append("is_global = true").Append('\n');
+
+string projectDirectory = Path.GetFullPath(ProjectDirectory ?? string.Empty);
+string objDirectory = string.IsNullOrEmpty(BaseIntermediateOutputPath)
+    ? null
+    : AppendSeparator(Path.GetFullPath(Path.Combine(projectDirectory, BaseIntermediateOutputPath)));
+string outDirectory = string.IsNullOrEmpty(BaseOutputPath)
+    ? null
+    : AppendSeparator(Path.GetFullPath(Path.Combine(projectDirectory, BaseOutputPath)));
+
+if (CompileItems != null)
+{
+    foreach (ITaskItem item in CompileItems)
+    {
+        if (item == null)
+        {
+            continue;
+        }
+
+        // R-038's "repository's source tree", not only the project directory: a
+        // linked file (Compile Include="../Shared/X.cs") is compiled yet lives
+        // outside the project directory and still counts. What does not count is
+        // the build's own output (the obj/bin roots) and a file straight from a
+        // NuGet package (carrying NuGetPackageId metadata): neither is the
+        // repository's source. An item whose package lacks that metadata is
+        // analyzed - the list fails closed.
+        string fullPath = Path.GetFullPath(Path.Combine(projectDirectory, item.ItemSpec));
+        if ((objDirectory != null && IsUnder(fullPath, objDirectory))
+            || (outDirectory != null && IsUnder(fullPath, outDirectory))
+            || !string.IsNullOrEmpty(item.GetMetadata("NuGetPackageId")))
+        {
+            continue;
+        }
+
+        string value = IsEfMigrationFileName(Path.GetFileName(fullPath)) ? "true" : "false";
+        content.Append('[').Append(EscapeSectionName(fullPath)).Append(']').Append('\n');
+        content.Append("generated_code = ").Append(value).Append('\n');
+    }
+}
+
+// Written directly here, and only when the content differs so unchanged builds
+// stay incremental (the old WriteOnlyWhenDifferent behavior, in the task).
+string outputContent = content.ToString();
+string outputPath = Path.GetFullPath(Path.Combine(projectDirectory, File));
+if (!System.IO.File.Exists(outputPath) || System.IO.File.ReadAllText(outputPath) != outputContent)
+{
+    Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? projectDirectory);
+    System.IO.File.WriteAllText(outputPath, outputContent);
+}
+
+    // The comparison follows the platform's file system: ordinal where file names
+    // are case-sensitive (Linux), case-insensitive where they are not (Windows,
+    // macOS). A wrong comparison fails open in BOTH directions: ignoring case on
+    // Linux makes a source folder 'Bin/' next to the output 'bin/' count as build
+    // output, so it loses its `generated_code = false` and Roslyn's header
+    // heuristic decides; matching case on Windows lets output directories spelled
+    // in another casing count as source.
+    bool IsUnder(string fullPath, string directory)
+    {
+        StringComparison comparison = Path.DirectorySeparatorChar == '\\'
+            || RuntimeInformation.IsOSPlatform(OSPlatform.OSX)
+            ? StringComparison.OrdinalIgnoreCase
+            : StringComparison.Ordinal;
+        return fullPath.StartsWith(AppendSeparator(directory), comparison);
+    }
+
+    string AppendSeparator(string path)
+    {
+        if (path.Length == 0
+            || path[path.Length - 1] == Path.DirectorySeparatorChar
+            || path[path.Length - 1] == Path.AltDirectorySeparatorChar)
+        {
+            return path;
+        }
+
+        return path + Path.DirectorySeparatorChar;
+    }
+
+    // Section names are globs in Roslyn, so a path must reach the section matcher as
+    // a literal: every glob metacharacter is escaped with a backslash. A Windows
+    // path separator is rewritten to '/' first, so nothing is left to escape there;
+    // a literal '\' remains possible on Unix and is doubled like any other
+    // metacharacter. The escaped names stay inside the section grammar the compiler
+    // accepts (a backslash before a non-'#' character is read as a literal
+    // character, `\#` is an escaped '#').
+    string EscapeSectionName(string path)
+    {
+        if (Path.DirectorySeparatorChar == '\\')
+        {
+            path = path.Replace('\\', '/');
+        }
+
+        return path
+            .Replace("\\", "\\\\")
+            .Replace("*", "\\*")
+            .Replace("?", "\\?")
+            .Replace("[", "\\[")
+            .Replace("]", "\\]")
+            .Replace("{", "\\{")
+            .Replace("}", "\\}")
+            .Replace(",", "\\,")
+            .Replace("#", "\\#");
+    }
+
+    // The R-038 file-name patterns of an EF Core migration, in ASCII:
+    // ^\d{14}_[A-Za-z_][A-Za-z0-9_-]*\.cs$ and ^\d{14}_[A-Za-z_][A-Za-z0-9_-]*\.Designer\.cs$
+    // collapse into one check, and ^[A-Za-z_][A-Za-z0-9_]*ModelSnapshot\.cs$ is the
+    // identifier stem followed by the fixed suffix. EF keeps the name given to
+    // `migrations add` verbatim in the file name, dashes included (#644).
+    bool IsEfMigrationFileName(string fileName)
+    {
+        return IsTimestampedMigrationFileName(fileName) || IsModelSnapshotFileName(fileName);
+    }
+
+    bool IsTimestampedMigrationFileName(string fileName)
+    {
+        const int TimestampLength = 14;
+        const string DesignerSuffix = ".Designer.cs";
+        const string PlainSuffix = ".cs";
+
+        string suffix = fileName.EndsWith(DesignerSuffix, StringComparison.Ordinal) ? DesignerSuffix
+            : fileName.EndsWith(PlainSuffix, StringComparison.Ordinal) ? PlainSuffix
+            : string.Empty;
+        if (suffix.Length == 0)
+        {
+            return false;
+        }
+
+        int stemLength = fileName.Length - suffix.Length;
+        if (stemLength < TimestampLength + 2)
+        {
+            return false;
+        }
+
+        for (int i = 0; i < TimestampLength; i++)
+        {
+            if (fileName[i] < '0' || fileName[i] > '9')
+            {
+                return false;
+            }
+        }
+
+        if (fileName[TimestampLength] != '_' || !IsIdentifierStart(fileName[TimestampLength + 1]))
+        {
+            return false;
+        }
+
+        for (int i = TimestampLength + 2; i < stemLength; i++)
+        {
+            if (fileName[i] != '-' && !IsIdentifierPart(fileName[i]))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    bool IsModelSnapshotFileName(string fileName)
+    {
+        const string Suffix = "ModelSnapshot.cs";
+        if (!fileName.EndsWith(Suffix, StringComparison.Ordinal))
+        {
+            return false;
+        }
+
+        int stemLength = fileName.Length - Suffix.Length;
+        if (stemLength < 1 || !IsIdentifierStart(fileName[0]))
+        {
+            return false;
+        }
+
+        for (int i = 1; i < stemLength; i++)
+        {
+            if (!IsIdentifierPart(fileName[i]))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    bool IsIdentifierStart(char c)
+    {
+        return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_';
+    }
+
+    bool IsIdentifierPart(char c)
+    {
+        return IsIdentifierStart(c) || (c >= '0' && c <= '9');
+    }
+        ]]>
+      </Code>
+    </Task>
+  </UsingTask>
+
+  <Import Project="src/Sy11a.Analyzers/buildTransitive/Sy11a.Analyzers.targets" Condition="'$(Sy11aSelfPolicyApplies)' == 'true'" />
+
+  <!-- Every test project (they all declare Sy11aTestTier) builds the MTP-only entry point on a plain
+       dotnet build (#1181): xunit.v3 otherwise generates a dual host that runs MTP only with the server flag,
+       and sytest starting it under the no-build option gets the native runner and exit 3. The property is
+       not one of the SYT0006 redundant MTP properties. -->
+  <PropertyGroup Condition="'$(Sy11aTestTier)' != ''">
+    <UseMicrosoftTestingPlatformRunner>true</UseMicrosoftTestingPlatformRunner>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <_Sy11aArchitectureCsproj>$(MSBuildThisFileDirectory)src/Sy11a.Analyzers.Architecture/Sy11a.Analyzers.Architecture.csproj</_Sy11aArchitectureCsproj>
+    <_Sy11aPolicyCsproj>$(MSBuildThisFileDirectory)src/Sy11a.Analyzers.Policy/Sy11a.Analyzers.Policy.csproj</_Sy11aPolicyCsproj>
+  </PropertyGroup>
+
+  <!-- Every self-policy project except the in-tree analyzer projects (Suppressors,
+       TestGate, Policy, Architecture and Metrics, which build analyzers and do
+       not load them) loads SYA and its Sy11a.Metrics + YamlDotNet dependencies as
+       Analyzer items, all from the Architecture project's output folder. The
+       folder is resolved via GetTargetPath so Debug and Release both work.
+
+       Every analyzer must find its dependencies in its OWN folder. The Policy
+       analyzer loads from the Policy project's output folder, so Sy11a.Metrics
+       is loaded from there too, and SYA's three dlls stay together in the
+       Architecture folder. Otherwise a shared compiler server (VBCSCompiler) that
+       outlives a clone resolves a dependency from the folder it cached first,
+       that folder may be gone by the next build, and the build fails with
+       AD0001 "Could not load Sy11a.Metrics". -->
+  <Target Name="_Sy11aLoadArchitectureAnalyzerSet"
+          BeforeTargets="BeforeCompile;CoreCompile"
+          DependsOnTargets="ResolveProjectReferences"
+          Condition="'$(Sy11aSelfPolicyApplies)' == 'true' AND '$(MSBuildProjectName)' != 'Sy11a.Analyzers.Suppressors' AND '$(MSBuildProjectName)' != 'Sy11a.Analyzers.TestGate' AND '$(MSBuildProjectName)' != 'Sy11a.Analyzers.Policy' AND '$(MSBuildProjectName)' != 'Sy11a.Analyzers.Architecture' AND '$(MSBuildProjectName)' != 'Sy11a.Metrics'">
+    <MSBuild Projects="$(_Sy11aArchitectureCsproj)"
+             Targets="GetTargetPath"
+             Properties="TargetFramework=netstandard2.0">
+      <Output TaskParameter="TargetOutputs" PropertyName="_Sy11aArchitectureTargetPath" />
+    </MSBuild>
+    <PropertyGroup>
+      <_Sy11aArchitectureOutputDir>$([System.IO.Path]::GetDirectoryName('$(_Sy11aArchitectureTargetPath)'))</_Sy11aArchitectureOutputDir>
+    </PropertyGroup>
+    <ItemGroup>
+      <Analyzer Include="$(_Sy11aArchitectureOutputDir)/Sy11a.Analyzers.Architecture.dll" />
+      <Analyzer Include="$(_Sy11aArchitectureOutputDir)/Sy11a.Metrics.dll" />
+      <Analyzer Include="$(_Sy11aArchitectureOutputDir)/YamlDotNet.dll" />
+    </ItemGroup>
+    <MSBuild Projects="$(_Sy11aPolicyCsproj)"
+             Targets="GetTargetPath"
+             Properties="TargetFramework=netstandard2.0">
+      <Output TaskParameter="TargetOutputs" PropertyName="_Sy11aPolicyTargetPath" />
+    </MSBuild>
+    <PropertyGroup>
+      <_Sy11aPolicyOutputDir>$([System.IO.Path]::GetDirectoryName('$(_Sy11aPolicyTargetPath)'))</_Sy11aPolicyOutputDir>
+    </PropertyGroup>
+    <ItemGroup>
+      <Analyzer Include="$(_Sy11aPolicyOutputDir)/Sy11a.Metrics.dll" />
+    </ItemGroup>
+  </Target>
+
+</Project>

@@ -1,0 +1,6 @@
+version: 1
+sets:
+  s:
+    allow: ["N:A"]
+    extra: 1
+rules: []

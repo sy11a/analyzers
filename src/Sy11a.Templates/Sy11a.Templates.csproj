@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <PackageId>Sy11a.Templates</PackageId>
+    <PackageType>Template</PackageType>
+    <RepositoryUrl>https://github.com/sy11a/sy11a_analyzers</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <Version>0.46.2</Version> <!-- x-release-please-version -->
+    <Authors>sy11a</Authors>
+    <Description>dotnet new item templates for the sy11a shape patterns: value object, aggregate, command, query, and the marker interfaces.</Description>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <IncludeContentInPack>true</IncludeContentInPack>
+    <ContentTargetFolders>content</ContentTargetFolders>
+    <NoDefaultExcludes>true</NoDefaultExcludes>
+    <GeneratePackageOnBuild>false</GeneratePackageOnBuild>
+    <IsPackable>true</IsPackable>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="/" />
+    <Compile Remove="content/**" />
+    <Content Include="content/**/*" Exclude="content/**/bin/**;content/**/obj/**">
+      <PackagePath>content/%(RecursiveDir)%(Filename)%(Extension)</PackagePath>
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
+</Project>

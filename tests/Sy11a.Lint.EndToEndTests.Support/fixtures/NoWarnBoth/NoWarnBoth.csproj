@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <NoWarn>$(NoWarn);CA1031</NoWarn>
+    <WarningsNotAsErrors>$(WarningsNotAsErrors);CA1031</WarningsNotAsErrors>
+  </PropertyGroup>
+
+</Project>

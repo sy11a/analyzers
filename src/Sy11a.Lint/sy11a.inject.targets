@@ -1,0 +1,188 @@
+<Project>
+
+  <!-- 0006 step 2, R-020/R-021: the profile-mode inject targets file. Packed
+       next to the tool's assembly by Sy11a.Lint.csproj (same shape as
+       sy11a-lint.targets); profile mode passes it as BuildRequest.TargetsPath
+       so the gate's already-configured hook (-p:CustomAfterDirectoryBuildTargets /
+       -p:CustomAfterMicrosoftCommonCrossTargetingTargets) points at it. The hook
+       is unconditional and runs after the consumer's Directory.Build.targets. -->
+
+  <!-- Bring sy11a-lint.targets in first so the ErrorLog and reference listing
+       that every gate build uses apply here too. -->
+  <Import Project="$(MSBuildThisFileDirectory)sy11a-lint.targets" />
+
+  <!-- Profile mode passes the generated inject.props as
+       -p:Sy11aInjectFile=<tempRoot>/sy11a.inject.props. The import is gated
+       on the property being set so the file is harmless outside profile mode
+       and is no-op when the file is missing (a run that aborted before the
+       writer ran). -->
+  <Import Project="$(Sy11aInjectFile)"
+          Condition="'$(Sy11aInjectFile)' != '' And Exists('$(Sy11aInjectFile)')" />
+
+  <!-- Capture ErrorLog right after sy11a-lint.targets evaluated it. The
+       target below re-asserts it at CoreCompile so the Csc command line
+       carries it even if a later Directory.Build.targets step reassigned
+       $(ErrorLog). -->
+  <PropertyGroup Condition="'$(Language)' == 'C#'">
+    <Sy11aInjectCapturedErrorLog>$(ErrorLog)</Sy11aInjectCapturedErrorLog>
+  </PropertyGroup>
+
+  <!-- Capture the repository's own GenerateDocumentationFile value before the
+       policy props import. R-004: no .xml doc file may appear in the
+       repository tree unless the repository already generated one. The
+       captured value is read at evaluation time below - an in-target
+       DocumentationFile assignment runs too late for DocFileItem, which is
+       built at evaluation from $(DocumentationFile). -->
+  <PropertyGroup>
+    <Sy11aInjectRepoDocCapture>$(GenerateDocumentationFile)</Sy11aInjectRepoDocCapture>
+  </PropertyGroup>
+
+  <!-- Import the policy's buildTransitive props / targets at evaluation
+       time. Sits after Directory.Build.targets (the gate's hook is in
+       CustomAfterDirectoryBuildTargets), so the policy's evaluation-time
+       effects (AnalysisLevel, EnforceCodeStyleInBuild, the
+       CompilerVisibleProperty items, the globalconfig sources) take
+       precedence. -->
+  <Import Project="$(Sy11aInjectPolicyProps)"
+          Condition="'$(Sy11aInjectPolicyProps)' != '' And Exists('$(Sy11aInjectPolicyProps)')" />
+  <Import Project="$(Sy11aInjectPolicyTargets)"
+          Condition="'$(Sy11aInjectPolicyTargets)' != '' And Exists('$(Sy11aInjectPolicyTargets)')" />
+
+  <!-- R-004 (DocFileItem): the SDK builds DocFileItem from
+       $(DocumentationFile) at evaluation time, and the SDK derives
+       $(DocumentationFile) from $(GenerateDocumentationFile) in
+       Microsoft.NET.Sdk.BeforeCommon.targets (evaluated before this file's
+       late import). When the repository did not set
+       GenerateDocumentationFile=true, the SDK would never produce a doc
+       file even after the policy props set it. Set
+       GenerateDocumentationFile=true here so the SDK's docs pipeline runs,
+       then redirect DocumentationFile to a run-dir GUID path so nothing
+       lands in the repository tree. Item evaluation runs after all
+       properties, so DocFileItem picks the run-dir path; the
+       _DocumentationFileProduced flag the SDK computes earlier is false, so
+       FinalDocFile never copies the file to bin/. The repository's own
+       GenerateDocumentationFile=true is left untouched. -->
+  <PropertyGroup Condition="'$(Sy11aInjectRepoDocCapture)' != 'true' And '$(Language)' == 'C#'">
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <DocumentationFile>$([System.IO.Path]::Combine($(Sy11aLintRunDir), '$([System.Guid]::NewGuid()).xml'))</DocumentationFile>
+  </PropertyGroup>
+
+  <!-- Runtime target. Runs BeforeTargets="CoreCompile". C# only. The
+       selection target lives in the generated inject.props (the folder set
+       is only known to C#) and produces $(Sy11aInjectSelectedAnalyzers),
+       which this target consumes.
+
+       Per ruling 2026-10-17 (findings never stop the build):
+       Sy11aAddTestProjectsGlobalConfig (which adds the production
+       TestProjects globalconfig at BeforeCompile;CoreCompile) is in
+       DependsOnTargets so its BeforeCompile/CoreCompile side-effects
+       reach EditorConfigFiles before _Sy11aInjectFinal swaps the
+       production copy for the demoted TestProjects copy. Without the
+       explicit dependency, MSBuild only orders targets topologically
+       and the two BeforeTargets=CoreCompile targets would race. -->
+  <Target Name="_Sy11aInjectFinal"
+          DependsOnTargets="_Sy11aInjectSelectAnalyzers;Sy11aAddTestProjectsGlobalConfig"
+          BeforeTargets="CoreCompile"
+          Condition="'$(Sy11aInjectFile)' != '' And '$(Language)' == 'C#'">
+    <PropertyGroup>
+      <!-- R-020: findings must not stop the build (a failed build would
+           leave later projects unanalysed; the gate classifies from
+           SARIF). The three TreatWarnings* lines are belt and suspenders:
+           the empty WarningsAsErrors keeps any project-assigned value out,
+           and a repository's Directory.Build.targets can reassign any of
+           the other two before CoreCompile. -->
+      <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+      <WarningsAsErrors></WarningsAsErrors>
+      <CodeAnalysisTreatWarningsAsErrors>false</CodeAnalysisTreatWarningsAsErrors>
+      <!-- Re-assert ErrorLog to the captured value at CoreCompile so the
+           Csc command line carries the captured path. -->
+      <ErrorLog>$(Sy11aInjectCapturedErrorLog)</ErrorLog>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <!-- R-023: replace consumer-shipped same-named analyzers with the
+           engine's exact versions. A temporary copy of the existing
+           Analyzer items gets Sy11aInjectName = "<FileName><Extension>",
+           the selected set is removed from that copy on the same key
+           (case-insensitive, both sides carry the metadata), and the
+           survivors are re-included along with the selected ones. -->
+      <_Sy11aInjectKeep Include="@(Analyzer)" Sy11aInjectName="%(Filename)%(Extension)" />
+      <_Sy11aInjectKeep Remove="@(Sy11aInjectSelectedAnalyzers)" MatchOnMetadata="Sy11aInjectName" MatchOnMetadataOptions="CaseInsensitive" />
+      <Analyzer Remove="@(Analyzer)" />
+      <Analyzer Include="@(_Sy11aInjectKeep)" />
+      <Analyzer Include="@(Sy11aInjectSelectedAnalyzers)" />
+      <!-- R-060: the profile globalconfig (arch-owned severities to none).
+           The policy targets add their globalconfigs the same way; see
+           Sy11a.Analyzers.targets ~330. -->
+      <EditorConfigFiles Include="$(Sy11aInjectGlobalConfig)" Condition="'$(Sy11aInjectGlobalConfig)' != '' And Exists('$(Sy11aInjectGlobalConfig)')" />
+      <!-- 0006 step 4 (R-040 to R-042): the profile overlay. Level 150 sits
+           above the policy (100) and below the test-project policy (200)
+           and the inject (300), so a profile line a rule's policy line also
+           covers still wins when the profile says so. Written only when
+           gate.json names a profile (ProfileOverlayWriter, <tempRoot>/
+           profile/sy11a.profile.globalconfig); registered in InjectPolicy
+           by path and hash, so an unregistered file there is reported as a
+           bypass, not trusted. #516: the overlay is named by one property,
+           -p:Sy11aInjectProfileGlobalConfig=<tempRoot>/profile/sy11a.profile.globalconfig,
+           which the gate passes only when gate.json names a profile and the
+           overlay was written. With no profile named the property is empty
+           and nothing is loaded, whatever file lies at the usual path. -->
+      <EditorConfigFiles Include="$(Sy11aInjectProfileGlobalConfig)" Condition="'$(Sy11aInjectProfileGlobalConfig)' != '' And Exists('$(Sy11aInjectProfileGlobalConfig)')" />
+      <!-- R-023 + round 9: replace the policy's Sy11a.Analyzers.globalconfig
+           with the inject's own DEMOTED copy (every error line rewritten to
+           warning by InjectFileWriter; finding never stops the build ruling
+           2026-10-17). The SDK folds GlobalAnalyzerConfigFiles (the item
+           sy11a.analyzers.props adds at evaluation) into EditorConfigFiles
+           in Microsoft.Managed.Core.targets, which evaluation reaches BEFORE
+           the inject's late import (items evaluate in document order); a
+           repository that also references Sy11a.Analyzers from the NuGet
+           cache would otherwise build without the policy's severities (the
+           cache's copy of the file is what the SDK folded). Same
+           keep-set / MatchOnMetadata pattern as the analyzer removal above:
+           a temporary copy of EditorConfigFiles gets a name metadata, the
+           single targeted filename is removed from that copy on the same
+           key (case-insensitive), and the survivors are re-included along
+           with the inject's demoted copy. Other EditorConfigFiles items
+           (the SDK's analysis-level files, the policy targets' TestProjects /
+           GeneratedCode configs, the repository's own) pass through
+           untouched. -->
+      <_Sy11aInjectPolicyGlobalConfigFile Include="$(Sy11aInjectPolicyGlobalConfig)"
+                                          Condition="'$(Sy11aInjectPolicyGlobalConfig)' != '' And Exists('$(Sy11aInjectPolicyGlobalConfig)')"
+                                          Sy11aInjectName="Sy11a.Analyzers.globalconfig" />
+      <_Sy11aInjectKeepEditorConfig Include="@(EditorConfigFiles)" Sy11aInjectName="%(Filename)%(Extension)" />
+      <_Sy11aInjectKeepEditorConfig Remove="@(_Sy11aInjectPolicyGlobalConfigFile)"
+                                    MatchOnMetadata="Sy11aInjectName"
+                                    MatchOnMetadataOptions="CaseInsensitive" />
+      <EditorConfigFiles Remove="@(EditorConfigFiles)" />
+      <EditorConfigFiles Include="@(_Sy11aInjectKeepEditorConfig)" />
+      <EditorConfigFiles Include="$(Sy11aInjectPolicyGlobalConfig)"
+                         Condition="'$(Sy11aInjectPolicyGlobalConfig)' != '' And Exists('$(Sy11aInjectPolicyGlobalConfig)')" />
+      <!-- 0006 step 2 round 11 (ruling 2026-10-17, "findings never stop the
+           build") + #432: the TestProjects-named item is always removed
+           from the keep-set by name (any project, so a production project
+           that carries an item with that name loses it) - a file name
+           never grants the relaxations. The demoted copy is added back
+           ONLY when the project's test status makes it a test project or
+           test support, the same condition as the policy's
+           Sy11aAddTestProjectsGlobalConfig target (see
+           Sy11a.Analyzers.targets ~327); a production project that names
+           an item the file therefore builds WITHOUT the demoted
+           TestProjects file. Same keep-set / MatchOnMetadata pattern as
+           the main file above. -->
+      <_Sy11aInjectPolicyTestProjectsFile Include="$(Sy11aInjectPolicyTestProjectsGlobalConfig)"
+                                          Condition="'$(Sy11aInjectPolicyTestProjectsGlobalConfig)' != '' And Exists('$(Sy11aInjectPolicyTestProjectsGlobalConfig)')"
+                                          Sy11aInjectName="Sy11a.Analyzers.TestProjects.globalconfig" />
+      <_Sy11aInjectKeepTestProjects Include="@(EditorConfigFiles)" Sy11aInjectName="%(Filename)%(Extension)" />
+      <_Sy11aInjectKeepTestProjects Remove="@(_Sy11aInjectPolicyTestProjectsFile)"
+                                    MatchOnMetadata="Sy11aInjectName"
+                                    MatchOnMetadataOptions="CaseInsensitive" />
+      <EditorConfigFiles Remove="@(EditorConfigFiles)" />
+      <EditorConfigFiles Include="@(_Sy11aInjectKeepTestProjects)" />
+      <EditorConfigFiles Include="$(Sy11aInjectPolicyTestProjectsGlobalConfig)"
+                         Condition="(('$(IsTestProject)' == 'true' Or '$(IsTestingPlatformApplication)' == 'true') Or '$(Sy11aTestTier.Trim())' != '') And Exists('$(Sy11aInjectPolicyTestProjectsGlobalConfig)')" />
+      <!-- R-070 partial: the workspace BannedSymbols.txt, when it exists. -->
+      <AdditionalFiles Include="$(Sy11aInjectBannedSymbols)" Condition="'$(Sy11aInjectBannedSymbols)' != '' And Exists('$(Sy11aInjectBannedSymbols)')" />
+    </ItemGroup>
+  </Target>
+
+</Project>

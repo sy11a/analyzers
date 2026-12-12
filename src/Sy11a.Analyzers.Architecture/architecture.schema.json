@@ -1,0 +1,225 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Sy11a architecture manifest",
+  "description": "The architecture.yaml manifest, format version 1. Undefined-name and cross-reference checks (rule 'from'/'to' naming a defined layer, module or set) are not expressible here and are enforced by the SYA0901 analyzer.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "rules"],
+  "properties": {
+    "version": {
+      "type": "integer",
+      "const": 1,
+      "description": "Manifest format version; must be 1."
+    },
+    "style": {
+      "type": "string",
+      "description": "Optional, informational only."
+    },
+    "modules": {
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": {
+        "^[A-Za-z][A-Za-z0-9_-]*$": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/namespacePatternWithGlobal" }
+        }
+      }
+    },
+    "layers": {
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": {
+        "^[A-Za-z][A-Za-z0-9_-]*$": { "$ref": "#/$defs/layer" }
+      }
+    },
+    "sets": {
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": {
+        "^[A-Za-z][A-Za-z0-9_-]*$": { "$ref": "#/$defs/set" }
+      }
+    },
+    "rules": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/rule" }
+    },
+    "metric_debt": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/metricDebtEntry" }
+    },
+    "shape_debt": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/shapeDebtEntry" }
+    }
+  },
+  "$defs": {
+    "name": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+      "description": "Layer, module or set name; never starts with '@'."
+    },
+    "namespacePattern": {
+      "type": "string",
+      "pattern": "^([A-Za-z_][A-Za-z0-9_]*|\\*)(\\.([A-Za-z_][A-Za-z0-9_]*|\\*))*$",
+      "description": "Dot-separated identifiers; a segment may be '*'; a trailing '.*' includes sub-namespaces."
+    },
+    "namespacePatternWithGlobal": {
+      "type": "string",
+      "anyOf": [
+        { "const": "<global>" },
+        { "pattern": "^([A-Za-z_][A-Za-z0-9_]*|\\*)(\\.([A-Za-z_][A-Za-z0-9_]*|\\*))*$" }
+      ],
+      "description": "A namespace pattern — dot-separated identifiers, a segment may be '*', a trailing '.*' includes sub-namespaces — or the reserved '<global>', which matches exactly the global namespace (types declared outside any namespace, top-level statements) and nothing else."
+    },
+    "denyId": {
+      "type": "string",
+      "anyOf": [
+        { "pattern": "^(T|M|P|F|E):.+$" },
+        { "pattern": "^N:([A-Za-z_][A-Za-z0-9_]*|\\*)(\\.([A-Za-z_][A-Za-z0-9_]*|\\*))*$" }
+      ],
+      "description": "Documentation-comment ID as BannedApiAnalyzers accepts it."
+    },
+    "allowId": {
+      "type": "string",
+      "pattern": "^(N:([A-Za-z_][A-Za-z0-9_]*|\\*)(\\.([A-Za-z_][A-Za-z0-9_]*|\\*))*|T:.+)$",
+      "description": "A namespace pattern or a 'T:' documentation-comment ID."
+    },
+    "layer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["namespaces"],
+      "properties": {
+        "namespaces": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/namespacePatternWithGlobal" }
+        },
+        "deny": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/denyId" }
+        },
+        "shapes": {
+          "type": "array",
+          "items": { "enum": ["aggregate", "value-object"] },
+          "uniqueItems": true,
+          "description": "The shape rules this layer enforces. Each entry names one shape pattern the catalog defines with shape rules; aggregate and value-object are the two the analyzer recognises (case 0005 R-030, step 4 D1)."
+        }
+      }
+    },
+    "set": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "allow": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/allowId" }
+        },
+        "deny": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/denyId" }
+        }
+      }
+    },
+    "rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["from", "to", "principle"],
+      "properties": {
+        "from": {
+          "type": "string",
+          "pattern": "^(\\*|[A-Za-z][A-Za-z0-9_-]*)$",
+          "description": "A layer or module name, or '*'."
+        },
+        "to": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "anyOf": [
+              { "pattern": "^@(dotnet-core|dotnet-host)$" },
+              { "pattern": "^\\[(Module|Other)\\]$" },
+              { "pattern": "^N:([A-Za-z_][A-Za-z0-9_]*|\\*)(\\.([A-Za-z_][A-Za-z0-9_]*|\\*))*$" },
+              { "pattern": "^[A-Za-z][A-Za-z0-9_-]*$" }
+            ]
+          }
+        },
+        "principle": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "description": "Kebab-case tag."
+        },
+        "debt": {
+          "type": "boolean"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "if": {
+        "properties": { "debt": { "const": true } },
+        "required": ["debt"]
+      },
+      "then": {
+        "required": ["reason"]
+      },
+      "else": {
+        "not": { "required": ["reason"] }
+      }
+    },
+    "metricDebtEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["project", "symbol"],
+      "anyOf": [
+        { "required": ["cyclomatic_complexity"] },
+        { "required": ["maintainability_index"] },
+        { "required": ["class_coupling"] },
+        { "required": ["depth_of_inheritance"] }
+      ],
+      "properties": {
+        "project": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The assembly name."
+        },
+        "symbol": {
+          "type": "string",
+          "pattern": "^(T|M|P|E|F):.+$",
+          "description": "Documentation-comment ID."
+        },
+        "cyclomatic_complexity": { "$ref": "#/$defs/metric" },
+        "maintainability_index": { "$ref": "#/$defs/metric" },
+        "class_coupling": { "$ref": "#/$defs/metric" },
+        "depth_of_inheritance": { "$ref": "#/$defs/metric" }
+      }
+    },
+    "metric": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "shapeDebtEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["project", "symbol", "rule"],
+      "properties": {
+        "project": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The assembly name."
+        },
+        "symbol": {
+          "type": "string",
+          "pattern": "^(T|M|P|E|F):.+$",
+          "description": "Documentation-comment ID."
+        },
+        "rule": {
+          "type": "string",
+          "enum": ["SYA0201", "SYA0202", "SYA0203", "SYA0204"],
+          "description": "The shape rule the entry silences."
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "packages": {
+    ".": {
+      "release-type": "simple",
+      "initial-version": "0.1.0",
+      "bump-minor-pre-major": true,
+      "bump-patch-for-minor-pre-major": false,
+      "include-component-in-tag": false,
+      "changelog-path": "CHANGELOG.md",
+      "extra-files": [
+        {
+          "type": "generic",
+          "path": "src/Sy11a.Analyzers/Sy11a.Analyzers.csproj"
+        },
+        {
+          "type": "generic",
+          "path": "src/Sy11a.Templates/Sy11a.Templates.csproj"
+        },
+        {
+          "type": "generic",
+          "path": "src/Sy11a.Lint/Sy11a.Lint.csproj"
+        },
+        {
+          "type": "generic",
+          "path": "src/Sy11a.Test/Sy11a.Test.csproj"
+        },
+        {
+          "type": "generic",
+          "path": "src/Sy11a.Arch/Sy11a.Arch.csproj"
+        },
+        {
+          "type": "generic",
+          "path": "src/Sy11a.Docs/Sy11a.Docs.csproj"
+        },
+        {
+          "type": "generic",
+          "path": "src/Sy11a.Git/Sy11a.Git.csproj"
+        },
+        {
+          "type": "generic",
+          "path": "src/Sy11a.Opsec/Sy11a.Opsec.csproj"
+        },
+        {
+          "type": "json",
+          "path": "catalog/rules.json",
+          "jsonpath": "$.sources[?(@.package=='Sy11a.Analyzers')].version"
+        }
+      ]
+    }
+  }
+}

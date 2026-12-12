@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <!-- Case 08 proof: if this project's own CustomBeforeMicrosoftCommonTargets still runs under the inject, this marker exists after the build. -->
+  <Target Name="WriteChainedMarker" BeforeTargets="CoreCompile">
+    <MakeDir Directories="$(MSBuildProjectDirectory)\$(IntermediateOutputPath)" />
+    <WriteLinesToFile File="$(MSBuildProjectDirectory)\$(IntermediateOutputPath)sy11a-chained.marker" Lines="chained targets ran" Overwrite="true" />
+  </Target>
+</Project>

@@ -1,0 +1,21 @@
+// Sy11a.Analyzers banned-symbol list for test projects.
+// Consumed by Microsoft.CodeAnalysis.BannedApiAnalyzers (RS0030), which is
+// shipped by Sy11a.Analyzers and set to `error`. Applies to test projects
+// only: the Sy11aAddTestProjectsGlobalConfig target in this folder adds this
+// file to BannedApiAnalyzers' AdditionalFiles for projects where
+// IsTestProject == true or IsTestingPlatformApplication == true.
+
+N:Moq;Mock frameworks are banned in tests: write a hand-written fake for an unmanaged dependency (decision 4)
+N:NSubstitute;Mock frameworks are banned in tests: write a hand-written fake for an unmanaged dependency (decision 4)
+N:FakeItEasy;Mock frameworks are banned in tests: write a hand-written fake for an unmanaged dependency (decision 4)
+N:Telerik.JustMock;Mock frameworks are banned in tests: write a hand-written fake for an unmanaged dependency (decision 4)
+N:FluentAssertions;Assertion libraries are banned in tests: use plain xUnit Assert (decision 6)
+N:AwesomeAssertions;Assertion libraries are banned in tests: use plain xUnit Assert (decision 6)
+N:Shouldly;Assertion libraries are banned in tests: use plain xUnit Assert (decision 6)
+N:NFluent;Assertion libraries are banned in tests: use plain xUnit Assert (decision 6)
+N:VerifyXunit;Snapshot testing is banned: assert the expected values explicitly (decision 12)
+N:VerifyTests;Snapshot testing is banned: assert the expected values explicitly (decision 12)
+N:Snapshooter;Snapshot testing is banned: assert the expected values explicitly (decision 12)
+N:xRetry;Test retries are banned: fix the flaky test; the gate retries medium and large tests once by itself (decision 13)
+T:NUnit.Framework.RetryAttribute;Test retries are banned: fix the flaky test; the gate retries medium and large tests once by itself (decision 13)
+T:Microsoft.VisualStudio.TestTools.UnitTesting.RetryAttribute;Test retries are banned: fix the flaky test; the gate retries medium and large tests once by itself (decision 13)

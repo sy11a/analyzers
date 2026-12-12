@@ -1,0 +1,52 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <Sy11aTestTier>small</Sy11aTestTier>
+    <!-- UnixStatTests' libc mkfifo P/Invoke (the FIFO row of the gate's one
+         stat read) goes through LibraryImport (SYSLIB1054), whose
+         source-generated UTF-8 string marshaller is emitted with unsafe
+         constructs; no handwritten unsafe code exists. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="coverlet.MTP" />
+    <PackageReference Include="JsonSchema.Net" />
+    <!-- Renders the Markdown report in MarkdownReportHostileTextTests (#754); the pin is the docs gate's. -->
+    <PackageReference Include="Markdig" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/Sy11a.Gate/Sy11a.Gate.csproj" />
+    <!-- The shared helpers of the lint's test support are referenced, not linked: the support is a library. -->
+    <ProjectReference Include="../Sy11a.Lint.TestSupport/Sy11a.Lint.TestSupport.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Helper shared with Sy11a.Lint.Tests: linked, not copied, and the Sy11a.Lint.Tests project is never referenced. -->
+    <Compile Include="../Sy11a.Lint.Tests/EvidenceBuilder.cs" Link="Shared/EvidenceBuilder.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The repository files the tests read as text (#1233): the affected selection runs this project when one of them changes, and SYA1004 refuses a read that is not declared here. -->
+    <Sy11aTestRepositoryReads Include="../../src/Sy11a.Analyzers/buildTransitive/Sy11a.Analyzers.globalconfig" />
+    <Sy11aTestRepositoryReads Include="../../src/Sy11a.Catalog/Cli/CorpusRevision.cs" />
+    <Sy11aTestRepositoryReads Include="../../src/Sy11a.Gate/GitProcess/BoundedGit.cs" />
+    <Sy11aTestRepositoryReads Include="../../src/Sy11a.Lint/Sy11a.Lint.csproj" />
+    <Sy11aTestRepositoryReads Include="../../src/Sy11a.Arch/Sy11a.Arch.csproj" />
+    <Sy11aTestRepositoryReads Include="../../src/Sy11a.Test/Sy11a.Test.csproj" />
+    <Sy11aTestRepositoryReads Include="../../src/Sy11a.Docs/Sy11a.Docs.csproj" />
+    <Sy11aTestRepositoryReads Include="../../src/Sy11a.Git/Sy11a.Git.csproj" />
+    <Sy11aTestRepositoryReads Include="../../src/Sy11a.Opsec/Sy11a.Opsec.csproj" />
+  </ItemGroup>
+
+</Project>

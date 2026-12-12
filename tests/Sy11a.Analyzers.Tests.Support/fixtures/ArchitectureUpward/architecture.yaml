@@ -1,0 +1,13 @@
+version: 1
+layers:
+  Domain:
+    namespaces: ["Shop.Domain"]
+  Web:
+    namespaces: ["Shop.Web"]
+rules:
+  - from: "*"
+    to: ["N:System"]
+    principle: bcl
+  - from: Web
+    to: [Domain]
+    principle: dependency-rule

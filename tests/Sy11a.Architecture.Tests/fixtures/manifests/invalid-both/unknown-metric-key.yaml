@@ -1,0 +1,7 @@
+version: 1
+rules: []
+metric_debt:
+  - project: P
+    symbol: "T:A.B"
+    cyclomatic_complexity: 1
+    zzz: 1

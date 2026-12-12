@@ -1,0 +1,67 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <Sy11aTestTier>large</Sy11aTestTier>
+    <Sy11aTestMemoryMb>3584</Sy11aTestMemoryMb>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="coverlet.MTP" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <Using Include="Sy11a.Gate.Tests" />
+    <!-- The gate-signals support the small tests share: the base settings of SYG0106 are read through the gate's own object
+         reads, so the tests that read them need a real repository and are large (a process start makes a test large, R-025).
+         The support is linked, not copied. -->
+    <Using Include="Sy11a.Git.SmallTests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/Sy11a.Git/Sy11a.Git.csproj" />
+    <!-- The shared helpers of the lint's test support are referenced, not linked: the support is a library. -->
+    <ProjectReference Include="../Sy11a.Lint.TestSupport/Sy11a.Lint.TestSupport.csproj" />
+    <!-- The process-heavy helpers (ChildProcess) live in the e2e support, which this large-tier suite calls into. -->
+    <ProjectReference Include="../Sy11a.Lint.EndToEndTests.Support/Sy11a.Lint.EndToEndTests.Support.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The gate-signals support of the small tests, linked: the tests that read the base settings through the gate's own
+         object reads live here, and they need the same fake reader and the same settings texts. -->
+    <Compile Include="../Sy11a.Git.SmallTests/FakeGitReader.cs" Link="Shared/FakeGitReader.cs" />
+    <Compile Include="../Sy11a.Git.SmallTests/FakeGitHubReader.cs" Link="Shared/FakeGitHubReader.cs" />
+    <Compile Include="../Sy11a.Git.SmallTests/PreCreateContext.cs" Link="Shared/PreCreateContext.cs" />
+    <Compile Include="../Sy11a.Git.SmallTests/TypeRuleTestSupport.cs" Link="Shared/TypeRuleTestSupport.cs" />
+    <Compile Include="../Sy11a.Git.SmallTests/GitSectionSettings.cs" Link="Shared/GitSectionSettings.cs" />
+    <Compile Include="../Sy11a.Git.SmallTests/GateSignalsRuleTestSupport.cs" Link="Shared/GateSignalsRuleTestSupport.cs" />
+    <Compile Include="../Sy11a.Git.SmallTests/TestRepositoryRoot.cs" Link="Shared/TestRepositoryRoot.cs" />
+    <!-- The hostile git repositories of #893, shared with Sy11a.Gate.ProcessTests. -->
+    <Compile Include="../Sy11a.Gate.ProcessTests/HostileRepository.cs" Link="Shared/HostileRepository.cs" />
+    <Compile Include="../Sy11a.Gate.ProcessTests/FixtureGitRun.cs" Link="Shared/FixtureGitRun.cs" />
+    <!-- The link-safe report write is tested the same way in every gate (#794): linked, not copied. -->
+    <Compile Include="../Sy11a.Gate.Tests/LinkLab.cs" Link="Shared/LinkLab.cs" />
+    <Compile Include="../Sy11a.Gate.Tests/TestLinks.cs" Link="Shared/TestLinks.cs" />
+    <Compile Include="../Sy11a.Gate.Tests/TempDirectory.cs" Link="Shared/TempDirectory.cs" />
+    <Compile Include="../Sy11a.Gate.Tests/ReportRefusal.cs" Link="Shared/ReportRefusal.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The CLI tests start the built tool as a child process. -->
+    <AssemblyMetadata Include="BuildConfiguration" Value="$(Configuration)" />
+    <AssemblyMetadata Include="GitToolPath" Value="$(MSBuildThisFileDirectory)../../src/Sy11a.Git/bin/$(Configuration)/$(TargetFramework)/Sy11a.Git.dll" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The repository files the tests read as text (#1233): the affected selection runs this project when one of them changes, and SYA1004 refuses a read that is not declared here. The pack test packs the tool project. -->
+    <Sy11aTestRepositoryReads Include="../../src/Sy11a.Git/Sy11a.Git.csproj" />
+    <Sy11aTestRepositoryReads Include="../../src/Sy11a.Analyzers/policy/rule-kinds.json" />
+    <Sy11aTestRepositoryReads Include="../../global.json" />
+  </ItemGroup>
+
+</Project>

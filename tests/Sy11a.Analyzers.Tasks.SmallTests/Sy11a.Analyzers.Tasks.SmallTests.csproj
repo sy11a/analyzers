@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <Sy11aTestTier>small</Sy11aTestTier>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="coverlet.MTP" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
+    <!-- The task project references the MSBuild contract compile-only (MSBuild supplies it at run time); the test host is
+         no MSBuild, so it carries the runtime assemblies itself. Microsoft.Build.Utilities.Core is the base class
+         (Microsoft.Build.Utilities.Task) RoslynCodeTaskFactory derives the inline task from. -->
+    <PackageReference Include="Microsoft.Build.Framework" />
+    <PackageReference Include="Microsoft.Build.Utilities.Core" />
+    <PackageReference Include="Microsoft.NET.StringTools" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/Sy11a.Analyzers.Tasks/Sy11a.Analyzers.Tasks.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- #1368: the in-tree inline copy of Sy11aComputeGeneratedCodeLines (this repository's own build keeps it), copied next to
+         the test assembly, compiled by InlineGeneratedCodeTask and held to the precompiled task's output byte for byte. -->
+    <None Include="../../Directory.Build.targets" Link="Shared/Directory.Build.targets" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

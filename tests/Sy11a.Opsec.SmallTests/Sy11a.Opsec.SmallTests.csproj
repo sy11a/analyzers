@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <Sy11aTestTier>small</Sy11aTestTier>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="coverlet.MTP" />
+    <PackageReference Include="JsonSchema.Net" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <Using Include="Sy11a.Gate.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/Sy11a.Opsec/Sy11a.Opsec.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The shipped settings schema, loaded from the Sy11a.Gate manifest the same way the gate's own agreement tests load
+         it: linked, not copied. -->
+    <Compile Include="../Sy11a.Gate.Tests/EmbeddedSchema.cs" Link="Shared/EmbeddedSchema.cs" />
+    <!-- The console capture of the shared entry point's tests, for the entry rows of this tool: linked, not copied. -->
+    <Compile Include="../Sy11a.Cli.SmallTests/ConsoleCapture.cs" Link="Shared/ConsoleCapture.cs" />
+  </ItemGroup>
+
+</Project>

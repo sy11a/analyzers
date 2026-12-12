@@ -1,0 +1,9 @@
+{
+  "exitCode": 2,
+  "failing": [],
+  "nearby": [],
+  "problems": [ { "id": "SY-WORKSPACE", "messageContains": "M:System.Console.WriteLine(System.String)" } ],
+  "accepted": [],
+  "sdkOnly": true,
+  "verdictFromFailing": false
+}

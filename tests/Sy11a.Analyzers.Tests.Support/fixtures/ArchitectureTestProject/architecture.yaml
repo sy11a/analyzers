@@ -1,0 +1,10 @@
+version: 1
+layers:
+  Domain:
+    namespaces: ["Tests.Domain"]
+  Web:
+    namespaces: ["Tests.Web"]
+rules:
+  - from: "*"
+    to: ["N:System"]
+    principle: bcl

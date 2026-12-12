@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <RootNamespace>Sy11a.Opsec</RootNamespace>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>sy11a-opsec</ToolCommandName>
+    <PackageId>Sy11a.Opsec</PackageId>
+    <RepositoryUrl>https://github.com/sy11a/sy11a_analyzers</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <Version>0.46.2</Version> <!-- x-release-please-version -->
+    <Description>dotnet tool that keeps protected names, secrets and engagement data out of git-tracked content (case 0013), and reports findings as SARIF.</Description>
+    <GeneratePackageOnBuild>false</GeneratePackageOnBuild>
+  </PropertyGroup>
+
+  <!-- Like Sy11a.Git, the gate runs on repositories without .NET, so it carries no Roslyn and no
+        MSBuild: only the command line and the shared report library. -->
+  <ItemGroup>
+    <PackageReference Include="System.CommandLine" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Sy11a.Gate/Sy11a.Gate.csproj" />
+    <ProjectReference Include="../Sy11a.Cli/Sy11a.Cli.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- the gate's shipped shape file (case 0013 R-020), embedded so the run reads the bytes
+         packed at build time, and shipped at the package root with its JSON Schema so an
+         editor can point $schema at it (the packing of the settings schema in Sy11a.Docs) -->
+    <EmbeddedResource Include="policy/opsec-rules.json" LogicalName="Sy11a.Opsec.opsec-rules.json" />
+    <None Include="policy/opsec-rules.json" Pack="true" PackagePath="/" Visible="false" />
+    <None Include="policy/opsec-rules.schema.json" Pack="true" PackagePath="/" Visible="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Sy11a.Opsec.Tests" />
+    <InternalsVisibleTo Include="Sy11a.Opsec.SmallTests" />
+  </ItemGroup>
+
+</Project>

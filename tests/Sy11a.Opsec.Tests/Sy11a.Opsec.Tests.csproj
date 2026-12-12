@@ -1,0 +1,64 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <Sy11aTestTier>large</Sy11aTestTier>
+    <Sy11aTestMemoryMb>2048</Sy11aTestMemoryMb>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="coverlet.MTP" />
+    <!-- The pack row validates the packed shape file against the packed schema. -->
+    <PackageReference Include="JsonSchema.Net" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <Using Include="Sy11a.Gate.ProcessTests" />
+    <Using Include="Sy11a.Opsec.SmallTests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/Sy11a.Opsec/Sy11a.Opsec.csproj" />
+    <!-- The shared helpers of the lint's test support are referenced, not linked: the support is a library. -->
+    <ProjectReference Include="../Sy11a.Lint.TestSupport/Sy11a.Lint.TestSupport.csproj" />
+    <!-- The process-heavy helpers (ChildProcess) live in the e2e support, which this large-tier suite calls into. -->
+    <ProjectReference Include="../Sy11a.Lint.EndToEndTests.Support/Sy11a.Lint.EndToEndTests.Support.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The real git a fixture repository is built with, and the scope of the process-wide state (the list variable) the
+         in-process rows set: shared with Sy11a.Gate.ProcessTests, linked, not copied. -->
+    <Compile Include="../Sy11a.Gate.ProcessTests/RealGit.cs" Link="Shared/RealGit.cs" />
+    <Compile Include="../Sy11a.Gate.ProcessTests/ProcessStateScope.cs" Link="Shared/ProcessStateScope.cs" />
+    <Compile Include="../Sy11a.Gate.ProcessTests/ProcessStateGroup.cs" Link="Shared/ProcessStateGroup.cs" />
+    <!-- The real spelling of a temp directory (TMPDIR or /home may be links): what the inherited-index rows expect back. -->
+    <Compile Include="../Sy11a.Gate.ProcessTests/RealPath.cs" Link="Shared/RealPath.cs" />
+    <!-- The console capture of the shared entry point's tests: the in-process runs capture the console the same way. -->
+    <Compile Include="../Sy11a.Cli.SmallTests/ConsoleCapture.cs" Link="Shared/ConsoleCapture.cs" />
+    <!-- The SARIF reader of the sibling gate's CLI tests: the problem ids of a run, read the same way. -->
+    <Compile Include="../Sy11a.Git.Tests/SarifFile.cs" Link="Shared/SarifFile.cs" />
+    <!-- The no-build pack of a tool project, shared with the git gate's pack row. -->
+    <Compile Include="../Sy11a.Git.Tests/ToolPackage.cs" Link="Shared/ToolPackage.cs" />
+    <!-- The synthetic shape values of the small rule rows: the CLI and leak rows write the same values into the corpus. -->
+    <Compile Include="../Sy11a.Opsec.SmallTests/SyntheticShapes.cs" Link="Shared/SyntheticShapes.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The CLI tests start the built tool as a child process. -->
+    <AssemblyMetadata Include="BuildConfiguration" Value="$(Configuration)" />
+    <AssemblyMetadata Include="OpsecToolPath" Value="$(MSBuildThisFileDirectory)../../src/Sy11a.Opsec/bin/$(Configuration)/$(TargetFramework)/Sy11a.Opsec.dll" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The repository files the tests read (#1233): the pack row packs the tool project. -->
+    <Sy11aTestRepositoryReads Include="../../src/Sy11a.Opsec/Sy11a.Opsec.csproj" />
+    <!-- global.json: the e2e support copies the repository's SDK pin into its fixture repositories (PolicyConsumerRepository, PackedPolicy). -->
+    <Sy11aTestRepositoryReads Include="../../global.json" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,9 @@
+{
+  "exitCode": 1,
+  "failing": [ { "id": "CA1822", "file": "ModernLib/Calculator.cs" } ],
+  "nearby": [],
+  "problems": [],
+  "accepted": [],
+  "sdkOnly": true,
+  "verdictFromFailing": false
+}

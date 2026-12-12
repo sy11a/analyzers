@@ -1,0 +1,54 @@
+<Project>
+
+  <PropertyGroup>
+    <AnalysisLevel>11.0-all</AnalysisLevel>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <Sy11aAnalyzersPackageDir>$(MSBuildThisFileDirectory)</Sy11aAnalyzersPackageDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <GlobalAnalyzerConfigFiles Include="$(MSBuildThisFileDirectory)Sy11a.Analyzers.globalconfig" />
+  </ItemGroup>
+
+  <!-- Test-tier plumbing for the SYT analyzers (case 0002, R-028). These
+       CompilerVisibleProperty items land in the SDK's generated editorconfig,
+       which is written at execution time (GenerateMSBuildEditorConfigFileCore,
+       before Csc), so the analyzers see the final values even though
+       xunit.v3/MTP set IsTestingPlatformApplication from their own
+       .targets/.props, after this file has been imported. -->
+  <ItemGroup>
+    <CompilerVisibleProperty Include="Sy11aTestTier" />
+    <CompilerVisibleProperty Include="IsTestProject" />
+    <CompilerVisibleProperty Include="IsTestingPlatformApplication" />
+    <!-- SY-TIERROLE: lint-read only; the SYT analyzers do not read this property. -->
+    <CompilerVisibleProperty Include="Sy11aTestSupport" />
+  </ItemGroup>
+
+  <!-- Test-project shape facts for SYT0003-SYT0006 (case 0002, R-010 to R-013) and
+       SYT0009 (R-064). The values are computed per project by the
+       Sy11aComputeTestShape target in the .targets, at execution time and only
+       for test projects (test support gets none); Sy11aShapeComputed marks that
+       the target ran, so the analyzer can fail closed when it did not. -->
+  <ItemGroup>
+    <CompilerVisibleProperty Include="Sy11aShapeComputed" />
+    <CompilerVisibleProperty Include="Sy11aShapeHasXunit3" />
+    <CompilerVisibleProperty Include="Sy11aShapeXunit3Inline" />
+    <CompilerVisibleProperty Include="Sy11aShapeXunit3Version" />
+    <CompilerVisibleProperty Include="Sy11aShapeTargetFrameworks" />
+    <CompilerVisibleProperty Include="Sy11aShapeReferenceTargetFrameworks" />
+    <CompilerVisibleProperty Include="Sy11aShapeMtpProperties" />
+    <CompilerVisibleProperty Include="Sy11aShapeHasCoverletMtp" />
+    <CompilerVisibleProperty Include="Sy11aShapeCoverletMtpInline" />
+    <CompilerVisibleProperty Include="Sy11aShapeCoverletMtpVersion" />
+  </ItemGroup>
+
+  <!-- #686: the project reference assemblies the compiler got, for the analyzer's repository boundary. -->
+  <ItemGroup>
+    <CompilerVisibleProperty Include="Sy11aProjectReferenceAssemblies" />
+  </ItemGroup>
+
+  <Import Project="$(MSBuildThisFileDirectory)Sy11a.Analyzers.Generated.props" Condition="Exists('$(MSBuildThisFileDirectory)Sy11a.Analyzers.Generated.props')" />
+
+</Project>

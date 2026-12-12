@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <Sy11aTestTier>small</Sy11aTestTier>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="coverlet.MTP" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <!-- The linked helpers keep their old namespaces. -->
+    <Using Include="Sy11a.Catalog.Tests" />
+    <Using Include="Sy11a.Lint.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/Sy11a.Catalog/Sy11a.Catalog.csproj" />
+    <!-- The shared helpers of the lint's test support are referenced, not linked: the support is a library. -->
+    <ProjectReference Include="../Sy11a.Lint.TestSupport/Sy11a.Lint.TestSupport.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Helpers shared with Sy11a.Catalog.Tests: linked, not copied, and neither project is referenced. The linked helpers keep their Sy11a.Catalog.Tests / Sy11a.Lint.Tests namespaces. -->
+    <Compile Include="../Sy11a.Catalog.Tests/TempDirectory.cs" Link="Shared/TempDirectory.cs" />
+    <Compile Include="../Sy11a.Catalog.Tests/ProcessStateGroup.cs" Link="Shared/ProcessStateGroup.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The repository files the tests read as text (#1233): the affected selection runs this project when one of them changes, and SYA1004 refuses a read that is not declared here. -->
+    <Sy11aTestRepositoryReads Include="../../catalog/rules.json" />
+    <Sy11aTestRepositoryReads Include="../../src/Sy11a.Analyzers/buildTransitive/Sy11a.Analyzers.globalconfig" />
+    <Sy11aTestRepositoryReads Include="../../catalog/rule-text.json" />
+    <Sy11aTestRepositoryReads Include="../../.release-please/manifest.json" />
+  </ItemGroup>
+
+</Project>

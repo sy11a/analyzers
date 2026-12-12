@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- #1369 S2b: the generator replay of sy11a-arch's rebuilt Solution. A compiler extension of its own (netstandard2.0,
+       the compiler's references only), because Roslyn's workspace checksums every analyzer reference and its serializer
+       accepts a file reference only: the tool hands each rebuilt project an AnalyzerFileReference to this assembly, loaded
+       through the tool's own loader (no other assembly is ever loaded through it). Not an analyzer of any build. -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>
+    <IsPackable>false</IsPackable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <RootNamespace>Sy11a.Arch.GeneratorReplay</RootNamespace>
+    <AssemblyName>Sy11a.Arch.GeneratorReplay</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" PrivateAssets="all" />
+  </ItemGroup>
+
+</Project>

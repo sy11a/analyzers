@@ -1,0 +1,9 @@
+{
+  "exitCode": 1,
+  "failing": [ { "id": "CA1822", "file": "LegacyApp/Extra.cs" } ],
+  "nearby": [],
+  "problems": [],
+  "accepted": [],
+  "sdkOnly": false,
+  "verdictFromFailing": false
+}

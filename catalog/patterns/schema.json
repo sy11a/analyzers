@@ -1,0 +1,232 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Sy11a pattern catalog entry",
+  "description": "One catalog/patterns/<id>.yaml entry (case 0005 R-020, R-021); the loader uses this schema to validate the YAML and build a typed `CatalogEntry`.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "kind", "source", "text", "operation"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      "description": "Entry id; kebab-case starting with a letter. Equal to the file name without '.yaml'."
+    },
+    "kind": {
+      "type": "string",
+      "enum": ["pattern", "refactoring"],
+      "description": "Either a DDD/CQRS pattern or a refactoring. Patterns ship a template (R-041); refactorings do not."
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "url"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Short name of the source: a book, a paper, a documentation page. The catalog text itself is the gate's own (R-021)."
+        },
+        "url": {
+          "type": "string",
+          "format": "uri",
+          "minLength": 1,
+          "description": "A link to the source. No copied prose (R-021)."
+        }
+      }
+    },
+    "text": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["why", "do", "not"],
+      "properties": {
+        "why": {
+          "type": "string",
+          "minLength": 1,
+          "description": "One sentence explaining why the entry exists, in the gate's own words."
+        },
+        "do": {
+          "type": "string",
+          "minLength": 1,
+          "description": "One line in the gate's own words, the recommended shape; the 'do' of rule-text.json style."
+        },
+        "not": {
+          "type": "string",
+          "minLength": 1,
+          "description": "One line in the gate's own words, the smell this entry fixes; the 'not' of rule-text.json style."
+        }
+      }
+    },
+    "smell": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/smell" },
+      "description": "The smells this entry addresses. A pattern may have no smell (a structural pattern), in which case the array is absent or empty."
+    },
+    "applies_when": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/condition" },
+      "description": "Closed list of facts the CLI can compute (Q2)."
+    },
+    "avoid_when": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/condition" },
+      "description": "Closed list of facts the CLI can compute (Q2)."
+    },
+    "operation": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/step" },
+      "description": "The plan steps (R-011): one `mechanical` provider, or a `worker` step with a one-line intent."
+    },
+    "effect_on_metrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "cyclomatic": { "type": "string", "enum": ["down", "same", "up"] },
+        "maintainability": { "type": "string", "enum": ["down", "same", "up"] },
+        "class_coupling": { "type": "string", "enum": ["down", "same", "up"] },
+        "depth": { "type": "string", "enum": ["down", "same", "up"] },
+        "clones": { "type": "string", "enum": ["down", "same", "up"] }
+      },
+      "description": "Expected direction of each metric after the entry. A step that raises coupling or adds a clone fails the post-check (R-021)."
+    },
+    "verify": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": ["build", "tests", "arch-check", "no-new-clone"]
+      },
+      "description": "Post-checks the executor runs after the entry's steps."
+    },
+    "conflicts_with": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+      },
+      "description": "Entry ids whose application removes the smell this entry fixes."
+    },
+    "manifest_requires": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": ["layers", "modules"]
+      },
+      "description": "Manifest concepts the entry needs (R-021, 0003 R-003); never the informational 'style' label."
+    },
+    "template": {
+      "type": "string",
+      "enum": ["sy11a-aggregate", "sy11a-value-object", "sy11a-command", "sy11a-query", "sy11a-module"],
+      "description": "The `dotnet new` template of R-041, when the entry has one."
+    }
+  },
+  "$defs": {
+    "smell": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["rule"],
+          "properties": {
+            "rule": {
+              "type": "string",
+              "pattern": "^SYA(01|02|12)[0-9]{2}$",
+              "description": "A SYA01xx, SYA02xx or SYA1201 diagnostic id. SYA1201 is a Type 1/2 clone (R-021)."
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": ["advisory"],
+          "properties": {
+            "advisory": {
+              "type": "string",
+              "enum": ["type3-clone", "structural-candidate"],
+              "description": "An advisory signal from 0004 R-042. A Type 3 clone or a structural reuse candidate."
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "condition": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["metric_at_or_over"],
+          "properties": {
+            "metric_at_or_over": {
+              "type": "string",
+              "pattern": "^SYA(01|02|12)[0-9]{2}$"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": ["public_api"],
+          "properties": {
+            "public_api": { "type": "boolean" }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": ["in_layer_with_shape"],
+          "properties": {
+            "in_layer_with_shape": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "step": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["mechanical"],
+          "properties": {
+            "mechanical": {
+              "type": "string",
+              "enum": [
+                "rename",
+                "extract-method",
+                "introduce-local",
+                "inline-temporary",
+                "inline-method",
+                "move-type-to-file",
+                "rename-file-to-type",
+                "encapsulate-field",
+                "use-expression-body",
+                "generate-constructor",
+                "generate-equals"
+              ],
+              "description": "One of the eleven providers the lab of R-016 measured as headless (lab-features.md)."
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": ["worker"],
+          "properties": {
+            "worker": {
+              "type": "string",
+              "minLength": 1,
+              "description": "A step that needs human or model judgement (extract interface, change signature, ...), named by its one-line intent."
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,224 @@
+<Project>
+
+  <!-- The graph reader in Sy11a.Gate (ProjectGraphReader) invokes this target by
+       name: `dotnet msbuild <target> -t:Sy11aTestListReferences -p:Sy11aTestRunDir=<dir>`
+       with this file injected through CustomAfterDirectoryBuildTargets. That name and
+       the Sy11aTestRunDir property are sy11a-test's own copy of the graph protocol
+       (the .ref.txt format the Gate reader parses), under sy11a-test's own names. -->
+  <Target Name="Sy11aTestListReferences"
+          Condition="'$(Sy11aTestRunDir)' != ''">
+    <PropertyGroup>
+      <_Sy11aTestListReferencesFile>$([System.IO.Path]::Combine($(Sy11aTestRunDir), '$([System.Guid]::NewGuid()).ref.txt'))</_Sy11aTestListReferencesFile>
+    </PropertyGroup>
+    <ItemGroup>
+      <_Sy11aTestListReferencesLines Remove="@(_Sy11aTestListReferencesLines)" />
+      <_Sy11aTestListReferencesLines Include="$(MSBuildProjectFullPath)" />
+      <_Sy11aTestListReferencesLines Include="@(ProjectReference->'%(FullPath)')" />
+    </ItemGroup>
+    <WriteLinesToFile
+      File="$(_Sy11aTestListReferencesFile)"
+      Lines="@(_Sy11aTestListReferencesLines)"
+      Overwrite="true" />
+
+    <!-- A second file per evaluation: only the ProjectReference items that flow as
+         real assembly references (ReferenceOutputAssembly != 'false'; the empty
+         default counts as true). The mutate pair filter uses this so a test
+         project is not paired with an analyzer / build-order reference (#246).
+         MSBuild == and != compare case-insensitively, so 'False' is excluded too.
+         The .ref.txt above is unchanged: the affected-project selection must keep
+         seeing every reference. Line 1 is the project; further lines are the
+         %(FullPath) of each kept reference. -->
+    <ItemGroup>
+      <_Sy11aTestListAsmRefRefs Remove="@(_Sy11aTestListAsmRefRefs)" />
+      <_Sy11aTestListAsmRefRefs Include="@(ProjectReference)"
+                                Condition="'%(ProjectReference.ReferenceOutputAssembly)' != 'false'" />
+      <_Sy11aTestListAsmRefLines Remove="@(_Sy11aTestListAsmRefLines)" />
+      <_Sy11aTestListAsmRefLines Include="$(MSBuildProjectFullPath)" />
+      <_Sy11aTestListAsmRefLines Include="@(_Sy11aTestListAsmRefRefs->'%(FullPath)')" />
+    </ItemGroup>
+    <PropertyGroup>
+      <_Sy11aTestListAsmRefFile>$([System.IO.Path]::Combine($(Sy11aTestRunDir), '$([System.Guid]::NewGuid()).asmref.txt'))</_Sy11aTestListAsmRefFile>
+    </PropertyGroup>
+    <WriteLinesToFile
+      File="$(_Sy11aTestListAsmRefFile)"
+      Lines="@(_Sy11aTestListAsmRefLines)"
+      Overwrite="true" />
+
+    <!-- A fourth file per evaluation (#1196, decision 0014 Part A): the analyzer
+         edges. Line 1 is the project; further lines are the %(FullPath) of each
+         ProjectReference a Directory.Build.props declares (the file NAME of
+         %(DefiningProjectFullPath), compared case-insensitively by MSBuild ==)
+         as an analyzer or build-order reference (OutputItemType 'Analyzer' or
+         ReferenceOutputAssembly 'false'). A path that ANY other ProjectReference
+         item of the project also names is left out: a project file that
+         references the same project itself (a test project that references
+         Sy11a.Analyzers.Architecture as an assembly, Sy11a.Analyzers that packs
+         the analyzer projects) keeps it as a real edge. The affected selection
+         reads this file to drop the test projects reached only through those
+         edges; the .ref.txt above is unchanged. The file is written for every
+         project, an empty list included, so a missing file means missing
+         evidence. -->
+    <ItemGroup>
+      <_Sy11aTestListAnaEdgeRefs Remove="@(_Sy11aTestListAnaEdgeRefs)" />
+      <_Sy11aTestListAnaEdgeRefs Include="@(ProjectReference)"
+        Condition="'%(ProjectReference.DefiningProjectName)%(ProjectReference.DefiningProjectExtension)' == 'Directory.Build.props' And ('%(ProjectReference.OutputItemType)' == 'Analyzer' Or '%(ProjectReference.ReferenceOutputAssembly)' == 'false')" />
+      <_Sy11aTestListAnaEdgeOther Remove="@(_Sy11aTestListAnaEdgeOther)" />
+      <_Sy11aTestListAnaEdgeOther Include="@(ProjectReference)"
+        Condition="!('%(ProjectReference.DefiningProjectName)%(ProjectReference.DefiningProjectExtension)' == 'Directory.Build.props' And ('%(ProjectReference.OutputItemType)' == 'Analyzer' Or '%(ProjectReference.ReferenceOutputAssembly)' == 'false'))" />
+      <_Sy11aTestListAnaEdgePaths Remove="@(_Sy11aTestListAnaEdgePaths)" />
+      <_Sy11aTestListAnaEdgePaths Include="@(_Sy11aTestListAnaEdgeRefs->'%(FullPath)')" />
+      <_Sy11aTestListAnaEdgeOtherPaths Remove="@(_Sy11aTestListAnaEdgeOtherPaths)" />
+      <_Sy11aTestListAnaEdgeOtherPaths Include="@(_Sy11aTestListAnaEdgeOther->'%(FullPath)')" />
+      <_Sy11aTestListAnaEdgePaths Remove="@(_Sy11aTestListAnaEdgeOtherPaths)" />
+      <_Sy11aTestListAnaEdgeLines Remove="@(_Sy11aTestListAnaEdgeLines)" />
+      <_Sy11aTestListAnaEdgeLines Include="$(MSBuildProjectFullPath)" />
+      <_Sy11aTestListAnaEdgeLines Include="@(_Sy11aTestListAnaEdgePaths)" />
+    </ItemGroup>
+    <PropertyGroup>
+      <_Sy11aTestListAnaEdgeFile>$([System.IO.Path]::Combine($(Sy11aTestRunDir), '$([System.Guid]::NewGuid()).anaedge.txt'))</_Sy11aTestListAnaEdgeFile>
+    </PropertyGroup>
+    <WriteLinesToFile
+      File="$(_Sy11aTestListAnaEdgeFile)"
+      Lines="@(_Sy11aTestListAnaEdgeLines)"
+      Overwrite="true" />
+
+    <!-- One more file per evaluation: the repository files the project
+         DECLARES it reads as text. The declaration is the project's own
+         @(Sy11aTestRepositoryReads) item list, which the reading project
+         file declares (an empty list is a project that reads no repository
+         file). Line 1 is the project full path; further lines are the
+         %(FullPath) of each declared read (MSBuild folds the item's
+         relative path against the project directory, so the line is
+         absolute). The affected selection reads this file to WIDEN the
+         selection: a test project that reads a changed file as text must
+         run even when no ProjectReference connects it to the changed
+         project (#1233). The file is written for every project, an empty
+         list included, so a missing file means missing evidence. -->
+    <ItemGroup>
+      <_Sy11aTestListReadsLines Remove="@(_Sy11aTestListReadsLines)" />
+      <_Sy11aTestListReadsLines Include="$(MSBuildProjectFullPath)" />
+      <_Sy11aTestListReadsLines Include="@(Sy11aTestRepositoryReads->'%(FullPath)')" />
+    </ItemGroup>
+    <PropertyGroup>
+      <_Sy11aTestListReadsFile>$([System.IO.Path]::Combine($(Sy11aTestRunDir), '$([System.Guid]::NewGuid()).reads.txt'))</_Sy11aTestListReadsFile>
+    </PropertyGroup>
+    <WriteLinesToFile
+      File="$(_Sy11aTestListReadsFile)"
+      Lines="@(_Sy11aTestListReadsLines)"
+      Overwrite="true" />
+    <!-- The declared patterns, appended. MSBuild expands a wildcard in an
+         item's Include at evaluation, so the item list above names the files
+         the glob matched and not the glob: a file the change set deleted is
+         not among them, and the declared read of that file is invisible to
+         the selection. The pattern itself survives in the project file and in
+         the Sy11aTestRepositoryReadPatterns property a project declares it
+         in; the property is written here as it is (a task parameter is no
+         item list, so no glob is expanded on the way out) and the selection
+         matches the changed files against it segment by segment. -->
+    <WriteLinesToFile
+      File="$(_Sy11aTestListReadsFile)"
+      Lines="$(Sy11aTestRepositoryReadPatterns)"
+      Condition="'$(Sy11aTestRepositoryReadPatterns)' != ''"
+      Overwrite="false" />
+
+    <!-- A third file per evaluation: the per-project R-061 inputs. One
+         <guid>.untested.txt per C# project. Line 1 is the project full path.
+         Line 2 is ownCompile=<n>, the number of evaluated Compile items that
+         come from the project's own tree: FullPath under $(MSBuildProjectDirectory)
+         with a directory separator, not under $(BaseIntermediateOutputPath)
+         (resolved to a full path), and not %(AutoGen) == 'true'. Further lines
+         are the %(FullPath) of every ProjectReference that counts for R-061:
+         all of them except those whose OutputItemType is 'Analyzer' (MSBuild ==
+         ignores case). ReferenceOutputAssembly="false" still counts: a
+         content-only package is tested through it. Nothing else reads this
+         file yet. -->
+    <PropertyGroup Condition="'$(Language)' == 'C#'">
+      <_Sy11aTestUntestedProjectDir>$([MSBuild]::EnsureTrailingSlash($(MSBuildProjectDirectory)))</_Sy11aTestUntestedProjectDir>
+      <_Sy11aTestUntestedObjPrefix>$([MSBuild]::EnsureTrailingSlash($([System.IO.Path]::GetFullPath($([System.IO.Path]::Combine('$(MSBuildProjectDirectory)', '$(BaseIntermediateOutputPath)'))))))</_Sy11aTestUntestedObjPrefix>
+    </PropertyGroup>
+    <ItemGroup Condition="'$(Language)' == 'C#'">
+      <_Sy11aTestUntestedOwnCompile Remove="@(_Sy11aTestUntestedOwnCompile)" />
+      <_Sy11aTestUntestedOwnCompile Include="@(Compile)"
+        Condition="'%(Compile.AutoGen)' != 'true' And $([System.String]::Copy('%(Compile.FullPath)').StartsWith('$(_Sy11aTestUntestedProjectDir)', System.StringComparison.OrdinalIgnoreCase)) And !$([System.String]::Copy('%(Compile.FullPath)').StartsWith('$(_Sy11aTestUntestedObjPrefix)', System.StringComparison.OrdinalIgnoreCase))" />
+      <_Sy11aTestUntestedRefs Remove="@(_Sy11aTestUntestedRefs)" />
+      <_Sy11aTestUntestedRefs Include="@(ProjectReference)"
+        Condition="'%(ProjectReference.OutputItemType)' != 'Analyzer'" />
+    </ItemGroup>
+    <PropertyGroup Condition="'$(Language)' == 'C#'">
+      <_Sy11aTestUntestedOwnCount>@(_Sy11aTestUntestedOwnCompile->Count())</_Sy11aTestUntestedOwnCount>
+      <_Sy11aTestUntestedOwnCount Condition="'$(_Sy11aTestUntestedOwnCount)' == ''">0</_Sy11aTestUntestedOwnCount>
+    </PropertyGroup>
+    <ItemGroup Condition="'$(Language)' == 'C#'">
+      <_Sy11aTestUntestedLines Remove="@(_Sy11aTestUntestedLines)" />
+      <_Sy11aTestUntestedLines Include="$(MSBuildProjectFullPath)" />
+      <_Sy11aTestUntestedLines Include="ownCompile=$(_Sy11aTestUntestedOwnCount)" />
+      <_Sy11aTestUntestedLines Include="@(_Sy11aTestUntestedRefs->'%(FullPath)')" />
+    </ItemGroup>
+    <PropertyGroup Condition="'$(Language)' == 'C#'">
+      <_Sy11aTestUntestedFile>$([System.IO.Path]::Combine($(Sy11aTestRunDir), '$([System.Guid]::NewGuid()).untested.txt'))</_Sy11aTestUntestedFile>
+    </PropertyGroup>
+    <WriteLinesToFile
+      File="$(_Sy11aTestUntestedFile)"
+      Lines="@(_Sy11aTestUntestedLines)"
+      Condition="'$(Language)' == 'C#'"
+      Overwrite="true" />
+
+    <!-- The same run dir also records, per C# project, the facts sy11a-test
+          needs: test-project flags, tier, run-alone flag, TargetPath, target
+          frameworks, language version, single target framework. Escaped like the
+          lint's manifest (a literal % first, then | ; CR LF, and — for the two
+          untrimmed flags below — space and tab, all inside a `[`...`]`
+          sentinel); TestFactsReader unescapes and strips the sentinel. -->
+    <PropertyGroup Condition="'$(Language)' == 'C#'">
+      <_Sy11aTestLangVersion Condition="'$(LangVersion)' != ''">$(LangVersion)</_Sy11aTestLangVersion>
+      <_Sy11aTestLangVersion Condition="'$(LangVersion)' == ''">$(MaxSupportedLangVersion)</_Sy11aTestLangVersion>
+      <_Sy11aTestEscProject>$(MSBuildProjectFullPath.Trim().Replace('%25','%2525').Replace('|','%257C').Replace(';','%253B').Replace('%0D','%250D').Replace('%0A','%250A'))</_Sy11aTestEscProject>
+      <!-- IsTestProject and IsTestingPlatformApplication are recorded untrimmed:
+             MSBuild compares them untrimmed (#1246 ruling 3), so a value the build
+             would judge needs no trimming here. The facts line is one property
+             split into items at each ';' and every item is trimmed on the way, and
+             that trim is .NET's Trim - every Unicode whitespace counts - so no
+             escape list can name them all: a trailing \v, \f, U+00A0, U+2028 or
+             U+3000 of these two values would be eaten. The escaped value is
+             therefore wrapped in a sentinel, a `[` before it and a `]` after:
+             neither bracket is whitespace, so the item's trim stops at them and
+             EVERY leading and trailing character of the value survives - the
+             escaped space (%2520) and tab (%2509) among them, which round-trip
+             through the reader's unescape - and TestFactsReader strips exactly
+             the one bracket pair the writer added, so a value that itself begins
+             with `[` or ends with `]` keeps its own characters. The tier below
+             keeps its Trim: it is the repository's own word, spelled around the
+             value. -->
+      <_Sy11aTestEscIsTestProject>[$(IsTestProject.Replace('%25','%2525').Replace('|','%257C').Replace(';','%253B').Replace('%0D','%250D').Replace('%0A','%250A').Replace(' ','%2520').Replace('%09','%2509'))]</_Sy11aTestEscIsTestProject>
+      <_Sy11aTestEscIsTestingPlatformApplication>[$(IsTestingPlatformApplication.Replace('%25','%2525').Replace('|','%257C').Replace(';','%253B').Replace('%0D','%250D').Replace('%0A','%250A').Replace(' ','%2520').Replace('%09','%2509'))]</_Sy11aTestEscIsTestingPlatformApplication>
+      <_Sy11aTestEscTier>$(Sy11aTestTier.Trim().Replace('%25','%2525').Replace('|','%257C').Replace(';','%253B').Replace('%0D','%250D').Replace('%0A','%250A'))</_Sy11aTestEscTier>
+      <_Sy11aTestEscMemoryMb>$(Sy11aTestMemoryMb.Trim().Replace('%25','%2525').Replace('|','%257C').Replace(';','%253B').Replace('%0D','%250D').Replace('%0A','%250A'))</_Sy11aTestEscMemoryMb>
+      <!-- Sy11aTestRunAlone is the repository's own property: a project that
+           must run alone sets it to true. An unset property records an empty
+           value, which reads as not run alone. -->
+      <_Sy11aTestEscRunAlone>$(Sy11aTestRunAlone.Trim().Replace('%25','%2525').Replace('|','%257C').Replace(';','%253B').Replace('%0D','%250D').Replace('%0A','%250A'))</_Sy11aTestEscRunAlone>
+      <_Sy11aTestEscTargetPath>$(TargetPath.Trim().Replace('%25','%2525').Replace('|','%257C').Replace(';','%253B').Replace('%0D','%250D').Replace('%0A','%250A'))</_Sy11aTestEscTargetPath>
+      <_Sy11aTestEscTargetFrameworks>$(TargetFrameworks.Trim().Replace('%25','%2525').Replace('|','%257C').Replace(';','%253B').Replace('%0D','%250D').Replace('%0A','%250A'))</_Sy11aTestEscTargetFrameworks>
+      <_Sy11aTestEscLangVersion>$(_Sy11aTestLangVersion.Trim().Replace('%25','%2525').Replace('|','%257C').Replace(';','%253B').Replace('%0D','%250D').Replace('%0A','%250A'))</_Sy11aTestEscLangVersion>
+      <_Sy11aTestEscTargetFramework>$(TargetFramework.Trim().Replace('%25','%2525').Replace('|','%257C').Replace(';','%253B').Replace('%0D','%250D').Replace('%0A','%250A'))</_Sy11aTestEscTargetFramework>
+      <_Sy11aTestFactsFile>$([System.IO.Path]::Combine($(Sy11aTestRunDir), '$([System.Guid]::NewGuid()).test.txt'))</_Sy11aTestFactsFile>
+    </PropertyGroup>
+    <WriteLinesToFile
+      File="$(_Sy11aTestFactsFile)"
+      Lines="project=$(_Sy11aTestEscProject);isTestProject=$(_Sy11aTestEscIsTestProject);isTestingPlatformApplication=$(_Sy11aTestEscIsTestingPlatformApplication);tier=$(_Sy11aTestEscTier);memoryMb=$(_Sy11aTestEscMemoryMb);targetPath=$(_Sy11aTestEscTargetPath);targetFrameworks=$(_Sy11aTestEscTargetFrameworks);langVersion=$(_Sy11aTestEscLangVersion);targetFramework=$(_Sy11aTestEscTargetFramework);runAlone=$(_Sy11aTestEscRunAlone)"
+      Condition="'$(Language)' == 'C#'"
+      Overwrite="true" />
+    <!-- A project-file target walks the ProjectReference closure so each referenced
+         project writes its own files; a solution build (SolutionPath is the solution)
+         calls the target in every project so it is skipped there; one set of global
+         properties per call collapses a diamond; RemoveProperties gives the outer
+         build (#396). -->
+    <MSBuild Projects="@(ProjectReference)"
+             Targets="Sy11aTestListReferences"
+             RemoveProperties="TargetFramework;RuntimeIdentifier"
+             SkipNonexistentTargets="true"
+             SkipNonexistentProjects="true"
+             Condition="('$(SolutionPath)' == '' Or '$(SolutionPath)' == '*Undefined*') And '@(ProjectReference)' != ''" />
+  </Target>
+
+</Project>

@@ -1,0 +1,8 @@
+version: 1
+layers:
+  L:
+    namespaces: ["A"]
+rules:
+  - from: L
+    to: ["[Other]"]
+    principle: p

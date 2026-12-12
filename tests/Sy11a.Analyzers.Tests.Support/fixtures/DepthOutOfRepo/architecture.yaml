@@ -1,0 +1,13 @@
+version: 1
+layers:
+  Bases:
+    namespaces: ["Bases"]
+  App:
+    namespaces: ["App"]
+rules:
+  - from: "*"
+    to: ["N:System"]
+    principle: bcl
+  - from: App
+    to: [Bases]
+    principle: app-uses-bases

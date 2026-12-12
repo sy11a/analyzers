@@ -1,0 +1,9 @@
+{
+  "exitCode": 0,
+  "failing": [],
+  "nearby": [],
+  "problems": [],
+  "accepted": [ { "id": "CA1822", "file": "LegacyApp/Greeter.cs" } ],
+  "sdkOnly": false,
+  "verdictFromFailing": true
+}

@@ -1,0 +1,10 @@
+version: 1
+rules:
+  - from: Domain
+    to: ["[Module]", Billing]
+    principle: late-binding
+layers:
+  Domain:
+    namespaces: ["Acme.Domain.*"]
+modules:
+  Billing: ["Acme.Billing.*"]

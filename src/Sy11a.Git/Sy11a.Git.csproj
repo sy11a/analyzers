@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <RootNamespace>Sy11a.Git</RootNamespace>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>sy11a-git</ToolCommandName>
+    <PackageId>Sy11a.Git</PackageId>
+    <RepositoryUrl>https://github.com/sy11a/sy11a_analyzers</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <Version>0.46.2</Version> <!-- x-release-please-version -->
+    <Description>dotnet tool that checks a branch, its commits and its pull request text against the house rules (case 0010), and reports findings as SARIF.</Description>
+    <GeneratePackageOnBuild>false</GeneratePackageOnBuild>
+  </PropertyGroup>
+
+  <!-- The gate runs on repositories without .NET, so it carries no Roslyn and no
+       MSBuild: only the command line and the shared report library. -->
+  <ItemGroup>
+    <PackageReference Include="System.CommandLine" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Sy11a.Gate/Sy11a.Gate.csproj" />
+    <ProjectReference Include="../Sy11a.Cli/Sy11a.Cli.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Sy11a.Git.Tests" />
+    <InternalsVisibleTo Include="Sy11a.Git.SmallTests" />
+  </ItemGroup>
+
+  <!-- The ISC, MIT and Apache-2.0 notices of the ported code travel with the
+       package. -->
+  <ItemGroup>
+    <None Include="ReleasePlease/THIRD-PARTY-NOTICES.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+
+</Project>

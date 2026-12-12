@@ -1,0 +1,144 @@
+[
+  {
+    "key": "csharp_prefer_braces",
+    "family": "braces",
+    "values": [
+      "true",
+      "false"
+    ],
+    "reason": "house variant: braces on single-line blocks (IDE0011)"
+  },
+  {
+    "key": "csharp_style_namespace_declarations",
+    "family": "namespace-style",
+    "values": [
+      "file_scoped",
+      "block_scoped"
+    ],
+    "reason": "house variant: file-scoped or block namespaces (IDE0161/IDE0160)"
+  },
+  {
+    "key": "csharp_style_var_elsewhere",
+    "family": "var-vs-explicit",
+    "values": [
+      "true",
+      "false"
+    ],
+    "reason": "house variant: var or the explicit type (IDE0007/IDE0008)"
+  },
+  {
+    "key": "csharp_style_var_for_built_in_types",
+    "family": "var-vs-explicit",
+    "values": [
+      "true",
+      "false"
+    ],
+    "reason": "house variant: var or the explicit type (IDE0007/IDE0008)"
+  },
+  {
+    "key": "csharp_style_var_when_type_is_apparent",
+    "family": "var-vs-explicit",
+    "values": [
+      "true",
+      "false"
+    ],
+    "reason": "house variant: var or the explicit type (IDE0007/IDE0008)"
+  },
+  {
+    "key": "csharp_using_directive_placement",
+    "family": "using-placement",
+    "values": [
+      "outside_namespace",
+      "inside_namespace"
+    ],
+    "reason": "house variant: usings outside or inside the namespace (IDE0065)"
+  },
+  {
+    "key": "dotnet_naming_rule.sy11a_private_fields_underscore.style",
+    "family": "field-prefix",
+    "values": [
+      "sy11a_underscore_camel",
+      "sy11a_camel"
+    ],
+    "reason": "house variant: the private-field naming rule points at the prefixed or the plain camel style, both defined by the house globalconfig (IDE1006)"
+  },
+  {
+    "key": "dotnet_style_predefined_type_for_locals_parameters_members",
+    "family": "predefined-types",
+    "values": [
+      "true"
+    ],
+    "reason": "house variant: predefined type keywords (RCS1013); no build-time option expresses framework types"
+  },
+  {
+    "key": "dotnet_style_predefined_type_for_member_access",
+    "family": "predefined-types",
+    "values": [
+      "true"
+    ],
+    "reason": "house variant: predefined type keywords (RCS1013); no build-time option expresses framework types"
+  },
+  {
+    "key": "dotnet_style_qualification_for_event",
+    "family": "this-qualification",
+    "values": [
+      "true",
+      "false"
+    ],
+    "reason": "house variant: this. qualification (IDE0003/IDE0009)"
+  },
+  {
+    "key": "dotnet_style_qualification_for_field",
+    "family": "this-qualification",
+    "values": [
+      "true",
+      "false"
+    ],
+    "reason": "house variant: this. qualification (IDE0003/IDE0009)"
+  },
+  {
+    "key": "dotnet_style_qualification_for_method",
+    "family": "this-qualification",
+    "values": [
+      "true",
+      "false"
+    ],
+    "reason": "house variant: this. qualification (IDE0003/IDE0009)"
+  },
+  {
+    "key": "dotnet_style_qualification_for_property",
+    "family": "this-qualification",
+    "values": [
+      "true",
+      "false"
+    ],
+    "reason": "house variant: this. qualification (IDE0003/IDE0009)"
+  },
+  {
+    "key": "dotnet_style_require_accessibility_modifiers",
+    "family": "accessibility-modifiers",
+    "values": [
+      "always",
+      "for_non_interface_members"
+    ],
+    "reason": "house variant: accessibility modifiers written everywhere (`always`) or written on non-interface members and omitted on interface members (`for_non_interface_members`) (IDE0040)"
+  },
+  {
+    "key": "roslynator_body_style",
+    "family": "expression-bodies",
+    "values": [
+      "expression",
+      "block"
+    ],
+    "reason": "house variant: expression or block bodies (RCS1016)"
+  },
+  {
+    "key": "roslynator_prefix_field_identifier_with_underscore",
+    "family": "field-prefix",
+    "values": [
+      "true",
+      "false"
+    ],
+    "reason": "house variant: the _ prefix on private fields (RCS1045, IDE1006)"
+  }
+]

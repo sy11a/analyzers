@@ -1,0 +1,15 @@
+id: value-object
+kind: pattern
+source:
+  name: Martin Fowler, Value Object
+  url: https://martinfowler.com/bliki/ValueObject.html
+text:
+  why: A value with rules of its own, such as an amount, an email address or a date range, is checked in every caller when it travels as a bare primitive.
+  do: "public sealed record Email { public string Value { get; } public Email(string value) { /* validate once */ Value = value; } }"
+  not: "public void Register(string email) { if (!email.Contains('@')) { throw new ArgumentException(null, nameof(email)); } }"
+operation:
+  - worker: name the concept and make an immutable type that checks its rules in the constructor
+  - worker: replace the primitive parameters, fields and returns with the new type, from the domain layer outward
+  - worker: give the type equality by value and remove the checks that the constructor now makes
+manifest_requires: [layers]
+template: sy11a-value-object

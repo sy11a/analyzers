@@ -1,0 +1,4 @@
+exit 0
+<!-- sy11a-arch pack <version> | budget none | jscpd 5.4.1 | semantic: not built -->
+## References
+- App/Code.cs:6 T:Shop.Core.Level2

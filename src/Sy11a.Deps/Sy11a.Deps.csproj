@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <RootNamespace>Sy11a.Deps</RootNamespace>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- Not packed yet: packaging is R-070, milestone M5. -->
+    <IsPackable>false</IsPackable>
+    <!-- MirrorOwner's libc stat P/Invoke (#824, the mirror's one owner
+         read, in Mirror) goes through LibraryImport
+         (SYSLIB1054), whose source-generated UTF-8 string marshaller is
+         emitted with unsafe constructs; no handwritten unsafe code exists. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <!-- The gate runs without a build or a restore: it reads lock files, project
+       files, the installed platform and the mirror, so it carries only the
+       command line and the shared report library. -->
+  <ItemGroup>
+    <PackageReference Include="System.CommandLine" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Sy11a.Gate/Sy11a.Gate.csproj" />
+    <ProjectReference Include="../Sy11a.Cli/Sy11a.Cli.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Sy11a.Deps.Tests" />
+    <InternalsVisibleTo Include="Sy11a.Deps.SmallTests" />
+  </ItemGroup>
+
+</Project>

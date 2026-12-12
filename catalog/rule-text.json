@@ -1,0 +1,960 @@
+{
+  "schemaVersion": 1,
+  "rules": {
+    "CA1031": {
+      "why": "Catching Exception hides unexpected failures such as bugs and out-of-memory, and the program continues in a broken state.",
+      "not": "try { Save(); } catch (Exception) { Log(); }",
+      "do": "try { Save(); } catch (IOException) { Log(); }"
+    },
+    "CA1054": {
+      "why": "A URI held in a string skips validation and encoding, so malformed or unsafe addresses travel unnoticed.",
+      "not": "public void Open(string url) { }",
+      "do": "public void Open(Uri url) { }"
+    },
+    "CA1056": {
+      "why": "A URI property typed as string skips validation and encoding, so malformed addresses are stored and passed around.",
+      "not": "public string Url { get; init; }",
+      "do": "public Uri Url { get; init; }"
+    },
+    "CA1063": {
+      "why": "An unsealed IDisposable without the Dispose(bool) pattern breaks cleanup in derived classes; sealing the type avoids the pattern.",
+      "not": "internal class Job : IDisposable { public void Dispose() => _stream.Dispose(); }",
+      "do": "internal sealed class Job : IDisposable { public void Dispose() => _stream.Dispose(); }"
+    },
+    "CA1305": {
+      "why": "A culture-dependent overload gives different text on different machines, which breaks stored or parsed output.",
+      "not": "string text = count.ToString();",
+      "do": "string text = count.ToString(CultureInfo.InvariantCulture);"
+    },
+    "CA1307": {
+      "why": "An overload without StringComparison hides whether the match is culture-sensitive or ordinal.",
+      "not": "int at = line.IndexOf('=');",
+      "do": "int at = line.IndexOf('=', StringComparison.Ordinal);"
+    },
+    "CA1310": {
+      "why": "Without a StringComparison, the string comparison uses the current culture, so the result changes with the user's locale.",
+      "not": "bool isMemory = path.EndsWith(\"MEMORY.md\");",
+      "do": "bool isMemory = path.EndsWith(\"MEMORY.md\", StringComparison.Ordinal);"
+    },
+    "CA1515": {
+      "why": "Public types in an application make the whole assembly an API surface that must be kept stable for nobody.",
+      "not": "public sealed record ExportItem(string Name);",
+      "do": "internal sealed record ExportItem(string Name);"
+    },
+    "CA1711": {
+      "why": "A type name with a reserved suffix such as Collection, Stream or Queue suggests it derives from that base type, which it does not.",
+      "not": "internal class JobCollection;",
+      "do": "internal class JobGroup;"
+    },
+    "CA1716": {
+      "why": "A namespace or type named like a language keyword, for example Shared, cannot be used directly from Visual Basic.",
+      "not": "namespace App.Shared;",
+      "do": "namespace App.Common;"
+    },
+    "CA1724": {
+      "why": "A type named like a namespace makes name lookup ambiguous and forces fully qualified names for callers.",
+      "not": "internal static class Events { }",
+      "do": "internal static class DomainEvents { }"
+    },
+    "CA1802": {
+      "why": "A static readonly field with a compile-time value is computed at runtime; const is inlined and cheaper.",
+      "not": "private static readonly string Heading = \"## Status\";",
+      "do": "private const string Heading = \"## Status\";"
+    },
+    "CA1816": {
+      "why": "Without GC.SuppressFinalize, a disposed object still goes through the finalizer queue, which costs time and memory.",
+      "not": "public void Dispose() => _stream.Dispose();",
+      "do": "public void Dispose() { _stream.Dispose(); GC.SuppressFinalize(this); }"
+    },
+    "CA1819": {
+      "why": "A property returning an array hands out mutable internal state, and every call may copy it.",
+      "not": "public byte[] Bytes { get; private set; } = [];",
+      "do": "public IReadOnlyList<byte> Bytes { get; private set; } = [];"
+    },
+    "CA1822": {
+      "why": "A member that uses no instance data needs no instance; static makes the dependence clear and the call cheaper.",
+      "not": "private string Format(int n) => n.ToString(CultureInfo.InvariantCulture);",
+      "do": "private static string Format(int n) => n.ToString(CultureInfo.InvariantCulture);"
+    },
+    "CA1826": {
+      "why": "LINQ on an indexable collection allocates and loops for what an index does directly.",
+      "not": "int first = items.FirstOrDefault();",
+      "do": "int first = items.Count > 0 ? items[0] : 0;"
+    },
+    "CA1861": {
+      "why": "A constant array argument is allocated on every call; a static readonly field is allocated once.",
+      "not": "Run(\"git\", new[] { \"status\", \"-s\" });",
+      "do": "private static readonly string[] _statusArgs = [\"status\", \"-s\"];\nRun(\"git\", _statusArgs);"
+    },
+    "CA1865": {
+      "why": "A single-character string argument is slower than the char overload that does the same thing.",
+      "not": "bool isComment = line.StartsWith(\"#\", StringComparison.Ordinal);",
+      "do": "bool isComment = line.StartsWith('#');"
+    },
+    "CA1866": {
+      "why": "A single-character string argument is slower than the char overload that does the same thing.",
+      "not": "bool hasSlash = path.EndsWith(\"/\", StringComparison.Ordinal);",
+      "do": "bool hasSlash = path.EndsWith('/');"
+    },
+    "CA1869": {
+      "why": "Each new JsonSerializerOptions rebuilds its metadata cache, which makes repeated serialization slow.",
+      "not": "string json = JsonSerializer.Serialize(payload, new JsonSerializerOptions { WriteIndented = true });",
+      "do": "private static readonly JsonSerializerOptions _options = new() { WriteIndented = true };\nstring json = JsonSerializer.Serialize(payload, _options);"
+    },
+    "CA2000": {
+      "why": "A disposable object that is not disposed keeps its handle or buffer until the GC runs, and leaks if an exception occurs.",
+      "not": "StringWriter output = new();",
+      "do": "using StringWriter output = new();"
+    },
+    "CA2002": {
+      "why": "Locking on an object with weak identity, such as a Stream or string, lets unrelated code take the same lock and deadlock.",
+      "not": "lock (writer) { writer.WriteLine(text); }",
+      "do": "lock (_gate) { writer.WriteLine(text); } // private readonly object _gate = new();"
+    },
+    "CA2007": {
+      "why": "Awaiting without ConfigureAwait resumes on the captured context, which can deadlock or slow library code.",
+      "not": "string text = await reader.ReadToEndAsync();",
+      "do": "string text = await reader.ReadToEndAsync().ConfigureAwait(false);"
+    },
+    "CA2100": {
+      "why": "A SQL command text built from non-constant strings is open to SQL injection.",
+      "not": "command.CommandText = \"select * from t where id = \" + id;",
+      "do": "command.CommandText = \"select * from t where id = $id\";\ncommand.Parameters.Add(new DuckDBParameter(\"id\", id));"
+    },
+    "CA2213": {
+      "why": "A disposable field that its owner never disposes leaks the resource when the owner is disposed.",
+      "not": "private readonly StringWriter _output = new();\npublic void Dispose() { }",
+      "do": "private readonly StringWriter _output = new();\npublic void Dispose() => _output.Dispose();"
+    },
+    "CA2234": {
+      "why": "A string path passed where a Uri overload exists skips URI validation and encoding.",
+      "not": "HttpResponseMessage response = await client.GetAsync(\"/records\", token).ConfigureAwait(false);",
+      "do": "HttpResponseMessage response = await client.GetAsync(new Uri(\"/records\", UriKind.Relative), token).ConfigureAwait(false);"
+    },
+    "CA2249": {
+      "why": "IndexOf only to test presence does more work and reads worse than Contains.",
+      "not": "bool found = haystack.IndexOf(needle, StringComparison.Ordinal) >= 0;",
+      "do": "bool found = haystack.Contains(needle, StringComparison.Ordinal);"
+    },
+    "CA5394": {
+      "why": "System.Random is predictable, so an attacker can guess any token, key or id made from it.",
+      "not": "int pick = Random.Shared.Next(10);",
+      "do": "int pick = RandomNumberGenerator.GetInt32(10);"
+    },
+    "IDE0004": {
+      "why": "A cast to the type the expression already has does nothing and adds noise.",
+      "not": "long total = (long)count; // count is already long",
+      "do": "long total = count;"
+    },
+    "IDE0005": {
+      "why": "An unused using directive adds noise and hides which namespaces the file really depends on.",
+      "not": "using System.Text;\nint n = 1;",
+      "do": "int n = 1;"
+    },
+    "IDE0008": {
+      "why": "The repository requires the type to be written out, so a reader sees it without hovering over the expression.",
+      "not": "var rows = GetRows();",
+      "do": "List<Row> rows = GetRows();"
+    },
+    "IDE0011": {
+      "why": "A braceless if body is easy to extend wrongly, and the next added line silently falls outside it.",
+      "not": "if (done) return;",
+      "do": "if (done) { return; }"
+    },
+    "IDE0017": {
+      "why": "Setting properties one by one after construction is longer than an object initializer.",
+      "not": "ProcessStartInfo psi = new(\"git\");\npsi.UseShellExecute = false;",
+      "do": "ProcessStartInfo psi = new(\"git\") { UseShellExecute = false };"
+    },
+    "IDE0019": {
+      "why": "An as cast followed by a null check is two steps; an is pattern does both and scopes the variable.",
+      "not": "string? s = value as string;\nif (s is not null) { Use(s); }",
+      "do": "if (value is string s) { Use(s); }"
+    },
+    "IDE0028": {
+      "why": "new() plus Add calls or a constructor copy is longer than a collection expression.",
+      "not": "List<int> items = new();",
+      "do": "List<int> items = [];"
+    },
+    "IDE0031": {
+      "why": "A null check that returns null or reads a member is shorter and clearer as null propagation.",
+      "not": "string? name = person is null ? null : person.Name;",
+      "do": "string? name = person?.Name;"
+    },
+    "IDE0032": {
+      "why": "A field that only backs a property is dead weight; the compiler can generate it, and the extra field invites drift.",
+      "not": "private readonly string _name;\npublic string Name => _name;",
+      "do": "public string Name { get; }"
+    },
+    "IDE0033": {
+      "why": "Item1 and Item2 hide meaning when the tuple already declares names; the names are the contract.",
+      "not": "private static int CountOf((string Id, int Count) pair) => pair.Item2;",
+      "do": "private static int CountOf((string Id, int Count) pair) => pair.Count;"
+    },
+    "IDE0037": {
+      "why": "Repeating a name the compiler infers adds noise and a place where the two names can diverge.",
+      "not": "IEnumerable<object> rows = groups.Select(g => new { Id = g.Key.Id, Count = g.Count() });",
+      "do": "IEnumerable<object> rows = groups.Select(g => new { g.Key.Id, Count = g.Count() });"
+    },
+    "IDE0039": {
+      "why": "A lambda stored in a delegate variable hides a named function; a local function is clearer and cheaper.",
+      "not": "Func<int, int> twice = x => x * 2;",
+      "do": "static int Twice(int x) => x * 2;"
+    },
+    "IDE0040": {
+      "why": "A modifier is required on a non-interface member and is unnecessary on an interface member, whose accessibility is always public.",
+      "not": "internal interface IShape { public string Name { get; } }",
+      "do": "internal interface IShape { string Name { get; } }"
+    },
+    "IDE0042": {
+      "why": "A tuple variable that is only unpacked later is harder to read than deconstructing it at the declaration.",
+      "not": "(string Name, int Count) pair = Read();",
+      "do": "(string name, int count) = Read();"
+    },
+    "IDE0047": {
+      "why": "Parentheses that do not change evaluation make the reader look for a precedence that is not there.",
+      "not": "return fallback ?? (Path.GetPathRoot(dir) ?? \"/\");",
+      "do": "return fallback ?? Path.GetPathRoot(dir) ?? \"/\";"
+    },
+    "IDE0048": {
+      "why": "Mixed operators without parentheses force the reader to recall precedence, and a wrong guess is a silent bug.",
+      "not": "int total = a * 2 + b * 3;",
+      "do": "int total = (a * 2) + (b * 3);"
+    },
+    "IDE0051": {
+      "why": "A private member nothing calls is dead code that still has to be read and maintained.",
+      "not": "private int Helper() => 1;\npublic int Run() => 2;",
+      "do": "public int Run() => 2;"
+    },
+    "IDE0052": {
+      "why": "A private member that is written but never read does no work; it hides code that is probably unfinished.",
+      "not": "private static readonly int Limit = 5;\npublic bool Fits(int n) => n <= 5;",
+      "do": "private static readonly int Limit = 5;\npublic bool Fits(int n) => n <= Limit;"
+    },
+    "IDE0055": {
+      "why": "Inconsistent whitespace and line breaks make diffs noisy and hide real changes.",
+      "not": "int total=a+b;",
+      "do": "int total = a + b;"
+    },
+    "IDE0057": {
+      "why": "Substring with index arithmetic is easier to get wrong than a range, which states the slice directly.",
+      "not": "string shortSha = sha.Substring(0, 7);",
+      "do": "string shortSha = sha[..7];"
+    },
+    "IDE0058": {
+      "why": "A result that is silently dropped hides a failure or a missing use; a discard shows the drop is deliberate.",
+      "not": "items.Remove(item);",
+      "do": "_ = items.Remove(item);"
+    },
+    "IDE0059": {
+      "why": "A value that is assigned and then overwritten or never read is a sign of a logic slip or leftover code.",
+      "not": "int total = 0;\ntotal = Sum(items);",
+      "do": "int total = Sum(items);"
+    },
+    "IDE0062": {
+      "why": "A local function that uses no outer state but is not static can capture state by accident later.",
+      "not": "int Add(int a, int b) => a + b;",
+      "do": "static int Add(int a, int b) => a + b;"
+    },
+    "IDE0063": {
+      "why": "A using block adds a nesting level only to end the scope; a using declaration disposes at the end of the enclosing scope.",
+      "not": "using (SqliteCommand command = _connection.CreateCommand())\n{ Run(command); }",
+      "do": "using SqliteCommand command = _connection.CreateCommand();\nRun(command);"
+    },
+    "IDE0065": {
+      "why": "Usings inside the namespace change name resolution and differ from the rest of the code base.",
+      "not": "namespace Demo;\nusing System.Text;",
+      "do": "using System.Text;\nnamespace Demo;"
+    },
+    "IDE0074": {
+      "why": "Writing the variable on both sides of a null check is longer than ??= and easier to get wrong.",
+      "not": "if (best is null) { best = candidate; }",
+      "do": "best ??= candidate;"
+    },
+    "IDE0075": {
+      "why": "A conditional that returns a bool literal in one branch is a disguised boolean expression, harder to read.",
+      "not": "bool kill = isRecording ? false : engaged;",
+      "do": "bool kill = !isRecording && engaged;"
+    },
+    "IDE0078": {
+      "why": "Repeated comparisons of the same value are longer and easier to mistype than one pattern.",
+      "not": "if (space < 0 || space > 2)",
+      "do": "if (space is < 0 or > 2)"
+    },
+    "IDE0082": {
+      "why": "A string built from typeof(...).Name does not follow renames at compile time; nameof is checked by the compiler.",
+      "not": "string name = typeof(CatalogStore).Name;",
+      "do": "string name = nameof(CatalogStore);"
+    },
+    "IDE0090": {
+      "why": "Repeating the type name on both sides of a declaration adds noise and no information.",
+      "not": "Dictionary<string, string> map = new Dictionary<string, string>();",
+      "do": "Dictionary<string, string> map = new();"
+    },
+    "IDE0120": {
+      "why": "Chaining Where and Any, First or similar runs two LINQ steps where one call with the predicate is enough.",
+      "not": "bool found = values.Where(x => x > 1).Any();",
+      "do": "bool found = values.Any(x => x > 1);"
+    },
+    "IDE0130": {
+      "why": "A namespace that does not follow the folder path makes types hard to find and breaks navigation.",
+      "not": "// src/App/Cli/Run.cs\nnamespace App.Tools;",
+      "do": "// src/App/Cli/Run.cs\nnamespace App.Cli;"
+    },
+    "IDE0161": {
+      "why": "A block-scoped namespace indents the whole file one level for no benefit.",
+      "not": "namespace Demo\n{\n    internal sealed class Item { }\n}",
+      "do": "namespace Demo;\n\ninternal sealed class Item { }"
+    },
+    "IDE0211": {
+      "why": "Top-level statements hide the entry point; the repository requires an explicit Program class with Main.",
+      "not": "Console.Out.WriteLine(\"hi\");",
+      "do": "internal static class Program { private static void Main() => Console.Out.WriteLine(\"hi\"); }"
+    },
+    "IDE0270": {
+      "why": "A null check followed by a throw or fallback is longer than a coalesce expression.",
+      "not": "Row? row = Find(id);\nif (row is null) { throw new InvalidOperationException(\"missing\"); }",
+      "do": "Row row = Find(id) ?? throw new InvalidOperationException(\"missing\");"
+    },
+    "IDE0300": {
+      "why": "new[] { ... } allocates with a noisy syntax; a collection expression states the same thing and lets the compiler pick the best form.",
+      "not": "string[] names = new[] { \"a\", \"b\" };",
+      "do": "string[] names = [\"a\", \"b\"];"
+    },
+    "IDE0301": {
+      "why": "Array.Empty<T>() is a call for something a collection expression says directly.",
+      "not": "string[] names = Array.Empty<string>();",
+      "do": "string[] names = [];"
+    },
+    "IDE0305": {
+      "why": "ToList() and ToArray() at the end of a query can be a collection expression with a spread, which the compiler sizes better.",
+      "not": "List<int> lengths = names.Select(n => n.Length).ToList();",
+      "do": "List<int> lengths = [.. names.Select(n => n.Length)];"
+    },
+    "IDE0306": {
+      "why": "Passing a query to a collection constructor can be written as a collection expression with a spread.",
+      "not": "HashSet<string> wanted = new(sessionIds);",
+      "do": "HashSet<string> wanted = [.. sessionIds];"
+    },
+    "IDE0350": {
+      "why": "Spelling out lambda parameter types that the compiler infers adds noise without adding safety.",
+      "not": "IEnumerable<int> lengths = names.Select((string n) => n.Length);",
+      "do": "IEnumerable<int> lengths = names.Select(n => n.Length);"
+    },
+    "IDE1006": {
+      "why": "Names that break the convention make members look like another kind and hurt readability; private fields must be _camelCase.",
+      "not": "private readonly AvailabilityProbe probe;",
+      "do": "private readonly AvailabilityProbe _probe;"
+    },
+    "MA0001": {
+      "why": "A string operation without StringComparison depends on the current culture and can change behaviour between machines.",
+      "not": "int sep = target.IndexOf('|');",
+      "do": "int sep = target.IndexOf('|', StringComparison.Ordinal);"
+    },
+    "MA0002": {
+      "why": "String keys or sorting without an explicit comparer use the default comparer, which hides the case and culture rules.",
+      "not": "IEnumerable<string> sorted = names.Order();",
+      "do": "IEnumerable<string> sorted = names.Order(StringComparer.Ordinal);"
+    },
+    "MA0003": {
+      "why": "A bare null, true or number at a call site does not say what it means; a named argument does.",
+      "not": "Save(path, null);",
+      "do": "Save(path, data: null);"
+    },
+    "MA0007": {
+      "why": "Without a trailing comma, adding an item changes two lines in a diff and invites merge conflicts.",
+      "not": "string[] names = [\n    \"a\",\n    \"b\"\n];",
+      "do": "string[] names = [\n    \"a\",\n    \"b\",\n];"
+    },
+    "MA0009": {
+      "why": "A regex without a timeout can run for a very long time on crafted input and block the process (ReDoS).",
+      "not": "[GeneratedRegex(\"[a-z]+\")]\nprivate static partial Regex Word { get; }",
+      "do": "[GeneratedRegex(\"[a-z]+\", RegexOptions.None, matchTimeoutMilliseconds: 1000)]\nprivate static partial Regex Word { get; }"
+    },
+    "MA0011": {
+      "why": "Parse and ToString without a format provider use the current culture, so results differ between machines.",
+      "not": "int count = int.Parse(text);",
+      "do": "int count = int.Parse(text, CultureInfo.InvariantCulture);"
+    },
+    "MA0015": {
+      "why": "The parameter name in an ArgumentException must name a real parameter, or the error message points at nothing.",
+      "not": "ArgumentException.ThrowIfNullOrWhiteSpace(change.What);",
+      "do": "ArgumentException.ThrowIfNullOrWhiteSpace(change.What, nameof(change));"
+    },
+    "MA0016": {
+      "why": "A concrete collection type in a public signature locks callers to it and exposes mutation; an abstraction does not.",
+      "not": "public List<Node> Nodes { get; init; } = [];",
+      "do": "public IReadOnlyList<Node> Nodes { get; init; } = [];"
+    },
+    "MA0020": {
+      "why": "LINQ Any on a type with its own method (Exists, Contains, Count) is slower and allocates a delegate chain.",
+      "not": "bool found = values.Any(x => x > 1);",
+      "do": "bool found = values.Exists(x => x > 1);"
+    },
+    "MA0023": {
+      "why": "Unnamed capture groups are stored on every match even when unused; ExplicitCapture keeps only named groups.",
+      "not": "[GeneratedRegex(\"(a|b)c\", RegexOptions.None, matchTimeoutMilliseconds: 1000)]\nprivate static partial Regex Pair { get; }",
+      "do": "[GeneratedRegex(\"(a|b)c\", RegexOptions.ExplicitCapture, matchTimeoutMilliseconds: 1000)]\nprivate static partial Regex Pair { get; }"
+    },
+    "MA0029": {
+      "why": "A separate Where call before First, Any or Count adds an extra iterator and hides the intent.",
+      "not": "string? first = names.Where(n => n.Length > 3).FirstOrDefault();",
+      "do": "string? first = names.FirstOrDefault(n => n.Length > 3);"
+    },
+    "MA0031": {
+      "why": "Count() walks the whole sequence just to compare it with a small number.",
+      "not": "bool many = items.Count() > 1;",
+      "do": "bool many = items.Skip(1).Any();"
+    },
+    "MA0032": {
+      "why": "A cancellable overload exists but is not used, so the call can never be cancelled, even without a token in scope.",
+      "not": "string? line = await reader.ReadLineAsync().ConfigureAwait(false);",
+      "do": "string? line = await reader.ReadLineAsync(CancellationToken.None).ConfigureAwait(false);"
+    },
+    "MA0040": {
+      "why": "A CancellationToken is in scope but not passed on, so cancelling the caller does not stop this call.",
+      "not": "// cancellationToken is a parameter of the method\nawait _server.StartAsync().ConfigureAwait(false);",
+      "do": "// cancellationToken is a parameter of the method\nawait _server.StartAsync(cancellationToken).ConfigureAwait(false);"
+    },
+    "MA0042": {
+      "why": "A blocking call inside an async method holds a thread and can deadlock instead of yielding it.",
+      "not": "// inside an async method\nstring text = reader.ReadToEnd();",
+      "do": "// inside an async method\nstring text = await reader.ReadToEndAsync(cancellationToken).ConfigureAwait(false);"
+    },
+    "MA0048": {
+      "why": "When the file name differs from the type name, the type cannot be found by file name in review or on GitHub.",
+      "not": "// File: Items.cs\npublic sealed record ExportItem(string Name);",
+      "do": "// File: ExportItem.cs\npublic sealed record ExportItem(string Name);"
+    },
+    "MA0051": {
+      "why": "A long method is hard to read, test and review because it does several jobs at once.",
+      "not": "private static void Run() { /* over 60 lines or 40 statements */ }",
+      "do": "private static void Run() => Save(Check(Load()));"
+    },
+    "MA0053": {
+      "why": "A class nobody inherits from should be sealed so the runtime can call it faster and the design is explicit.",
+      "not": "public record Item(string Name);",
+      "do": "public sealed record Item(string Name);"
+    },
+    "MA0054": {
+      "why": "Throwing a new exception from a catch block without the original one loses the root cause and stack trace.",
+      "not": "catch (IOException ex) { throw new InvalidOperationException(\"load failed\"); }",
+      "do": "catch (IOException ex) { throw new InvalidOperationException(\"load failed\", ex); }"
+    },
+    "MA0061": {
+      "why": "Default values are bound to the static type, so an override with a different default behaves differently through the base type.",
+      "not": "// base: public virtual void Write(int count = 42)\npublic override void Write(int count = 5)",
+      "do": "// base: public virtual void Write(int count = 42)\npublic override void Write(int count = 42)"
+    },
+    "MA0074": {
+      "why": "Without a StringComparison, string methods use the current culture, so results change from machine to machine.",
+      "not": "bool header = line.StartsWith(\"| id\");",
+      "do": "bool header = line.StartsWith(\"| id\", StringComparison.Ordinal);"
+    },
+    "MA0075": {
+      "why": "Concatenating a number converts it with the current culture, so the text can differ between machines.",
+      "not": "string label = \"n=\" + count;",
+      "do": "string label = \"n=\" + count.ToString(CultureInfo.InvariantCulture);"
+    },
+    "MA0076": {
+      "why": "An interpolated number or date is formatted with the current culture, so output changes with the machine's locale.",
+      "not": "string label = $\"count {count}\";",
+      "do": "string label = string.Create(CultureInfo.InvariantCulture, $\"count {count}\");"
+    },
+    "MA0084": {
+      "why": "A local variable with the same name as a field or property makes it unclear which one is meant.",
+      "not": "public string Name { get; } = string.Empty;\nprivate void Load() { string Name = Read(); Use(Name); }",
+      "do": "public string Name { get; } = string.Empty;\nprivate void Load() { string name = Read(); Use(name); }"
+    },
+    "MA0089": {
+      "why": "A single-character string or a needless string overload is slower than the char overload.",
+      "not": "bool hit = text.Contains(\"x\", StringComparison.Ordinal);",
+      "do": "bool hit = text.Contains('x');"
+    },
+    "MA0098": {
+      "why": "LINQ First, Last and ElementAt on an array or list enumerate needlessly when an indexer is available.",
+      "not": "string last = lines.Last();",
+      "do": "string last = lines[^1];"
+    },
+    "MA0107": {
+      "why": "object.ToString() gives the type name or an unspecified format, so the text is not a reliable value.",
+      "not": "object value = GetValue();\nstring? text = value.ToString();",
+      "do": "object value = GetValue();\nstring? text = Convert.ToString(value, CultureInfo.InvariantCulture);"
+    },
+    "MA0109": {
+      "why": "An array parameter forces callers to allocate an array, where a span overload would accept slices without copying.",
+      "not": "public static int Run(string[] args) => args.Length;",
+      "do": "public static int Run(string[] args) => Run(args.AsSpan());\npublic static int Run(ReadOnlySpan<string> args) => args.Length;"
+    },
+    "MA0110": {
+      "why": "A Regex built at run time is parsed on first use; the source generator does it at compile time and is faster.",
+      "not": "private static readonly Regex Digits = new(@\"\\d+\", RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));",
+      "do": "[GeneratedRegex(@\"\\d+\", RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 1000)]\nprivate static partial Regex Digits { get; }"
+    },
+    "MA0111": {
+      "why": "FormattableString.Invariant allocates a FormattableString; string.Create with the invariant culture formats directly.",
+      "not": "string text = FormattableString.Invariant($\"size {bytes}\");",
+      "do": "string text = string.Create(CultureInfo.InvariantCulture, $\"size {bytes}\");"
+    },
+    "MA0132": {
+      "why": "Converting DateTime to DateTimeOffset silently depends on DateTime.Kind, so an Unspecified value is read as local time.",
+      "not": "DateTimeOffset written = File.GetLastWriteTimeUtc(path);",
+      "do": "DateTimeOffset written = new(File.GetLastWriteTimeUtc(path));"
+    },
+    "MA0137": {
+      "why": "Without the Async suffix, callers cannot tell the method returns an awaitable and may forget to await it.",
+      "not": "Task<int> Load();",
+      "do": "Task<int> LoadAsync();"
+    },
+    "MA0148": {
+      "why": "Pattern matching against a constant is the project's equality style and reads the same for all types.",
+      "not": "if (count == 0)",
+      "do": "if (count is 0)"
+    },
+    "MA0149": {
+      "why": "Pattern matching against a constant is the project's inequality style and reads the same for all types.",
+      "not": "if (count != 0)",
+      "do": "if (count is not 0)"
+    },
+    "MA0158": {
+      "why": "A plain object used with lock is slower than System.Threading.Lock, which the compiler uses for lock statements.",
+      "not": "private readonly object _gate = new();",
+      "do": "private readonly Lock _gate = new();"
+    },
+    "MA0159": {
+      "why": "OrderBy with an identity key sorts through a key selector that Order does without.",
+      "not": "IEnumerable<string> sorted = names.OrderBy(n => n, StringComparer.Ordinal);",
+      "do": "IEnumerable<string> sorted = names.Order(StringComparer.Ordinal);"
+    },
+    "MA0163": {
+      "why": "UseShellExecute defaults differ between .NET Framework and .NET Core, and redirecting I/O fails when it is true.",
+      "not": "ProcessStartInfo info = new(\"git\") { RedirectStandardOutput = true };",
+      "do": "ProcessStartInfo info = new(\"git\") { RedirectStandardOutput = true, UseShellExecute = false };"
+    },
+    "MA0167": {
+      "why": "Task.Delay without a TimeProvider uses the system clock, so tests cannot control time.",
+      "not": "await Task.Delay(delay, cancellationToken).ConfigureAwait(false);",
+      "do": "await Task.Delay(delay, timeProvider, cancellationToken).ConfigureAwait(false);"
+    },
+    "MA0171": {
+      "why": "HasValue on a nullable is inconsistent with the project's null checks, which all use patterns.",
+      "not": "if (size.HasValue)",
+      "do": "if (size is not null)"
+    },
+    "MA0176": {
+      "why": "Parsing a GUID from a string at run time costs time that component arguments avoid.",
+      "not": "Guid id = Guid.Parse(\"d3c4d2f1-5f6a-4b7c-8e9f-0a1b2c3d4e5f\");",
+      "do": "Guid id = new(0xd3c4d2f1, 0x5f6a, 0x4b7c, 0x8e, 0x9f, 0x0a, 0x1b, 0x2c, 0x3d, 0x4e, 0x5f);"
+    },
+    "MA0182": {
+      "why": "An internal type that nothing references is dead code that still has to be maintained.",
+      "not": "internal sealed record LegacyMapper(int Id);",
+      "do": "// delete the type: nothing references it"
+    },
+    "MA0184": {
+      "why": "An interpolated string with no placeholders is a plain string written in a misleading way.",
+      "not": "string text = $\"no data found\";",
+      "do": "string text = \"no data found\";"
+    },
+    "MA0185": {
+      "why": "string.Create with the invariant culture is needless when every value is already culture-invariant.",
+      "not": "string text = string.Create(CultureInfo.InvariantCulture, $\"id {name}\");",
+      "do": "string text = $\"id {name}\";"
+    },
+    "MA0186": {
+      "why": "Without [NotNullWhen(true)], callers and the compiler cannot know the argument is non-null when Equals returns true.",
+      "not": "public bool Equals(Standing? other) => other is not null;",
+      "do": "public bool Equals([NotNullWhen(true)] Standing? other) => other is not null;"
+    },
+    "MA0190": {
+      "why": "A GeneratedRegex partial property is accessed like a field, with no empty call parentheses, and is the preferred form.",
+      "not": "[GeneratedRegex(\"^a+$\", RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 1000)]\nprivate static partial Regex Line();",
+      "do": "[GeneratedRegex(\"^a+$\", RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 1000)]\nprivate static partial Regex Line { get; }"
+    },
+    "MA0191": {
+      "why": "The null-forgiving operator hides a possible null from the compiler, so a NullReferenceException can surface later.",
+      "not": "string name = null!;",
+      "do": "string? name = null;"
+    },
+    "MA0193": {
+      "why": "Math.Round without a MidpointRounding argument leaves the rounding rule implicit, which readers often misjudge.",
+      "not": "double rounded = Math.Round(value, 1);",
+      "do": "double rounded = Math.Round(value, 1, MidpointRounding.ToEven);"
+    },
+    "MA0206": {
+      "why": "Empty braces on a type declaration are noise; a semicolon says the same.",
+      "not": "public sealed record Tag(string Name) { }",
+      "do": "public sealed record Tag(string Name);"
+    },
+    "MA0211": {
+      "why": "The project writes XML summaries on separate lines so they diff and read the same everywhere.",
+      "not": "/// <summary>Reads the file.</summary>",
+      "do": "/// <summary>\n/// Reads the file.\n/// </summary>"
+    },
+    "MA0214": {
+      "why": "Returning a task directly leaves the async state machine, so exceptions and stack traces lose this method.",
+      "not": "public Task<int> CountAsync(CancellationToken cancellationToken) => _inner.CountAsync(cancellationToken);",
+      "do": "public async Task<int> CountAsync(CancellationToken cancellationToken) => await _inner.CountAsync(cancellationToken).ConfigureAwait(false); // only on an interface implementation or override (SYS0005)"
+    },
+    "MA0224": {
+      "why": "Without RespectNullableAnnotations, System.Text.Json silently puts null into non-nullable members.",
+      "not": "JsonSerializerOptions options = new(JsonSerializerDefaults.Web);",
+      "do": "JsonSerializerOptions options = new(JsonSerializerDefaults.Web) { RespectNullableAnnotations = true, RespectRequiredConstructorParameters = true };"
+    },
+    "MA0225": {
+      "why": "Without RespectRequiredConstructorParameters, System.Text.Json accepts payloads that omit required constructor parameters.",
+      "not": "JsonSerializerOptions options = new(JsonSerializerDefaults.Web);",
+      "do": "JsonSerializerOptions options = new(JsonSerializerDefaults.Web) { RespectNullableAnnotations = true, RespectRequiredConstructorParameters = true };"
+    },
+    "RCS1015": {
+      "why": "A name written as a string or enum ToString() is not renamed with the symbol and allocates at runtime.",
+      "not": "string status = RunStatus.Failed.ToString();",
+      "do": "string status = nameof(RunStatus.Failed);"
+    },
+    "RCS1016": {
+      "why": "One body-style rule for every member kind: an expression body when the expression fits on one line, a block body when it spans several lines, a multi-line raw string included.",
+      "not": "public int Total() { return _items.Count; }",
+      "do": "public int Total() => _items.Count;"
+    },
+    "RCS1021": {
+      "why": "A lambda block that only returns a value hides a one-line expression behind braces.",
+      "not": "names = items.Select(item => { return item.Name; });",
+      "do": "names = items.Select(item => item.Name);"
+    },
+    "RCS1046": {
+      "why": "Callers cannot tell from the name that the method is asynchronous and must be awaited.",
+      "not": "public async Task Save() { await WriteAsync().ConfigureAwait(false); await FlushAsync().ConfigureAwait(false); }",
+      "do": "public async Task SaveAsync() { await WriteAsync().ConfigureAwait(false); await FlushAsync().ConfigureAwait(false); }"
+    },
+    "RCS1060": {
+      "why": "Several types in one file make a type hard to find and produce noisy diffs.",
+      "not": "// Pair.cs\npublic sealed class Left { }\npublic sealed class Right { }",
+      "do": "// Left.cs\npublic sealed class Left { }\n// Right.cs\npublic sealed class Right { }"
+    },
+    "RCS1070": {
+      "why": "A default section that only breaks does nothing; it adds a branch that reads as meaningful.",
+      "not": "switch (kind) { case 1: { Run(); break; } default: break; }",
+      "do": "switch (kind) { case 1: { Run(); break; } }"
+    },
+    "RCS1073": {
+      "why": "An if that returns true or false for a condition is just that condition returned.",
+      "not": "if (value > 0) { return true; }\nreturn false;",
+      "do": "return value > 0;"
+    },
+    "RCS1074": {
+      "why": "A constructor with an empty body and no parameters is what the compiler already generates.",
+      "not": "public sealed class Worker { public Worker() { } }",
+      "do": "public sealed class Worker { }"
+    },
+    "RCS1077": {
+      "why": "Chained LINQ calls that have a single-call form iterate and allocate more than needed.",
+      "not": "Item first = items.Where(item => item.Id == id).First();",
+      "do": "Item first = items.First(item => item.Id == id);"
+    },
+    "RCS1078": {
+      "why": "The repository uses string.Empty, not \"\", for the empty string.",
+      "not": "string name = \"\";",
+      "do": "string name = string.Empty;"
+    },
+    "RCS1081": {
+      "why": "Several variables in one declaration are easy to misread and hard to change one by one.",
+      "not": "int longest = 0, run = 0;",
+      "do": "int longest = 0;\nint run = 0;"
+    },
+    "RCS1084": {
+      "why": "A conditional that returns the tested value or a fallback is a longer way to write ??.",
+      "not": "return firstLine is null ? \"stdin closed\" : firstLine;",
+      "do": "return firstLine ?? \"stdin closed\";"
+    },
+    "RCS1111": {
+      "why": "Without braces, the statements of a switch section share one scope and are easy to break when edited.",
+      "not": "case 1: Run(); break;",
+      "do": "case 1: { Run(); break; }"
+    },
+    "RCS1112": {
+      "why": "Two Where calls in a row enumerate twice; one Where with a combined condition does not.",
+      "not": "IEnumerable<Item> open = items.Where(item => item.IsOpen).Where(item => item.Owner == owner);",
+      "do": "IEnumerable<Item> open = items.Where(item => item.IsOpen && item.Owner == owner);"
+    },
+    "RCS1118": {
+      "why": "A local that is never reassigned and has a constant value can be const, which states that it never changes.",
+      "not": "string path = \"/tmp/registry.yaml\";",
+      "do": "const string path = \"/tmp/registry.yaml\";"
+    },
+    "RCS1146": {
+      "why": "A null check followed by a member call is longer than the ?. operator and says the same.",
+      "not": "bool ok = header is not null && header.StartsWith(Prefix, StringComparison.Ordinal);",
+      "do": "bool ok = header?.StartsWith(Prefix, StringComparison.Ordinal) == true;"
+    },
+    "RCS1151": {
+      "why": "A cast to a type the value already has (or converts to implicitly) adds noise and hides real casts.",
+      "not": "List<string> names = [];\nIEnumerable<string> items = (IEnumerable<string>)names;",
+      "do": "List<string> names = [];\nIEnumerable<string> items = names;"
+    },
+    "RCS1162": {
+      "why": "Assigning inside an assignment hides a second side effect in one statement.",
+      "not": "JsonObject hooks;\nsettings[\"hooks\"] = hooks = new JsonObject();",
+      "do": "JsonObject hooks = new();\nsettings[\"hooks\"] = hooks;"
+    },
+    "RCS1163": {
+      "why": "A parameter the method never reads promises behaviour it does not have and forces callers to pass a useless value.",
+      "not": "private static int Count(string text, int unused) => text.Length;",
+      "do": "private static int Count(string text) => text.Length;"
+    },
+    "RCS1168": {
+      "why": "An override or interface implementation that renames a parameter breaks named-argument calls through the base type.",
+      "not": "public interface ISink { void Write(string message); }\npublic sealed class Sink : ISink { public void Write(string text) => Console.Out.WriteLine(text); }",
+      "do": "public interface ISink { void Write(string message); }\npublic sealed class Sink : ISink { public void Write(string message) => Console.Out.WriteLine(message); }"
+    },
+    "RCS1186": {
+      "why": "A static Regex call looks the pattern up in a cache on every call; a generated instance is built once at compile time.",
+      "not": "bool ok = Regex.IsMatch(session, \"^ses_[A-Za-z0-9]+$\");",
+      "do": "[GeneratedRegex(\"^ses_[A-Za-z0-9]+$\", RegexOptions.None, matchTimeoutMilliseconds: 1000)]\nprivate static partial Regex SessionId { get; }\nbool ok = SessionId.IsMatch(session);"
+    },
+    "RCS1192": {
+      "why": "The @ prefix on a string with no backslash, quote or line break means nothing and misleads the reader.",
+      "not": "string pattern = @\"[^']+\";",
+      "do": "string pattern = \"[^']+\";"
+    },
+    "RCS1196": {
+      "why": "Calling an extension method as a static method hides that it is an extension and reads backwards.",
+      "not": "ExecutorBinding binding = ExecutorBindingExtensions.BindExecutor(executor);",
+      "do": "ExecutorBinding binding = executor.BindExecutor();"
+    },
+    "RCS1197": {
+      "why": "Append(string.Join(...)) builds a temporary string that AppendJoin writes straight into the builder.",
+      "not": "_ = builder.Append(string.Join(\", \", files));",
+      "do": "_ = builder.AppendJoin(\", \", files);"
+    },
+    "RCS1198": {
+      "why": "Passing a value type to Append(object) boxes it; the allocation is avoidable.",
+      "not": "_ = prompt.Append(\"tier: \").Append(tier);",
+      "do": "_ = prompt.Append(\"tier: \").Append(tier.ToString());"
+    },
+    "RCS1199": {
+      "why": "Comparing a nullable with > or < already yields false for null, so the HasValue check is redundant.",
+      "not": "if (size.HasValue && size.Value > ceiling) { Trim(); }",
+      "do": "if (size > ceiling) { Trim(); }"
+    },
+    "RCS1205": {
+      "why": "Named arguments in a different order than the parameters make the call harder to compare with the signature.",
+      "not": "Connect(port: 80, host: \"example.org\");",
+      "do": "Connect(host: \"example.org\", port: 80);"
+    },
+    "RCS1207": {
+      "why": "The repository writes a lambda, not a method group, so the call shape is visible at the call site.",
+      "not": "foreach (string root in roots.Where(Directory.Exists)) { Scan(root); }",
+      "do": "foreach (string root in roots.Where(root => Directory.Exists(root))) { Scan(root); }"
+    },
+    "RCS1208": {
+      "why": "Wrapping the rest of a method in one if nests the code; an early return keeps it flat.",
+      "not": "if (File.Exists(path)) { Load(path); Log(path); }",
+      "do": "if (!File.Exists(path)) { return; }\nLoad(path);\nLog(path);"
+    },
+    "RCS1235": {
+      "why": "A more specific BCL method does the same job with fewer arguments and less work.",
+      "not": "int order = string.Compare(left, right, StringComparison.Ordinal);",
+      "do": "int order = string.CompareOrdinal(left, right);"
+    },
+    "RCS1238": {
+      "why": "Nested ?: operators are hard to read and to step through in a debugger.",
+      "not": "return isWindows ? \"win\" : isMac ? \"mac\" : \"linux\";",
+      "do": "return (isWindows, isMac) switch { (true, _) => \"win\", (_, true) => \"mac\", _ => \"linux\" };"
+    },
+    "RCS1239": {
+      "why": "A while loop with a counter declared before it and incremented at the end is a for loop spread over three places.",
+      "not": "int i = 0;\nwhile (i < count) { Run(i); i++; }",
+      "do": "for (int i = 0; i < count; i++) { Run(i); }"
+    },
+    "RCS1243": {
+      "why": "A repeated word in a comment is a typo that makes the comment look careless.",
+      "not": "// Returns the the item count.",
+      "do": "// Returns the item count."
+    },
+    "RCS1246": {
+      "why": "Indexing a list reads directly; First() goes through LINQ for the same element.",
+      "not": "List<string> names = [];\nstring head = names.First();",
+      "do": "List<string> names = [];\nstring head = names[0];"
+    },
+    "RCS1247": {
+      "why": "The XML doc tag does not match the content: multi-line code must use code, inline code must use c.",
+      "not": "/// <c>\n/// if (x is null) { Run(); }\n/// </c>",
+      "do": "/// <code>\n/// if (x is null) { Run(); }\n/// </code>"
+    },
+    "RCS1249": {
+      "why": "A ! on a value that is not nullable does nothing and hides which ! marks are real.",
+      "not": "int length = name!.Length;",
+      "do": "int length = name.Length;"
+    },
+    "RCS1260": {
+      "why": "Single-line initializers and collection expressions omit the trailing comma in this repository.",
+      "not": "List<string> paths = [first, second,];",
+      "do": "List<string> paths = [first, second];"
+    },
+    "RCS1261": {
+      "why": "In an async method a disposable with DisposeAsync must be disposed with await using, not by blocking.",
+      "not": "using SqliteCommand command = connection.CreateCommand();",
+      "do": "await using SqliteCommand command = connection.CreateCommand();"
+    },
+    "RCS1262": {
+      "why": "A raw string literal around a short text with no quotes or line breaks is needless syntax.",
+      "not": "string json = \"\"\"[]\"\"\";",
+      "do": "string json = \"[]\";"
+    },
+    "SYA0001": {
+      "why": "A dependency that no rule allows is how layers erode: each one looks harmless, and together they tie the domain to infrastructure.",
+      "not": "namespace Acme.Billing.Domain;\nusing Microsoft.EntityFrameworkCore;   // Domain's rule does not allow it\npublic sealed class Invoice { private DbContext _db; }",
+      "do": "move the code to a layer that may use the dependency, or depend on an abstraction the layer owns; extend the rule in architecture.yaml only when the dependency is intended"
+    },
+    "SYA0002": {
+      "why": "A deny entry names an API the layer must never use, even where a broader allow would let it through, such as threads or non-deterministic IDs in the domain.",
+      "not": "// architecture.yaml: Domain deny: [\"M:System.Guid.NewGuid\"]\nnamespace Acme.Billing.Domain;\npublic sealed class Invoice { public Guid Id { get; } = Guid.NewGuid(); }",
+      "do": "take the value from outside the layer (a constructor parameter or an interface the layer owns) instead of calling the denied API"
+    },
+    "SYA0003": {
+      "why": "Namespaces in a cycle can only be understood, tested and moved together, so the layer structure no longer means anything for them.",
+      "not": "namespace Acme.Orders;   using Acme.Shipping;   // Orders → Shipping\nnamespace Acme.Shipping; using Acme.Orders;    // Shipping → Orders",
+      "do": "break the cycle: move the shared type into a lower namespace both may use, or invert one edge through an interface owned by the lower side"
+    },
+    "SYA0004": {
+      "why": "A debt edge that no longer occurs still permits the dependency, so it could quietly come back.",
+      "not": "rules:\n  - from: Application\n    to: [Infrastructure]\n    debt: true   # no Application type uses Infrastructure any more",
+      "do": "remove the debt rule (or the target from it) in architecture.yaml, in the same pull request that removed the last use"
+    },
+    "SYA0101": {
+      "why": "A method with many paths through it is hard to read and needs a test per path; past the limit, defects hide in the paths nobody tests.",
+      "not": "public decimal Price(Order o) { if (...) { ... } else if (...) { ... } switch (...) { ... } /* 30 branches */ }",
+      "do": "split the method into smaller ones that each make one decision, or replace branch chains with a lookup or polymorphism"
+    },
+    "SYA0102": {
+      "why": "A low maintainability index (long, complex code with many operators and operands) predicts code that is expensive to change safely.",
+      "not": "public void Process() { /* 300 lines of nested conditions and arithmetic */ }",
+      "do": "extract cohesive parts into named methods or types until each piece is short and does one thing"
+    },
+    "SYA0103": {
+      "why": "A type or member that uses very many other types breaks whenever any of them changes, and it is hard to test in isolation.",
+      "not": "public sealed class OrderService { /* touches 120 distinct types: repositories, mappers, clients, options, ... */ }",
+      "do": "split the type by responsibility so that each part depends on few types; put a facade or an interface in front of a cluster it only passes through"
+    },
+    "SYA0104": {
+      "why": "A deep inheritance chain spreads one type's behaviour over many base classes; a change to any base affects everything below it.",
+      "not": "public sealed class SpecialOrder : DiscountedOrder { }  // ← PricedOrder ← TrackedOrder ← AuditedOrder ← EntityBase ← ...",
+      "do": "flatten the hierarchy: compose the behaviours as fields or interfaces instead of inheriting them"
+    },
+    "SYA0105": {
+      "why": "Recorded metric debt is a ceiling, not a licence: a symbol that gets worse than its debt entry adds new debt nobody approved.",
+      "not": "# architecture.yaml: M:Acme.Billing.Invoice.Total  cyclomatic_complexity: 24\n# the method now has a complexity of 27",
+      "do": "bring the symbol back to its recorded value or better; do not raise the debt entry"
+    },
+    "SYA0106": {
+      "why": "A debt entry for a symbol that improved, disappeared or no longer has the metric keeps a ceiling higher than needed, so the symbol could get worse again unnoticed.",
+      "not": "# architecture.yaml: M:Acme.Billing.Invoice.Total  cyclomatic_complexity: 24\n# the method now has 12, or was removed",
+      "do": "lower the entry to the current value, or remove it when the symbol is within the threshold or gone"
+    },
+    "SYA0201": {
+      "why": "A value object that can be subclassed, or that compares by reference, gives two equal values different identities, and a subclass can add state that equality ignores.",
+      "not": "public class Money : IValueObject { public decimal Amount { get; } public string Currency { get; } }",
+      "do": "declare it public sealed record Money(decimal Amount, string Currency) : IValueObject (or readonly record struct)"
+    },
+    "SYA0202": {
+      "why": "A value that changes after it is built breaks every collection and comparison that holds it, and the constructor's checks no longer guarantee anything.",
+      "not": "public sealed record Email : IValueObject { public string Value { get; set; } }",
+      "do": "make the member get-only or init, and build a new value instead of changing one"
+    },
+    "SYA0203": {
+      "why": "Any caller can change the aggregate's state without the aggregate's own method, so the rules that method checks can be broken.",
+      "not": "public sealed class Order : IAggregateRoot { public OrderStatus Status { get; set; } }",
+      "do": "make the setter private and change the state through a method of the aggregate that checks its rules"
+    },
+    "SYA0204": {
+      "why": "A caller can add or remove parts through the exposed collection and bypass the aggregate's rules, for example a line added without updating the total.",
+      "not": "public sealed class Order : IAggregateRoot { public List<OrderLine> Lines { get; } = []; }",
+      "do": "keep the collection in a private field, expose IReadOnlyList<T> (or IReadOnlyCollection/IReadOnlyDictionary), and add parts through a method"
+    },
+    "SYA0205": {
+      "why": "A debt entry for a symbol that now conforms, or is gone, still exempts it, so the violation could come back unnoticed.",
+      "not": "shape_debt: [{ project: Shop.Domain, symbol: \"P:Shop.Orders.Order.Status\", rule: SYA0203 }]  # the setter is private now",
+      "do": "remove the entry in the same pull request that fixed or removed the symbol"
+    },
+    "SYA0901": {
+      "why": "Without a valid architecture.yaml above the project, no dependency or metric rule can run, so the architecture is not checked at all.",
+      "not": "# no architecture.yaml at the repository root, or:\nrules:\n  - from: Domain\n    to: [Persistance]   # names a layer, module or set that is not defined",
+      "do": "run `sy11a-arch init` at the repository root to draft architecture.yaml, then fix every reported problem until the manifest parses and every name in it is defined"
+    },
+    "SYG0001": {
+      "why": "A file named like an EF Core migration is treated as generated and no analyzer looks at it, so any other code placed in it escapes the gate.",
+      "not": "// 20261011120000_AddOrders.cs\npublic partial class AddOrders : Migration { ... }\ninternal static class OrderHelpers { ... }",
+      "do": "keep only the migration ([Migration], deriving from Migration) or the snapshot ([DbContext], deriving from ModelSnapshot) in the file; move every other type to a normally named file"
+    },
+    "SYT0001": {
+      "why": "Without a valid declared tier, no tier's banned-symbol list applies, so a test can start processes, open sockets or read the clock unnoticed.",
+      "not": "<IsTestProject>true</IsTestProject> <!-- no Sy11aTestTier, or <Sy11aTestTier>Unit</Sy11aTestTier> -->",
+      "do": "<Sy11aTestTier>small</Sy11aTestTier> <!-- or medium or large, exactly, lowercase -->"
+    },
+    "SYT0002": {
+      "why": "A test that uses test support of a higher tier gets that tier's processes, network or clock, so its declared tier no longer holds.",
+      "not": "<Sy11aTestTier>small</Sy11aTestTier> <ProjectReference Include=\"..\\Foo.Testing\\Foo.Testing.csproj\" /> <!-- Foo.Testing is large -->",
+      "do": "<Sy11aTestTier>large</Sy11aTestTier> <!-- match the referenced support, or move the small tests to a project without that reference -->"
+    },
+    "SYT0003": {
+      "why": "The test gate (tiers, sandbox, mutation runs) is built for xUnit v3 on Microsoft.Testing.Platform; a project on another framework or runner is outside it.",
+      "not": "<PackageReference Include=\"xunit\" /> <PackageReference Include=\"Microsoft.NET.Test.Sdk\" />",
+      "do": "<OutputType>Exe</OutputType> <PackageReference Include=\"xunit.v3\" /> <!-- global.json: \"test\": { \"runner\": \"Microsoft.Testing.Platform\" } -->"
+    },
+    "SYT0004": {
+      "why": "An old xunit.v3 lacks fixes the gate relies on, and a version set per project drifts from the rest of the repository.",
+      "not": "<PackageReference Include=\"xunit.v3\" Version=\"3.2.0\" />",
+      "do": "<PackageVersion Include=\"xunit.v3\" Version=\"4.0.1\" /> <!-- in Directory.Packages.props; at least 4.0.0 --> <PackageReference Include=\"xunit.v3\" />"
+    },
+    "SYT0005": {
+      "why": "Tests on another target framework run the production code on a runtime it never ships on.",
+      "not": "<TargetFramework>net8.0</TargetFramework> <!-- the referenced project targets net10.0 -->",
+      "do": "<TargetFramework>net10.0</TargetFramework> <!-- the same as the projects under test -->"
+    },
+    "SYT0006": {
+      "why": "xunit.v3 already sets this for Microsoft.Testing.Platform (lab #134); the extra line changes nothing and hides what the project really configures.",
+      "not": "<TestingPlatformDotnetTestSupport>true</TestingPlatformDotnetTestSupport>",
+      "do": "<!-- delete the property; OutputType Exe and the xunit.v3 package are enough -->"
+    },
+    "SYT0007": {
+      "why": "A switch that overwrites the expected file turns a failing test green by accepting whatever the code now produces; nobody reviews what changed.",
+      "not": "if (Environment.GetEnvironmentVariable(\"UPDATE_GOLDEN\") is \"1\") { File.WriteAllText(path, actual); return; } Assert.Equal(File.ReadAllText(path), actual);",
+      "do": "Assert.Equal(\"expected\", actual.Status); Assert.Equal(3, actual.Items.Count); // explicit asserts on what matters"
+    },
+    "SYT0008": {
+      "why": "A test that retries until it passes hides the flakiness it should expose; only sy11a-test retries, and it reports what it retried (R-075).",
+      "not": "for (int attempt = 1; ; attempt++) { try { return await run(); } catch (IOException) when (attempt < 10) { await Task.Delay(100); } }",
+      "do": "remove the cause (wait for the resource explicitly, isolate the shared file), or poll only a read: while (!IsReady() && DateTimeOffset.UtcNow < deadline) await Task.Delay(100);"
+    },
+    "SYT0009": {
+      "why": "sy11a-test reads changed-lines coverage from coverlet.MTP; a test project without it, or on another version, gives no or different coverage data.",
+      "not": "<PackageReference Include=\"coverlet.MTP\" Version=\"10.1.1\" /> <!-- or no reference at all -->",
+      "do": "<PackageVersion Include=\"coverlet.MTP\" Version=\"[10.1.0]\" /> <!-- in Directory.Packages.props --> <PackageReference Include=\"coverlet.MTP\" />"
+    },
+    "SYT0010": {
+      "why": "A test that spells the version of a pinned package keeps a copy of the pin: when the pin moves, the test still asserts the old version, and it fails against a version nobody ships.",
+      "not": "Assert.Equal(\"13.0.1\", actual.Version); // the version of a pinned package, spelled as a literal",
+      "do": "Assert.Equal(PackageVersion, actual.Version); // the production constant, or the version read from Directory.Packages.props"
+    },
+    "VSTHRD002": {
+      "why": "Blocking on a task with Result or Wait can deadlock and ties up a thread.",
+      "not": "string text = ReadAsync().Result;",
+      "do": "string text = await ReadAsync().ConfigureAwait(false);"
+    },
+    "VSTHRD003": {
+      "why": "Awaiting a task that another method started and stored can deadlock when that task needs the awaiting context.",
+      "not": "await _acceptLoop.ConfigureAwait(false);",
+      "do": "Task acceptLoop = AcceptAsync(cancellationToken);\nawait acceptLoop.ConfigureAwait(false);"
+    },
+    "VSTHRD103": {
+      "why": "A blocking call inside an async method holds the thread; an async overload frees it.",
+      "not": "File.WriteAllText(path, text);",
+      "do": "await File.WriteAllTextAsync(path, text, cancellationToken).ConfigureAwait(false);"
+    },
+    "VSTHRD202": {
+      "why": "A method whose only statement is one final await is a forwarder with no work of its own (#679); only an interface implementation or override may forward (SYS0005).",
+      "not": "private async Task SaveAsync(CancellationToken cancellationToken) => await _store.SaveAsync(cancellationToken).ConfigureAwait(false);",
+      "do": "await _store.SaveAsync(cancellationToken).ConfigureAwait(false); // remove the forwarder: inline it, call the helper (in a test, from a theory), or add real work"
+    }
+  }
+}

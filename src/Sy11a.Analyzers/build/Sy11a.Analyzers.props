@@ -1,0 +1,5 @@
+<Project>
+
+  <Import Project="$(MSBuildThisFileDirectory)../buildTransitive/Sy11a.Analyzers.props" />
+
+</Project>

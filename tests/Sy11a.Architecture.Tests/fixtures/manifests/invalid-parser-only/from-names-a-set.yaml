@@ -1,0 +1,8 @@
+version: 1
+sets:
+  s:
+    allow: ["N:A"]
+rules:
+  - from: s
+    to: ["N:A"]
+    principle: p

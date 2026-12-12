@@ -1,0 +1,114 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <RootNamespace>Sy11a.Arch</RootNamespace>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>sy11a-arch</ToolCommandName>
+    <PackageId>Sy11a.Arch</PackageId>
+    <RepositoryUrl>https://github.com/sy11a/sy11a_analyzers</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <Version>0.46.2</Version> <!-- x-release-please-version -->
+    <Description>dotnet tool that loads a solution, runs the architecture checks of case 0004 (graph, names, metrics, duplicates), and reports findings as SARIF.</Description>
+    <GeneratePackageOnBuild>false</GeneratePackageOnBuild>
+  </PropertyGroup>
+
+  <!-- SY-POLICYVERSION (lockstep with Sy11a.Analyzers and sy11a-lint
+       (review 2026-10-14)): the tool's own expected Sy11a.Analyzers version,
+       embedded as an AssemblyMetadata attribute at build time the same way
+       sy11a-lint does it (Sy11a.Lint.csproj; only the version is copied here, not
+       the lint's hashes). The property group must live outside any Condition so the
+       value is set on every build. -->
+  <PropertyGroup>
+    <Sy11aCsprojPath>$(MSBuildThisFileDirectory)/../Sy11a.Analyzers/Sy11a.Analyzers.csproj</Sy11aCsprojPath>
+    <Sy11aCsprojVersionRegex>&lt;Version&gt;([^&lt;]+)&lt;/Version&gt;</Sy11aCsprojVersionRegex>
+    <Sy11aPackageVersion>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText($(Sy11aCsprojPath))), $(Sy11aCsprojVersionRegex)).Groups[1].Value)</Sy11aPackageVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="System.CommandLine" />
+    <PackageReference Include="Microsoft.CodeAnalysis.Workspaces.MSBuild" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Workspaces" />
+    <!-- The Arch library references YamlDotNet with PrivateAssets="all" (the packaging
+         for an analyzer assembly), so this tool must pin it itself to surface it at run time. -->
+    <PackageReference Include="YamlDotNet" />
+    <!-- Catalog loader (case 0005 R-020): the JSON Schema 2020-12 evaluator; version in Directory.Packages.props. -->
+    <PackageReference Include="JsonSchema.Net" />
+  </ItemGroup>
+
+  <!-- Catalog entries and the schema that validates them (case 0005 R-020); logical names match CatalogLoader's expected prefix and name. -->
+  <ItemGroup>
+    <EmbeddedResource Include="../../catalog/patterns/*.yaml">
+      <LogicalName>Sy11a.Arch.Catalog.patterns.%(Filename)%(Extension)</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="../../catalog/patterns/schema.json">
+      <LogicalName>Sy11a.Arch.Catalog.schema.json</LogicalName>
+    </EmbeddedResource>
+  </ItemGroup>
+
+  <!-- The Microsoft.Build.* contract assemblies live in the SDK the consumer pins in global.json;
+       the tool process must not carry its own copy of them. ExcludeAssets="runtime" keeps the
+       contract assemblies out of bin/ so the SDK's MSBuild.dll is the only one loaded. MSBuild.Locator
+       ships its runtime assembly: it is the API the tool calls before loading MSBuild, and unlike
+       the contract assemblies it must be present in the tool package, so it carries neither
+       PrivateAssets="all" nor ExcludeAssets="runtime".
+       Microsoft.NET.StringTools is compile-only for the same reason: Microsoft.Build.Framework
+       18.12.2 depends on it, and the locator's MSBL001 check rejects a copy-local copy of it
+       (the SDK's own MSBuild loads it at run time). -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Build.Locator" />
+    <PackageReference Include="Microsoft.Build.Framework" PrivateAssets="all" ExcludeAssets="runtime" />
+    <PackageReference Include="Microsoft.Build" PrivateAssets="all" ExcludeAssets="runtime" />
+    <PackageReference Include="Microsoft.Build.Utilities.Core" PrivateAssets="all" ExcludeAssets="runtime" />
+    <PackageReference Include="Microsoft.NET.StringTools" PrivateAssets="all" ExcludeAssets="runtime" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Sy11a.Gate/Sy11a.Gate.csproj" />
+    <ProjectReference Include="../Sy11a.Gate.Verdicts/Sy11a.Gate.Verdicts.csproj" />
+    <!-- The shared System.CommandLine component of the CLI tools (case 0012, #965). -->
+    <ProjectReference Include="../Sy11a.Cli/Sy11a.Cli.csproj" />
+    <!-- Sy11a.Analyzers.Architecture and Sy11a.Metrics are netstandard2.0 libraries built against
+         Roslyn 5.0 (the analyzer floor); the tool calls them directly, and the tool process carries
+         Roslyn 5.12 (Microsoft.CodeAnalysis.Workspaces.MSBuild 5.12.0). At run time the runtime loads
+         the 5.12 assembly the tool carries for a 5.0 reference because a higher version satisfies a
+         lower one. PrivateAssets="all" keeps the projects' analyzer assets (Roslyn analyzer
+         registration) out of the dotnet tool. -->
+    <ProjectReference Include="../Sy11a.Analyzers.Architecture/Sy11a.Analyzers.Architecture.csproj" PrivateAssets="all" />
+    <ProjectReference Include="../Sy11a.Metrics/Sy11a.Metrics.csproj" PrivateAssets="all" />
+    <!-- #1369 S2b: the generator replay of the rebuilt Solution (netstandard2.0, a compiler extension of its own). A plain
+         runtime dependency: it flows to every project that loads a solution through this tool, the tests included. -->
+    <ProjectReference Include="../Sy11a.Arch.GeneratorReplay/Sy11a.Arch.GeneratorReplay.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Sy11a.Arch.Tests.Support" />
+    <InternalsVisibleTo Include="Sy11a.Arch.Tests.Duplicates" />
+    <InternalsVisibleTo Include="Sy11a.Arch.Tests.Check" />
+    <InternalsVisibleTo Include="Sy11a.Arch.Tests.Pack" />
+    <InternalsVisibleTo Include="Sy11a.Arch.Tests.Profile" />
+    <InternalsVisibleTo Include="Sy11a.Arch.Tests.Workspace" />
+    <InternalsVisibleTo Include="Sy11a.Arch.SmallTests" />
+  </ItemGroup>
+
+  <Target Name="_Sy11aArchEmbedPackageVersion"
+          BeforeTargets="CoreCompile">
+    <Error
+      Code="SY-MANIFEST"
+      Condition="'$(Sy11aPackageVersion)' == ''"
+      Text="sy11a-arch: failed to read Sy11aPackageVersion at build time (the Sy11a.Analyzers csproj's Version element is required)" />
+    <PropertyGroup>
+      <_Sy11aGeneratedPropsFile>$(IntermediateOutputPath)Sy11a.Arch.AssemblyMetadata.g.cs</_Sy11aGeneratedPropsFile>
+    </PropertyGroup>
+    <WriteLinesToFile
+      File="$(_Sy11aGeneratedPropsFile)"
+      Lines="[assembly: System.Reflection.AssemblyMetadata(&quot;Sy11aPackageVersion&quot;, &quot;$(Sy11aPackageVersion)&quot;)];"
+      Overwrite="true" />
+    <ItemGroup>
+      <Compile Include="$(_Sy11aGeneratedPropsFile)" />
+    </ItemGroup>
+  </Target>
+
+</Project>

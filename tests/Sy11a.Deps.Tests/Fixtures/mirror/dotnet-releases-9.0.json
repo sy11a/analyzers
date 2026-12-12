@@ -1,0 +1,382 @@
+{
+ "channel-version": "9.0",
+ "latest-release": "9.0.22",
+ "latest-release-date": "2026-10-25",
+ "latest-release-security": true,
+ "latest-runtime": "9.0.22",
+ "latest-sdk": "9.0.320",
+ "support-phase": "maintenance",
+ "release-type": "sts",
+ "eol-date": "2026-11-10",
+ "lifecycle-policy": "https://aka.ms/dotnetcoresupport",
+ "releases": [
+  {
+   "release-date": "2026-10-25",
+   "release-version": "9.0.22",
+   "security": true,
+   "cve-list": [
+    {
+     "cve-id": "CVE-2026-111497",
+     "cve-url": "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-111497"
+    },
+    {
+     "cve-id": "CVE-2026-70197",
+     "cve-url": "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-70197"
+    },
+    {
+     "cve-id": "CVE-2026-114148",
+     "cve-url": "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-114148"
+    }
+   ],
+   "release-notes": "https://github.com/dotnet/core/blob/main/release-notes/9.0/9.0.22/9.0.22.md",
+   "runtime": {
+    "version": "9.0.22",
+    "version-display": "9.0.22",
+    "vs-version": "17.14.43, 18.11.2",
+    "vs-mac-version": "",
+    "files": [
+     {
+      "name": "dotnet-runtime-linux-arm.tar.gz",
+      "rid": "linux-arm",
+      "url": "https://builds.dotnet.microsoft.com/dotnet/Runtime/9.0.22/dotnet-runtime-9.0.22-linux-arm.tar.gz",
+      "hash": "f70f30f57b0178d5e3ac0eac62485daeaad31fc8e7ed04e86d323ae22b138da161f5f70f55c6e93e7c964f9adb3ed18c2aecf7c07aaf7914f2b7cdc77cf8566c"
+     }
+    ]
+   },
+   "sdk": {
+    "version": "9.0.320",
+    "version-display": "9.0.320",
+    "runtime-version": "9.0.22",
+    "vs-version": "17.14.43",
+    "vs-mac-version": "",
+    "vs-support": "",
+    "vs-mac-support": "",
+    "csharp-version": "13.0",
+    "fsharp-version": "9.0",
+    "vb-version": "17.13",
+    "files": [
+     {
+      "name": "dotnet-sdk-linux-arm.tar.gz",
+      "rid": "linux-arm",
+      "url": "https://builds.dotnet.microsoft.com/dotnet/Sdk/9.0.320/dotnet-sdk-9.0.320-linux-arm.tar.gz",
+      "hash": "ef41396f393161cceb93acfb08b942556838b6213d6176b32428c3d8d00f0fd597bd5bacdefdaf01c9421fe18e8b0ba771a170b3af81ba6cb6b51e00e505bcbf"
+     }
+    ]
+   },
+   "sdks": [
+    {
+     "version": "9.0.320",
+     "version-display": "9.0.320",
+     "runtime-version": "9.0.22",
+     "vs-version": "17.14.43",
+     "vs-mac-version": "",
+     "vs-support": "",
+     "vs-mac-support": "",
+     "csharp-version": "13.0",
+     "fsharp-version": "9.0",
+     "vb-version": "17.13",
+     "files": [
+      {
+       "name": "dotnet-sdk-linux-arm.tar.gz",
+       "rid": "linux-arm",
+       "url": "https://builds.dotnet.microsoft.com/dotnet/Sdk/9.0.320/dotnet-sdk-9.0.320-linux-arm.tar.gz",
+       "hash": "ef41396f393161cceb93acfb08b942556838b6213d6176b32428c3d8d00f0fd597bd5bacdefdaf01c9421fe18e8b0ba771a170b3af81ba6cb6b51e00e505bcbf"
+      }
+     ]
+    }
+   ],
+   "aspnetcore-runtime": {
+    "version": "9.0.22",
+    "version-display": "9.0.22",
+    "version-aspnetcoremodule": [
+     "19.0.26296.22"
+    ],
+    "vs-version": "17.14.43, 18.11.2",
+    "files": [
+     {
+      "name": "aspnetcore-runtime-linux-arm.tar.gz",
+      "rid": "linux-arm",
+      "url": "https://builds.dotnet.microsoft.com/dotnet/aspnetcore/Runtime/9.0.22/aspnetcore-runtime-9.0.22-linux-arm.tar.gz",
+      "hash": "8a7500a81c60da7e99a490a9101053028a5dac0cae79f44cecf938755b44641ccd2dda763df13d7a1db0bc8544639575bc84c1b0bf925d42af66fd81eca37952"
+     }
+    ]
+   },
+   "windowsdesktop": {
+    "version": "9.0.22",
+    "version-display": "9.0.22",
+    "files": [
+     {
+      "name": "windowsdesktop-runtime-win-arm64.exe",
+      "rid": "win-arm64",
+      "url": "https://builds.dotnet.microsoft.com/dotnet/WindowsDesktop/9.0.22/windowsdesktop-runtime-9.0.22-win-arm64.exe",
+      "hash": "92ebc7b75d9e8253da5ee2306adba2716453a64072f47afc57f45b5e3137b41b83b2e7a0e5a2745d7b4b597139aa3ceb3900eabb6226cebc75243f77f3844326"
+     }
+    ]
+   }
+  },
+  {
+   "release-date": "2026-10-13",
+   "release-version": "9.0.21",
+   "security": true,
+   "cve-list": [
+    {
+     "cve-id": "CVE-2026-66822",
+     "cve-url": "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-66822"
+    },
+    {
+     "cve-id": "CVE-2026-58280",
+     "cve-url": "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-58280"
+    },
+    {
+     "cve-id": "CVE-2026-69651",
+     "cve-url": "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-69651"
+    },
+    {
+     "cve-id": "CVE-2026-96958",
+     "cve-url": "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-96958"
+    },
+    {
+     "cve-id": "CVE-2026-96960",
+     "cve-url": "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-96960"
+    },
+    {
+     "cve-id": "CVE-2026-96959",
+     "cve-url": "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-96959"
+    },
+    {
+     "cve-id": "CVE-2026-84008",
+     "cve-url": "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-84008"
+    },
+    {
+     "cve-id": "CVE-2026-70174",
+     "cve-url": "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-70174"
+    },
+    {
+     "cve-id": "CVE-2026-87697",
+     "cve-url": "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-87697"
+    },
+    {
+     "cve-id": "CVE-2026-70035",
+     "cve-url": "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-70035"
+    },
+    {
+     "cve-id": "CVE-2026-83520",
+     "cve-url": "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-83520"
+    },
+    {
+     "cve-id": "CVE-2026-96229",
+     "cve-url": "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-96229"
+    },
+    {
+     "cve-id": "CVE-2026-96232",
+     "cve-url": "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-96232"
+    },
+    {
+     "cve-id": "CVE-2026-96234",
+     "cve-url": "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-96234"
+    },
+    {
+     "cve-id": "CVE-2026-70007",
+     "cve-url": "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-70007"
+    },
+    {
+     "cve-id": "CVE-2026-96224",
+     "cve-url": "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-96224"
+    },
+    {
+     "cve-id": "CVE-2026-96235",
+     "cve-url": "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-96235"
+    },
+    {
+     "cve-id": "CVE-2026-85363",
+     "cve-url": "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-85363"
+    },
+    {
+     "cve-id": "CVE-2026-96233",
+     "cve-url": "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-96233"
+    },
+    {
+     "cve-id": "CVE-2026-70175",
+     "cve-url": "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-70175"
+    },
+    {
+     "cve-id": "CVE-2026-70196",
+     "cve-url": "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-70196"
+    },
+    {
+     "cve-id": "CVE-2026-70179",
+     "cve-url": "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-70179"
+    },
+    {
+     "cve-id": "CVE-2026-70181",
+     "cve-url": "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-70181"
+    },
+    {
+     "cve-id": "CVE-2026-70161",
+     "cve-url": "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-70161"
+    },
+    {
+     "cve-id": "CVE-2026-70165",
+     "cve-url": "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-70165"
+    },
+    {
+     "cve-id": "CVE-2026-70190",
+     "cve-url": "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-70190"
+    },
+    {
+     "cve-id": "CVE-2026-96238",
+     "cve-url": "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-96238"
+    },
+    {
+     "cve-id": "CVE-2026-96237",
+     "cve-url": "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-96237"
+    },
+    {
+     "cve-id": "CVE-2026-70159",
+     "cve-url": "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-70159"
+    },
+    {
+     "cve-id": "CVE-2026-70186",
+     "cve-url": "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-70186"
+    },
+    {
+     "cve-id": "CVE-2026-105016",
+     "cve-url": "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-105016"
+    },
+    {
+     "cve-id": "CVE-2026-85790",
+     "cve-url": "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-85790"
+    },
+    {
+     "cve-id": "CVE-2026-70162",
+     "cve-url": "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-70162"
+    },
+    {
+     "cve-id": "CVE-2026-70183",
+     "cve-url": "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-70183"
+    },
+    {
+     "cve-id": "CVE-2026-88092",
+     "cve-url": "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-88092"
+    },
+    {
+     "cve-id": "CVE-2026-70188",
+     "cve-url": "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-70188"
+    },
+    {
+     "cve-id": "CVE-2026-96230",
+     "cve-url": "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-96230"
+    },
+    {
+     "cve-id": "CVE-2026-92707",
+     "cve-url": "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-92707"
+    },
+    {
+     "cve-id": "CVE-2026-96231",
+     "cve-url": "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-96231"
+    },
+    {
+     "cve-id": "CVE-2026-96225",
+     "cve-url": "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-96225"
+    },
+    {
+     "cve-id": "CVE-2026-70197",
+     "cve-url": "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-70197"
+    },
+    {
+     "cve-id": "CVE-2026-96236",
+     "cve-url": "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-96236"
+    }
+   ],
+   "release-notes": "https://github.com/dotnet/core/blob/main/release-notes/9.0/9.0.21/9.0.21.md",
+   "runtime": {
+    "version": "9.0.21",
+    "version-display": "9.0.21",
+    "vs-version": "17.14.42, 18.10.4, 18.11.0",
+    "vs-mac-version": "",
+    "files": [
+     {
+      "name": "dotnet-runtime-linux-arm.tar.gz",
+      "rid": "linux-arm",
+      "url": "https://builds.dotnet.microsoft.com/dotnet/Runtime/9.0.21/dotnet-runtime-9.0.21-linux-arm.tar.gz",
+      "hash": "ae66375d3132907e86314197c8f9fd065a3c1fd8e390684eeffa787ccdbb9819df03546d5d395b14195b76c02d7e965b100d215f77753b57c2bf17a15d5fe2a0"
+     }
+    ]
+   },
+   "sdk": {
+    "version": "9.0.319",
+    "version-display": "9.0.319",
+    "runtime-version": "9.0.21",
+    "vs-version": "17.14.42",
+    "vs-mac-version": "",
+    "vs-support": "",
+    "vs-mac-support": "",
+    "csharp-version": "13.0",
+    "fsharp-version": "9.0",
+    "vb-version": "17.13",
+    "files": [
+     {
+      "name": "dotnet-sdk-linux-arm.tar.gz",
+      "rid": "linux-arm",
+      "url": "https://builds.dotnet.microsoft.com/dotnet/Sdk/9.0.319/dotnet-sdk-9.0.319-linux-arm.tar.gz",
+      "hash": "bc28bcd0e796b2ea5ebcf0f0787b7f7c3581202bbebc2a0172d87c0bb51f66bbd61a13fd6cec300151613c51604758be1d544b23153a30f4fdabbfade8afe93e"
+     }
+    ]
+   },
+   "sdks": [
+    {
+     "version": "9.0.319",
+     "version-display": "9.0.319",
+     "runtime-version": "9.0.21",
+     "vs-version": "17.14.42",
+     "vs-mac-version": "",
+     "vs-support": "",
+     "vs-mac-support": "",
+     "csharp-version": "13.0",
+     "fsharp-version": "9.0",
+     "vb-version": "17.13",
+     "files": [
+      {
+       "name": "dotnet-sdk-linux-arm.tar.gz",
+       "rid": "linux-arm",
+       "url": "https://builds.dotnet.microsoft.com/dotnet/Sdk/9.0.319/dotnet-sdk-9.0.319-linux-arm.tar.gz",
+       "hash": "bc28bcd0e796b2ea5ebcf0f0787b7f7c3581202bbebc2a0172d87c0bb51f66bbd61a13fd6cec300151613c51604758be1d544b23153a30f4fdabbfade8afe93e"
+      }
+     ]
+    }
+   ],
+   "aspnetcore-runtime": {
+    "version": "9.0.21",
+    "version-display": "9.0.21",
+    "version-aspnetcoremodule": [
+     "19.0.26278.21"
+    ],
+    "vs-version": "17.14.42, 18.10.4, 18.11.0",
+    "files": [
+     {
+      "name": "aspnetcore-runtime-linux-arm.tar.gz",
+      "rid": "linux-arm",
+      "url": "https://builds.dotnet.microsoft.com/dotnet/aspnetcore/Runtime/9.0.21/aspnetcore-runtime-9.0.21-linux-arm.tar.gz",
+      "hash": "bf0d1e2bf88f48366bd397adc6f027b594a7c1515bb1acfc75e58b79a1771ada4b38d403d59e345c3157f8c44e294c4b39d0ccae5c20fd8fa5e3c03e9ae40a60"
+     }
+    ]
+   },
+   "windowsdesktop": {
+    "version": "9.0.21",
+    "version-display": "9.0.21",
+    "files": [
+     {
+      "name": "windowsdesktop-runtime-win-arm64.exe",
+      "rid": "win-arm64",
+      "url": "https://builds.dotnet.microsoft.com/dotnet/WindowsDesktop/9.0.21/windowsdesktop-runtime-9.0.21-win-arm64.exe",
+      "hash": "161fc338da509ca4a00a983194ab5b21eaafb3e3f8db6b2138b741c8dc42e2c6118bca902e8b6e9d87e7c422e43262a5b91b06b007bbab9d2307e4bf5223fa5c"
+     }
+    ]
+   }
+  }
+ ],
+ "signature": {
+  "expiration": "2027-01-23T19:29:48.3503965+00:00",
+  "file": "releases.json.20261025192948.p7s"
+ }
+}

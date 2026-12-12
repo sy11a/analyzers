@@ -1,0 +1,7 @@
+version: 1
+modules:
+  Core: ["A"]
+layers:
+  Core:
+    namespaces: ["B"]
+rules: []

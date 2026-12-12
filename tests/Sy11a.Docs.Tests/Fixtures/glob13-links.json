@@ -1,0 +1,468 @@
+{
+  "glob": "13.0.5",
+  "node": "v24.15.0",
+  "options": {
+    "absolute": false,
+    "dot": true,
+    "follow": false,
+    "nodir": true
+  },
+  "layout": [
+    {
+      "path": "common",
+      "kind": "dir",
+      "target": null
+    },
+    {
+      "path": "common/dir",
+      "kind": "dir",
+      "target": null
+    },
+    {
+      "path": "common/dir/a.md",
+      "kind": "file",
+      "target": null
+    },
+    {
+      "path": "common/dir/sub",
+      "kind": "dir",
+      "target": null
+    },
+    {
+      "path": "common/dir/sub/b.md",
+      "kind": "file",
+      "target": null
+    },
+    {
+      "path": "deep",
+      "kind": "dir",
+      "target": null
+    },
+    {
+      "path": "deep/x.md",
+      "kind": "file",
+      "target": null
+    },
+    {
+      "path": "file.md",
+      "kind": "link",
+      "target": "real.md"
+    },
+    {
+      "path": "gone",
+      "kind": "link",
+      "target": "nowhere"
+    },
+    {
+      "path": "innerdir",
+      "kind": "dir",
+      "target": null
+    },
+    {
+      "path": "innerdir/in",
+      "kind": "link",
+      "target": "../deep"
+    },
+    {
+      "path": "loop",
+      "kind": "link",
+      "target": "."
+    },
+    {
+      "path": "outer",
+      "kind": "link",
+      "target": "innerdir"
+    },
+    {
+      "path": "pkg",
+      "kind": "dir",
+      "target": null
+    },
+    {
+      "path": "pkg/lnk",
+      "kind": "link",
+      "target": "../target"
+    },
+    {
+      "path": "pkg/real",
+      "kind": "dir",
+      "target": null
+    },
+    {
+      "path": "pkg/real/a.md",
+      "kind": "file",
+      "target": null
+    },
+    {
+      "path": "pkg/shared",
+      "kind": "link",
+      "target": "../common/dir"
+    },
+    {
+      "path": "real",
+      "kind": "dir",
+      "target": null
+    },
+    {
+      "path": "real/lnk",
+      "kind": "link",
+      "target": "../target"
+    },
+    {
+      "path": "real/own.md",
+      "kind": "file",
+      "target": null
+    },
+    {
+      "path": "real.md",
+      "kind": "file",
+      "target": null
+    },
+    {
+      "path": "shared",
+      "kind": "link",
+      "target": "common/dir"
+    },
+    {
+      "path": "target",
+      "kind": "dir",
+      "target": null
+    },
+    {
+      "path": "target/a.md",
+      "kind": "file",
+      "target": null
+    },
+    {
+      "path": "target/sub",
+      "kind": "dir",
+      "target": null
+    },
+    {
+      "path": "target/sub/b.md",
+      "kind": "file",
+      "target": null
+    },
+    {
+      "path": "top.md",
+      "kind": "file",
+      "target": null
+    }
+  ],
+  "cases": [
+    {
+      "pattern": "shared/**/*.md",
+      "matches": [
+        "shared/a.md",
+        "shared/sub/b.md"
+      ]
+    },
+    {
+      "pattern": "shared/*.md",
+      "matches": [
+        "shared/a.md"
+      ]
+    },
+    {
+      "pattern": "pkg/shared/**/*.md",
+      "matches": [
+        "pkg/shared/a.md",
+        "pkg/shared/sub/b.md"
+      ]
+    },
+    {
+      "pattern": "real/**/*.md",
+      "matches": [
+        "real/lnk/a.md",
+        "real/own.md"
+      ]
+    },
+    {
+      "pattern": "pkg/**/*.md",
+      "matches": [
+        "pkg/lnk/a.md",
+        "pkg/real/a.md",
+        "pkg/shared/a.md"
+      ]
+    },
+    {
+      "pattern": "**/*.md",
+      "matches": [
+        "common/dir/a.md",
+        "common/dir/sub/b.md",
+        "deep/x.md",
+        "file.md",
+        "pkg/real/a.md",
+        "real.md",
+        "real/own.md",
+        "target/a.md",
+        "target/sub/b.md",
+        "top.md"
+      ]
+    },
+    {
+      "pattern": "**/a.md",
+      "matches": [
+        "common/dir/a.md",
+        "pkg/real/a.md",
+        "target/a.md"
+      ]
+    },
+    {
+      "pattern": "*/a.md",
+      "matches": [
+        "shared/a.md",
+        "target/a.md"
+      ]
+    },
+    {
+      "pattern": "sh?red/a.md",
+      "matches": [
+        "shared/a.md"
+      ]
+    },
+    {
+      "pattern": "pkg/*/a.md",
+      "matches": [
+        "pkg/lnk/a.md",
+        "pkg/real/a.md",
+        "pkg/shared/a.md"
+      ]
+    },
+    {
+      "pattern": "outer/in/*.md",
+      "matches": [
+        "outer/in/x.md"
+      ]
+    },
+    {
+      "pattern": "outer/**/*.md",
+      "matches": [
+        "outer/in/x.md"
+      ]
+    },
+    {
+      "pattern": "**/x.md",
+      "matches": [
+        "deep/x.md"
+      ]
+    },
+    {
+      "pattern": "gone/*.md",
+      "matches": []
+    },
+    {
+      "pattern": "gone/**",
+      "matches": [
+        "gone"
+      ]
+    },
+    {
+      "pattern": "*.md",
+      "matches": [
+        "file.md",
+        "real.md",
+        "top.md"
+      ]
+    },
+    {
+      "pattern": "loop/**/*.md",
+      "matches": [
+        "loop/common/dir/a.md",
+        "loop/common/dir/sub/b.md",
+        "loop/deep/x.md",
+        "loop/file.md",
+        "loop/innerdir/in/x.md",
+        "loop/loop/file.md",
+        "loop/loop/real.md",
+        "loop/loop/top.md",
+        "loop/pkg/lnk/a.md",
+        "loop/pkg/real/a.md",
+        "loop/pkg/shared/a.md",
+        "loop/real.md",
+        "loop/real/lnk/a.md",
+        "loop/real/own.md",
+        "loop/shared/a.md",
+        "loop/target/a.md",
+        "loop/target/sub/b.md",
+        "loop/top.md"
+      ]
+    },
+    {
+      "pattern": "shared/**",
+      "matches": [
+        "shared",
+        "shared/a.md",
+        "shared/sub/b.md"
+      ]
+    },
+    {
+      "pattern": "real/**",
+      "matches": [
+        "real/lnk",
+        "real/own.md"
+      ]
+    },
+    {
+      "pattern": "outer/**",
+      "matches": [
+        "outer",
+        "outer/in"
+      ]
+    },
+    {
+      "pattern": "**",
+      "matches": [
+        "common/dir/a.md",
+        "common/dir/sub/b.md",
+        "deep/x.md",
+        "file.md",
+        "gone",
+        "innerdir/in",
+        "loop",
+        "outer",
+        "pkg/lnk",
+        "pkg/real/a.md",
+        "pkg/shared",
+        "real.md",
+        "real/lnk",
+        "real/own.md",
+        "shared",
+        "target/a.md",
+        "target/sub/b.md",
+        "top.md"
+      ]
+    },
+    {
+      "pattern": "gone",
+      "matches": [
+        "gone"
+      ]
+    },
+    {
+      "pattern": "file.md",
+      "matches": [
+        "file.md"
+      ]
+    },
+    {
+      "pattern": "./shared/*.md",
+      "matches": [
+        "shared/a.md"
+      ]
+    },
+    {
+      "pattern": "{shared,target}/a.md",
+      "matches": [
+        "shared/a.md",
+        "target/a.md"
+      ]
+    },
+    {
+      "pattern": "*/*/a.md",
+      "matches": [
+        "common/dir/a.md",
+        "loop/shared/a.md",
+        "loop/target/a.md",
+        "pkg/lnk/a.md",
+        "pkg/real/a.md",
+        "pkg/shared/a.md",
+        "real/lnk/a.md"
+      ]
+    },
+    {
+      "pattern": "**/sub/*.md",
+      "matches": [
+        "common/dir/sub/b.md",
+        "target/sub/b.md"
+      ]
+    },
+    {
+      "pattern": "pkg/**/sub/*.md",
+      "matches": [
+        "pkg/lnk/sub/b.md",
+        "pkg/shared/sub/b.md"
+      ]
+    },
+    {
+      "pattern": "shared/**/b.md",
+      "matches": [
+        "shared/sub/b.md"
+      ]
+    },
+    {
+      "pattern": "loop/**/in/*.md",
+      "matches": [
+        "loop/innerdir/in/x.md",
+        "loop/outer/in/x.md"
+      ]
+    },
+    {
+      "pattern": "loop/*/a.md",
+      "matches": [
+        "loop/shared/a.md",
+        "loop/target/a.md"
+      ]
+    },
+    {
+      "pattern": "loop/loop/**/*.md",
+      "matches": [
+        "loop/loop/common/dir/a.md",
+        "loop/loop/common/dir/sub/b.md",
+        "loop/loop/deep/x.md",
+        "loop/loop/file.md",
+        "loop/loop/innerdir/in/x.md",
+        "loop/loop/loop/file.md",
+        "loop/loop/loop/real.md",
+        "loop/loop/loop/top.md",
+        "loop/loop/pkg/lnk/a.md",
+        "loop/loop/pkg/real/a.md",
+        "loop/loop/pkg/shared/a.md",
+        "loop/loop/real.md",
+        "loop/loop/real/lnk/a.md",
+        "loop/loop/real/own.md",
+        "loop/loop/shared/a.md",
+        "loop/loop/target/a.md",
+        "loop/loop/target/sub/b.md",
+        "loop/loop/top.md"
+      ]
+    },
+    {
+      "pattern": "pkg/**/**/*.md",
+      "matches": [
+        "pkg/lnk/a.md",
+        "pkg/real/a.md",
+        "pkg/shared/a.md"
+      ]
+    },
+    {
+      "pattern": "**/**/*.md",
+      "matches": [
+        "common/dir/a.md",
+        "common/dir/sub/b.md",
+        "deep/x.md",
+        "file.md",
+        "pkg/real/a.md",
+        "real.md",
+        "real/own.md",
+        "target/a.md",
+        "target/sub/b.md",
+        "top.md"
+      ]
+    },
+    {
+      "pattern": "loop/**/*/a.md",
+      "matches": [
+        "loop/common/dir/a.md",
+        "loop/loop/shared/a.md",
+        "loop/loop/target/a.md",
+        "loop/pkg/lnk/a.md",
+        "loop/pkg/real/a.md",
+        "loop/pkg/shared/a.md",
+        "loop/real/lnk/a.md",
+        "loop/shared/a.md",
+        "loop/target/a.md"
+      ]
+    }
+  ]
+}

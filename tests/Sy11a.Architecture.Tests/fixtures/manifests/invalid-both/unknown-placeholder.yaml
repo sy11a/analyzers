@@ -1,0 +1,7 @@
+version: 1
+modules:
+  M: ["A"]
+rules:
+  - from: M
+    to: ["[Foo]"]
+    principle: p

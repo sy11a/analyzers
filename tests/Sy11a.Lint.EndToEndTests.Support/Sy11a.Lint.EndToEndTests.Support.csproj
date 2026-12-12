@@ -1,0 +1,87 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- Case 0012 (the Lint e2e split, shape C): the shared support of the e2e suite is a real library. The three buckets
+         (Sy11a.Lint.EndToEndTests.Check, .Profile and .Affected) and the other large-tier suites that call the
+         process-heavy helpers reference it; no project links the shared files any more. It runs no test of its own. -->
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <!-- IDE0130 wants the RootNamespace plus the file's folder relative to the project. The support's folder
+         (Sy11a.Lint.EndToEndTests/) carries the namespace the files declare, so the root namespace is empty: the
+         folder path alone is then the namespace the files declare. With the default root namespace (the project name)
+         every file would want the namespace "Sy11a.Lint.EndToEndTests.Support.<folder>", which no file declares. The
+         assembly name is the project name, so the InternalsVisibleTo grants below name it unchanged. -->
+    <RootNamespace></RootNamespace>
+    <!-- The support is a manifest layer, not a test project (review 2026-11-03): it declares no
+         IsTestProject, so the architecture analyzer judges it against architecture.yaml and the shape analyzer does
+         not read it as a test application. A marker-carrying library would be judged as a test project. -->
+    <!-- The support starts processes, opens sockets and reads the clock, so it is a large-tier test support (R-025). The
+         tier is declared, so SYT0002 reads it from the assembly metadata and checks every project that references it. -->
+    <Sy11aTestTier>large</Sy11aTestTier>
+    <!-- declared test support for SY-TIERROLE (profile mode), operator 2026-11-12 -->
+    <Sy11aTestSupport>true</Sy11aTestSupport>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The support uses the xunit types (IAsyncLifetime, Assert). It is a library and not a test project, so it takes the
+         xunit packages that do not demand an executable: the xunit.v3 metapackage fails the build on a library
+         ("xUnit.net v3 test projects must be executable"). The buckets reference xunit.v3 and bring the same assemblies
+         at run time. -->
+    <PackageReference Include="xunit.v3.extensibility.core" />
+    <PackageReference Include="xunit.v3.assert" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <!-- The shared helpers keep their Sy11a.Lint.Tests namespace; the e2e helpers use them. -->
+    <Using Include="Sy11a.Lint.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- PolicyRoot reads the lint tool's internal policy closure. -->
+    <ProjectReference Include="../../src/Sy11a.Lint/Sy11a.Lint.csproj" />
+    <!-- The shared helpers of the small support are referenced, not linked: the e2e helpers call into them. -->
+    <ProjectReference Include="../Sy11a.Lint.TestSupport/Sy11a.Lint.TestSupport.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The e2e fixtures moved with the owner: they are read from the output folder (AppContext.BaseDirectory), and every
+         consumer gets them through the project reference (MSBuild copies the content of a referenced project into the
+         output folder of the project that references it). The fixture projects are content, not source: they are removed
+         from the compile items, so their .cs files are never compiled here. -->
+    <Compile Remove="fixtures/**" />
+    <Content Include="fixtures/**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Every consumer of the shared helpers. The helpers are internal to the support library, and these grants are
+         what the linked files shared before: a consumer sees the same helpers it saw when it compiled them itself.
+         The process-heavy helpers (ChildProcess, Git, RealPackages, ToolHarness) live here, so every suite that
+         calls into them needs a grant: the lint's owner and its three e2e buckets, and the other large-tier suites
+         that call them too (the analyzer package tests, the arch tests, the deps, docs, git and binlog-replay tests,
+         and the sy11a-test end-to-end and process tests). A small-tier suite may not hold a grant: it must not reach
+         a process helper (R-025). -->
+    <InternalsVisibleTo Include="Sy11a.Lint.Tests" />
+    <InternalsVisibleTo Include="Sy11a.Lint.EndToEndTests.Check" />
+    <InternalsVisibleTo Include="Sy11a.Lint.EndToEndTests.Profile" />
+    <InternalsVisibleTo Include="Sy11a.Lint.EndToEndTests.Affected" />
+    <InternalsVisibleTo Include="Sy11a.Analyzers.Tests.Support" />
+    <InternalsVisibleTo Include="Sy11a.Analyzers.Tests.Policy" />
+    <InternalsVisibleTo Include="Sy11a.Analyzers.Tests.Projects" />
+    <InternalsVisibleTo Include="Sy11a.Analyzers.Tests.Tiers" />
+    <InternalsVisibleTo Include="Sy11a.Arch.Tests.Support" />
+    <InternalsVisibleTo Include="Sy11a.Arch.Tests.Duplicates" />
+    <InternalsVisibleTo Include="Sy11a.Arch.Tests.Check" />
+    <InternalsVisibleTo Include="Sy11a.Arch.Tests.Pack" />
+    <InternalsVisibleTo Include="Sy11a.Arch.Tests.Profile" />
+    <InternalsVisibleTo Include="Sy11a.Arch.Tests.Workspace" />
+    <InternalsVisibleTo Include="Sy11a.Deps.Tests" />
+    <InternalsVisibleTo Include="Sy11a.Docs.Tests" />
+    <InternalsVisibleTo Include="Sy11a.Gate.MsbuildEvidence.Tests" />
+    <InternalsVisibleTo Include="Sy11a.Git.Tests" />
+    <InternalsVisibleTo Include="Sy11a.Test.EndToEndTests" />
+    <InternalsVisibleTo Include="Sy11a.Test.ProcessTests" />
+  </ItemGroup>
+
+</Project>

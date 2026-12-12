@@ -1,0 +1,317 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion"],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "docs": {
+      "$ref": "#/$defs/docs"
+    },
+    "git": {
+      "$ref": "#/$defs/git"
+    },
+    "deps": {
+      "$ref": "#/$defs/deps"
+    },
+    "opsec": {
+      "$ref": "#/$defs/opsec"
+    }
+  },
+  "$defs": {
+    "docs": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "sessionBudgetBytes": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "claude": {
+              "type": "integer",
+              "minimum": 1024,
+              "maximum": 65536
+            },
+            "opencode": {
+              "type": "integer",
+              "minimum": 1024,
+              "maximum": 65536
+            }
+          }
+        },
+        "fileLimits": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "agentsMd": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "lines": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 400
+                },
+                "bytes": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 32768
+                }
+              }
+            },
+            "unscopedRule": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "bytes": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 32768
+                }
+              }
+            },
+            "skill": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "lines": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 500
+                },
+                "bytes": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 65536
+                }
+              }
+            },
+            "agent": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "bytes": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 32768
+                }
+              }
+            },
+            "handoff": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "lines": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 300
+                },
+                "bytes": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 32768
+                }
+              }
+            }
+          }
+        },
+        "claudeMdForm": {
+          "type": "string",
+          "enum": ["any", "symlink", "pointer"]
+        },
+        "loadSetParity": {
+          "type": "string",
+          "enum": ["advisory", "block"]
+        },
+        "backtickPaths": {
+          "type": "string",
+          "enum": ["advisory", "block"]
+        },
+        "knowledgeRoot": {
+          "type": "string",
+          "$ref": "#/$defs/repositoryPath"
+        },
+        "legacyHomes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "$ref": "#/$defs/repositoryPath"
+          }
+        },
+        "duplication": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "minWords": {
+              "type": "integer",
+              "minimum": 30,
+              "maximum": 80
+            },
+            "templatedSiblings": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "$ref": "#/$defs/repositoryPath"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              }
+            }
+          }
+        },
+        "secrets": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "markerCap": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10
+            }
+          }
+        }
+      }
+    },
+    "git": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "dialect": {
+          "type": "string",
+          "enum": ["conventional", "backlog"]
+        },
+        "squashOnly": {
+          "type": "boolean"
+        },
+        "splitCodeAndText": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["code", "text"],
+          "properties": {
+            "code": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "text": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "localOnlyFiles": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "generatedDirs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^(?!\\.{1,2}$)[^/\\\\*?\\[\\]{}!\\s](?:[^/\\\\*?\\[\\]{}!]*[^/\\\\*?\\[\\]{}!\\s])?$",
+            "description": "A directory name the generated set adds (R-068): not empty, not '.' or '..', no '/' or '\\', no white space at either end, no glob character (* ? [ ] { } !)."
+          }
+        },
+        "releasePlease": {
+          "type": "boolean"
+        },
+        "gateSignals": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["catalog", "globalconfig"],
+          "properties": {
+            "catalog": {
+              "type": "string",
+              "$ref": "#/$defs/repositoryPath"
+            },
+            "globalconfig": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "$ref": "#/$defs/repositoryPath"
+              }
+            },
+            "ruleKinds": {
+              "type": "string",
+              "$ref": "#/$defs/repositoryPath"
+            }
+          }
+        },
+        "largeBlobBytes": {
+          "type": "integer",
+          "minimum": 262144,
+          "maximum": 10485760
+        }
+      }
+    },
+    "deps": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "tfm": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["excludeProjects"],
+          "properties": {
+            "excludeProjects": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "opsec": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "allowPaths": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["path", "rules", "reason"],
+            "properties": {
+              "path": {
+                "type": "string",
+                "$ref": "#/$defs/repositoryPath",
+                "description": "A repository-relative path glob: '/' separators, not rooted, no ':', no '\\', no empty segment, no segment that ends with a space or a dot; '*' and '**' are the wildcards of the house matcher."
+              },
+              "rules": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "enum": ["SYO0002", "SYO0003"]
+                }
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "repositoryPath": {
+      "type": "string",
+      "pattern": "^[^/\\\\:]*[^/\\\\:. ](/[^/\\\\:]*[^/\\\\:. ])*$",
+      "description": "A repository-relative path: '/' separators, not rooted, no ':', no '\\', no empty segment, no segment that ends with a space or a dot (so no '.' or '..')."
+    }
+  }
+}

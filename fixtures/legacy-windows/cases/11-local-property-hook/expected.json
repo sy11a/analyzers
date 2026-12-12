@@ -1,0 +1,9 @@
+{
+  "exitCode": 2,
+  "failing": [],
+  "nearby": [],
+  "problems": [ { "id": "SY-GRAPH" } ],
+  "accepted": [],
+  "sdkOnly": false,
+  "verdictFromFailing": false
+}

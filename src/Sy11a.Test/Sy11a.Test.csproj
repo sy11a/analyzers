@@ -1,0 +1,88 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <RootNamespace>Sy11a.Test</RootNamespace>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>sy11a-test</ToolCommandName>
+    <PackageId>Sy11a.Test</PackageId>
+    <RepositoryUrl>https://github.com/sy11a/sy11a_analyzers</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <Version>0.46.2</Version> <!-- x-release-please-version -->
+    <Description>dotnet tool that builds a solution, runs its xUnit v3 test projects on Microsoft.Testing.Platform with per-tier timeouts, and reports findings as SARIF.</Description>
+    <GeneratePackageOnBuild>false</GeneratePackageOnBuild>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="System.CommandLine" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
+    <!-- ManifestParser lives in Sy11a.Analyzers.Architecture (a netstandard2.0 analyzer assembly)
+         and is needed at run time. PrivateAssets="all" keeps the project's analyzer assets out
+         of the dotnet tool. YamlDotNet is pinned because the library also marks it PrivateAssets="all". -->
+    <ProjectReference Include="../Sy11a.Analyzers.Architecture/Sy11a.Analyzers.Architecture.csproj" PrivateAssets="all" />
+    <PackageReference Include="YamlDotNet" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Sy11a.Gate/Sy11a.Gate.csproj" />
+    <!-- The shared System.CommandLine component of the CLI tools (case 0012, #965). -->
+    <ProjectReference Include="../Sy11a.Cli/Sy11a.Cli.csproj" />
+    <!-- Runtime-only: the BuildLogger's primary output (dll) flows into this
+         project as Content (ReferenceOutputAssembly="false" drops the compile
+         reference: TestBuild never imports a logger type; OutputItemType=
+         "Content" makes the BuildLogger's TargetPath outputs become Content
+         items; CopyToOutputDirectory="PreserveNewest" copies the dll next to
+         Sy11a.Test.dll in the build output, and the dotnet pack publish step
+         globs the build output into tools/$(TargetFramework)/any/ so the dll
+         sits next to the tool's own dll in the packed tool). Pack="false"
+         stops those Content items from also being packed into content/ and
+         contentFiles/any/net11.0/ (which NU5100 rejects: an assembly in
+         content/ won't be referenced when the tool is installed). PrivateAssets=
+         "all" keeps the BuildLogger's analyzers and build-transitive assets
+         out of the package's dependency closure.
+         Targets lists the standard output-group targets so the referenced
+         project's pdb and xml come back alongside the dll. -->
+    <ProjectReference Include="../Sy11a.Gate.BuildLogger/Sy11a.Gate.BuildLogger.csproj"
+                      ReferenceOutputAssembly="false"
+                      OutputItemType="Content"
+                      CopyToOutputDirectory="PreserveNewest"
+                      Pack="false"
+                      PrivateAssets="all"
+                      Targets="Build;DebugSymbolsProjectOutputGroup;DocumentationProjectOutputGroup" />
+    <!-- Sy11a.Metrics is a netstandard2.0 library that keeps Roslyn (Microsoft.CodeAnalysis.CSharp)
+         private; the tool carries Microsoft.CodeAnalysis.CSharp itself. Complexity is never taken
+         from Cobertura (R-065): the gate's own Roslyn code computes cyclomatic complexity from
+         source, the same as CA1502.
+         No PrivateAssets="all": Sy11a.Test.Tests references this project transitively so its
+         deps.json carries Sy11a.Metrics for ChangedMethodFinder at run time (the same dll would
+         otherwise need a second ProjectReference). -->
+    <ProjectReference Include="../Sy11a.Metrics/Sy11a.Metrics.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="sy11a-test.targets" Pack="true" PackagePath="tools" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- T26b: the tool ships the small tier's banned-symbol lists as embedded
+       resources so SmallTierBannedList.Parse can read them from the tool's
+       assembly instead of from the repository. A medium project's compiler
+       inputs never carry the small list (R-022 cumulative); the tool ships
+       the list of its own release, and SmallCandidateFinder feeds both tiers
+       into a project whose compilation is medium or large. -->
+  <ItemGroup>
+    <EmbeddedResource Include="../Sy11a.Analyzers/buildTransitive/BannedSymbols.Sy11a.TierSmall.txt">
+      <LogicalName>Sy11a.Test.BannedSymbols.Sy11a.TierSmall.txt</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="../Sy11a.Analyzers/buildTransitive/BannedSymbols.Sy11a.TierMedium.txt">
+      <LogicalName>Sy11a.Test.BannedSymbols.Sy11a.TierMedium.txt</LogicalName>
+    </EmbeddedResource>
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Sy11a.Test.Tests" />
+    <InternalsVisibleTo Include="Sy11a.Test.ProcessTests" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,53 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- #1127: the shared helpers, the package fixture and the consumer fixtures of the three Sy11a.Analyzers.Tests buckets
+         (.Policy, .Tiers, .Projects) are a real library, like Sy11a.Arch.Tests.Support. It runs no test of its own and
+         declares no IsTestProject. -->
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <!-- The helpers keep the Sy11a.Analyzers.Tests namespace they had; the root namespace is the same text. -->
+    <RootNamespace>Sy11a.Analyzers.Tests</RootNamespace>
+    <!-- The fixture packs the analyzer package and runs dotnet on consumer projects: large tier (R-025). -->
+    <Sy11aTestTier>large</Sy11aTestTier>
+    <!-- declared test support for SY-TIERROLE (profile mode), operator 2026-11-12 -->
+    <Sy11aTestSupport>true</Sy11aTestSupport>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- A library cannot take the xunit.v3 metapackage (it demands an executable); the buckets bring the same assemblies at run time. -->
+    <PackageReference Include="xunit.v3.extensibility.core" />
+    <PackageReference Include="xunit.v3.assert" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The shared helpers of the lint's test support are referenced, not linked: the support is a library. -->
+    <ProjectReference Include="../Sy11a.Lint.TestSupport/Sy11a.Lint.TestSupport.csproj" />
+    <!-- The process-heavy helpers (ChildProcess) live in the e2e support, which this large-tier support calls into. -->
+    <ProjectReference Include="../Sy11a.Lint.EndToEndTests.Support/Sy11a.Lint.EndToEndTests.Support.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The consumer fixtures flow transitively to every bucket's output directory (AppContext.BaseDirectory/analyzer-fixtures). -->
+    <Compile Remove="fixtures/**" />
+    <!-- Linked into the buckets, not compiled here: the helper is internal and nothing in this library uses it (an unused internal type
+         is MA0182), and a public one would have to make Consumer and CommandResult public with it. -->
+    <Compile Remove="TierBuilds.cs" />
+    <!-- The consumer fixtures land in analyzer-fixtures/ of the bucket's output. Sy11a.Lint.EndToEndTests.Support ships a fixtures/ folder with
+         the same fixture names (Clean, Affected, ...); both flow transitively to a bucket, and sharing one folder made the lint's copy win. -->
+    <Content Include="fixtures/**" TargetPath="analyzer-fixtures/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Every consumer of the helpers, which are internal to this library. -->
+    <InternalsVisibleTo Include="Sy11a.Analyzers.Tests.Policy" />
+    <InternalsVisibleTo Include="Sy11a.Analyzers.Tests.Tiers" />
+    <InternalsVisibleTo Include="Sy11a.Analyzers.Tests.Projects" />
+  </ItemGroup>
+
+</Project>

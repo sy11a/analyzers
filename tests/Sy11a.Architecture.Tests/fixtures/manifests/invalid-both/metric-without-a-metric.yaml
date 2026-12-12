@@ -1,0 +1,5 @@
+version: 1
+rules: []
+metric_debt:
+  - project: P
+    symbol: "T:A"

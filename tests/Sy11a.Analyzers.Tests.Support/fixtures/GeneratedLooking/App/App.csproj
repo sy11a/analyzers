@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <OutputType>Library</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Sy11a.Analyzers" Version="$(Sy11aAnalyzersVersion)" />
+    <ProjectReference Include="../EfStubs/EfStubs.csproj" />
+  </ItemGroup>
+
+  <!--EXTRA-->
+
+</Project>

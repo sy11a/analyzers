@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="src/Lib/Lib.csproj" />
+  <Project Path="src/Lib.Other/Lib.Other.csproj" />
+  <Project Path="src/Lib.SmallTests/Lib.SmallTests.csproj" />
+  <Project Path="src/Lib.MediumTests/Lib.MediumTests.csproj" />
+  <Project Path="src/Lib.LargeTests/Lib.LargeTests.csproj" />
+</Solution>

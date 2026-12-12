@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Sy11aTestTier>large</Sy11aTestTier>
+    <GenerateGlobalProgramFile>false</GenerateGlobalProgramFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Sy11a.Analyzers" PrivateAssets="none" />
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="coverlet.MTP" />
+  </ItemGroup>
+
+  <!--EXTRA-->
+
+</Project>

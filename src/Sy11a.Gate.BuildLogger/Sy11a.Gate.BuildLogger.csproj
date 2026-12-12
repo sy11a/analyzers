@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <RootNamespace>Sy11a.Gate.BuildLogger</RootNamespace>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Compile-only: the SDK's own MSBuild (18.12.x) supplies Microsoft.Build.Framework
+         at run time, so no second copy of the assembly is ever copied next to the
+         logger or loaded into the build process. -->
+    <PackageReference Include="Microsoft.Build.Framework" ExcludeAssets="runtime" PrivateAssets="all" />
+    <!-- Microsoft.NET.StringTools rides along as a dependency of Microsoft.Build.Framework
+         18.12.2; it is compile-only here too, so the logger's folder (and the build
+         process that loads the logger) never carries a second copy of it. -->
+    <PackageReference Include="Microsoft.NET.StringTools" ExcludeAssets="runtime" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The evidence schema and the reader live here; the assembly has no dependency
+         that must not be loaded into MSBuild (Sy11a.Gate references no package), and
+         the dll sits next to the tool's own dll wherever `-logger:` loads it from. -->
+    <ProjectReference Include="../Sy11a.Gate/Sy11a.Gate.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Sy11a.Gate.BuildLogger.Tests" />
+  </ItemGroup>
+
+</Project>

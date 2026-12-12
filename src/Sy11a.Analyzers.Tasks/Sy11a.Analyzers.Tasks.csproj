@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The precompiled MSBuild task of the package's generated-code editorconfig (R-038,
+       #1368 C1). Until #1368 the targets file carried it as an inline RoslynCodeTaskFactory
+       task, which MSBuild compiled again in every build node of every build. The dll ships
+       in the package's buildTransitive folder next to the targets that load it, so it is
+       part of the hashed policy closure like every other file there. netstandard2.0 so both
+       the .NET MSBuild and the .NET Framework MSBuild load it. -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <RootNamespace>Sy11a.Analyzers.Tasks</RootNamespace>
+    <AssemblyName>Sy11a.Analyzers.Tasks</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Compile-only: the MSBuild that runs the task supplies Microsoft.Build.Framework at
+         run time, so no copy of it ships next to the task. Microsoft.NET.StringTools rides
+         along as a dependency of Microsoft.Build.Framework 18.12.2; compile-only too. -->
+    <PackageReference Include="Microsoft.Build.Framework" ExcludeAssets="runtime" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.NET.StringTools" ExcludeAssets="runtime" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The one C# copy of the R-038 EF-migration file-name check (#645) is Sy11a.Metrics'
+         EfMigrationFileName, read through this reference (a linked source would lie outside
+         this project, which the mutation pairing rejects). The package ships Sy11a.Metrics.dll
+         next to this dll in buildTransitive (MSBuild resolves a task's dependencies from the
+         task's own directory), hashed into the policy closure like the task dll.
+         Sy11a.Metrics' Roslyn reference is PrivateAssets="all", so it does not flow here:
+         EfMigrationFileName touches no Microsoft.CodeAnalysis type, and no Roslyn assembly
+         is needed at task run time. -->
+    <ProjectReference Include="../Sy11a.Metrics/Sy11a.Metrics.csproj" />
+  </ItemGroup>
+
+</Project>

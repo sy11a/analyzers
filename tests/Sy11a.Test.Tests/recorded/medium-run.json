@@ -1,0 +1,73 @@
+{
+  "schemaVersion": "2",
+  "thresholds": { "high": 80, "low": 60 },
+  "files": {
+    "/repo/src/Lib/Calc.cs": {
+      "language": "cs",
+      "source": "namespace Lib;\n\npublic static class Calc\n{\n    public static int Hard(int x)\n    {\n        if (x > 1) { return x + 1; }\n        if (x < 0) { return x - 1; }\n        return 0;\n    }\n\n    public static int Easy(int x) => x + 2;\n}\n",
+      "mutants": [
+        {
+          "id": "1", "mutatorName": "Equality mutation", "replacement": "x >= 1", "description": "Equality mutation",
+          "location": { "start": { "line": 7, "column": 13 }, "end": { "line": 7, "column": 18 } },
+          "status": "Killed", "static": false, "coveredBy": ["m1"], "killedBy": ["m1"], "testsCompleted": 1
+        },
+        {
+          "id": "2", "mutatorName": "Arithmetic mutation", "replacement": "x - 1", "description": "Arithmetic mutation",
+          "location": { "start": { "line": 7, "column": 29 }, "end": { "line": 7, "column": 34 } },
+          "status": "Survived", "static": false, "coveredBy": ["m1"], "testsCompleted": 1
+        },
+        {
+          "id": "3", "mutatorName": "Block removal mutation", "replacement": "{}", "description": "Block removal mutation",
+          "location": { "start": { "line": 7, "column": 20 }, "end": { "line": 7, "column": 37 } },
+          "status": "Killed", "static": false, "coveredBy": ["m1"], "killedBy": ["m1"], "testsCompleted": 1
+        },
+        {
+          "id": "4", "mutatorName": "Equality mutation", "replacement": "x <= 0", "description": "Equality mutation",
+          "location": { "start": { "line": 8, "column": 13 }, "end": { "line": 8, "column": 18 } },
+          "status": "Survived", "static": false, "coveredBy": ["m1"], "testsCompleted": 1
+        },
+        {
+          "id": "5", "mutatorName": "Arithmetic mutation", "replacement": "x + 1", "description": "Arithmetic mutation",
+          "location": { "start": { "line": 8, "column": 29 }, "end": { "line": 8, "column": 34 } },
+          "status": "Survived", "static": false, "coveredBy": ["m1"], "testsCompleted": 1
+        },
+        {
+          "id": "6", "mutatorName": "Arithmetic mutation", "replacement": "x - 2", "description": "Arithmetic mutation",
+          "location": { "start": { "line": 12, "column": 38 }, "end": { "line": 12, "column": 43 } },
+          "status": "NoCoverage", "static": false
+        }
+      ]
+    },
+    "/repo/src/Lib/Util.cs": {
+      "language": "cs",
+      "source": "namespace Lib;\n\npublic static class Util\n{\n    public static int Twice(int x) => x * 2;\n    public static bool Same(int x, int y) => x == y;\n}\n",
+      "mutants": [
+        {
+          "id": "7", "mutatorName": "Arithmetic mutation", "replacement": "x / 2", "description": "Arithmetic mutation",
+          "location": { "start": { "line": 5, "column": 39 }, "end": { "line": 5, "column": 44 } },
+          "status": "NoCoverage", "static": false
+        },
+        {
+          "id": "8", "mutatorName": "Arithmetic mutation", "replacement": "x % 2", "description": "Arithmetic mutation",
+          "location": { "start": { "line": 5, "column": 39 }, "end": { "line": 5, "column": 44 } },
+          "status": "Killed", "static": false, "coveredBy": ["m2"], "killedBy": ["m2"], "testsCompleted": 1
+        },
+        {
+          "id": "9", "mutatorName": "Equality mutation", "replacement": "x != y", "description": "Equality mutation",
+          "location": { "start": { "line": 6, "column": 46 }, "end": { "line": 6, "column": 52 } },
+          "status": "Survived", "static": false, "coveredBy": ["m2"], "testsCompleted": 1
+        }
+      ]
+    }
+  },
+  "testFiles": {
+    "/repo/tests/Medium/FlowTests.cs": {
+      "language": "cs",
+      "source": "",
+      "tests": [
+        { "id": "m1", "name": "CalcFlowTests.Everything", "location": { "start": { "line": 5, "column": 1 }, "end": { "line": 9, "column": 2 } } },
+        { "id": "m2", "name": "UtilFlowTests.Same", "location": { "start": { "line": 11, "column": 1 }, "end": { "line": 15, "column": 2 } } }
+      ]
+    }
+  }
+}

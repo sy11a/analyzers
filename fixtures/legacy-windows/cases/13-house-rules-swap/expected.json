@@ -1,0 +1,10 @@
+{
+  "exitCode": 2,
+  "failing": [ { "id": "SY-BUILDPROP", "file": "Directory.Build.targets" } ],
+  "nearby": [],
+  "problems": [ { "id": "SY-TRUST", "messageContains": "compiled a different file" } ],
+  "accepted": [],
+  "sdkOnly": true,
+  "windowsDotnetOnly": true,
+  "verdictFromFailing": false
+}

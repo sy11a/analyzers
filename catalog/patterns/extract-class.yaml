@@ -1,0 +1,24 @@
+id: extract-class
+kind: refactoring
+source:
+  name: Refactoring catalog, Extract Class
+  url: https://refactoring.com/catalog/extractClass.html
+text:
+  why: A type that does two jobs depends on the types of both and changes for two reasons; each job in its own type has fewer dependencies.
+  do: "public sealed class OrderPricing { /* the pricing members and the fields only they use */ }"
+  not: "public sealed class OrderService { /* pricing, shipping and notification together, touching 100 types */ }"
+smell:
+  - rule: SYA0103
+  - rule: SYA0102
+operation:
+  - worker: split the members into two groups by the fields they use, and move one group into a new type that the first holds
+  - mechanical: move-type-to-file
+effect_on_metrics:
+  class_coupling: down
+  maintainability: up
+  cyclomatic: same
+  depth: same
+  clones: same
+verify: [build, tests, arch-check, no-new-clone]
+avoid_when:
+  - public_api: true

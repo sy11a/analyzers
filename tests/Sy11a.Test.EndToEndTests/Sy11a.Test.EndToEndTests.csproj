@@ -1,0 +1,79 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <Sy11aTestTier>large</Sy11aTestTier>
+    <Sy11aTestMemoryMb>5120</Sy11aTestMemoryMb>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="coverlet.MTP" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <!-- The linked PackedPolicy.cs asks ToolHarness for the repository root; here that is the sy11a-test harness. -->
+    <Using Include="Sy11a.Test.EndToEndTests.GateToolHarness" Alias="ToolHarness" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The shared helpers of the lint's test support are referenced, not linked: the support is a library. -->
+    <ProjectReference Include="../Sy11a.Lint.TestSupport/Sy11a.Lint.TestSupport.csproj" />
+    <!-- The process-heavy helpers (ChildProcess, ToolHarness, PackedPolicy) live in the e2e support, which this
+         large-tier suite calls into. -->
+    <ProjectReference Include="../Sy11a.Lint.EndToEndTests.Support/Sy11a.Lint.EndToEndTests.Support.csproj" />
+    <!-- Sy11a.Gate is a real compile reference: CheckEndToEndTests.ProjectTarget.cs reads
+         Sy11a.Gate.CheckExitCodes (the run's exit-code table). It used to arrive via the
+         transitive ProjectReference of Sy11a.Test below; with that one runtime-only, the
+         direct reference has to live here. -->
+    <ProjectReference Include="../../src/Sy11a.Gate/Sy11a.Gate.csproj" />
+    <!-- Runtime-only: GateToolHarness runs `dotnet <Sy11a.Test output>/Sy11a.Test.dll`, so the
+         tool's own output folder (and the runtime files next to it: Sy11a.Test.deps.json,
+         Sy11a.Test.runtimeconfig.json, and its dependencies) is what the harness must read.
+         ReferenceOutputAssembly="false" keeps the build order but stops copying the tool
+         dll into this project's bin folder. The output path is computed by MSBuild via the
+         _Sy11aTestToolLocation target below and exposed to test code as an AssemblyMetadata
+         attribute ("Sy11aTestToolDirectory"); the harness resolves the directory from
+         Assembly.GetCustomAttributes<AssemblyMetadataAttribute>() instead of from this
+         project's own AppContext.BaseDirectory. Works from any worktree. -->
+    <ProjectReference Include="../../src/Sy11a.Test/Sy11a.Test.csproj"
+                      ReferenceOutputAssembly="false"
+                      PrivateAssets="all" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <_Sy11aTestToolCsproj>$(MSBuildThisFileDirectory)/../../src/Sy11a.Test/Sy11a.Test.csproj</_Sy11aTestToolCsproj>
+  </PropertyGroup>
+
+  <Target Name="_Sy11aTestToolLocation"
+          BeforeTargets="BeforeCompile"
+          DependsOnTargets="ResolveProjectReferences">
+    <MSBuild Projects="$(_Sy11aTestToolCsproj)"
+             Targets="GetTargetPath"
+             Properties="TargetFramework=net11.0">
+      <Output TaskParameter="TargetOutputs" PropertyName="_Sy11aTestToolTargetPath" />
+    </MSBuild>
+    <PropertyGroup>
+      <_Sy11aTestToolDirectory>$([System.IO.Path]::GetDirectoryName('$(_Sy11aTestToolTargetPath)'))</_Sy11aTestToolDirectory>
+    </PropertyGroup>
+    <ItemGroup>
+      <AssemblyMetadata Include="Sy11aTestToolDirectory" Value="$(_Sy11aTestToolDirectory)" />
+    </ItemGroup>
+  </Target>
+
+  <ItemGroup>
+    <Compile Remove="fixtures/**" />
+    <Content Include="fixtures/**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The repository files the tests read as text (#1233): the affected selection runs this project when one of them changes, and SYA1004 refuses a read that is not declared here. -->
+    <Sy11aTestRepositoryReads Include="../../global.json" />
+    <Sy11aTestRepositoryReads Include="../../Directory.Packages.props" />
+  </ItemGroup>
+
+</Project>

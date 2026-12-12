@@ -1,0 +1,5 @@
+version: 1
+sets:
+  s:
+    allow: ["N:<global>"]
+rules: []

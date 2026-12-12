@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <Sy11aTestTier>small</Sy11aTestTier>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="coverlet.MTP" />
+    <PackageReference Include="Microsoft.Build.Framework" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <Using Include="Sy11a.Lint.SmallTests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The real-link tree helper is shared with Sy11a.Lint.SmallTests: linked, not copied. -->
+    <Compile Include="../Sy11a.Lint.SmallTests/LinkedTree.cs" Link="Shared/LinkedTree.cs" />
+    <Compile Include="../Sy11a.Lint.SmallTests/ResolvedPath.cs" Link="Shared/ResolvedPath.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/Sy11a.Gate.BuildLogger/Sy11a.Gate.BuildLogger.csproj" />
+  </ItemGroup>
+
+</Project>

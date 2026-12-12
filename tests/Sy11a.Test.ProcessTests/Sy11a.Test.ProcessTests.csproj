@@ -1,0 +1,63 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- tests that need Sy11a.Test internals and start processes (R-025: any process start makes a test large). -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <Sy11aTestTier>large</Sy11aTestTier>
+    <Sy11aTestMemoryMb>5120</Sy11aTestMemoryMb>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="coverlet.MTP" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <Using Include="Sy11a.Test.Tests" />
+    <Using Include="Sy11a.Gate.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Shared with Sy11a.Test.Tests: linked, not copied. -->
+    <Compile Include="../Sy11a.Test.Tests/ConsoleCollection.cs" Link="Shared/ConsoleCollection.cs" />
+    <Compile Include="../Sy11a.Test.Tests/ConsoleSerialization.cs" Link="Shared/ConsoleSerialization.cs" />
+    <Compile Include="../Sy11a.Test.Tests/StderrCapture.cs" Link="Shared/StderrCapture.cs" />
+    <Compile Include="../Sy11a.Cli.SmallTests/ConsoleCapture.cs" Link="Shared/ConsoleCapture.cs" />
+    <Compile Include="../Sy11a.Test.Tests/TempDirectory.cs" Link="Shared/TempDirectory.cs" />
+    <Compile Include="../Sy11a.Gate.Tests/NoRepositoryRoot.cs" Link="Shared/NoRepositoryRoot.cs" />
+    <Compile Include="../Sy11a.Test.Tests/NoChangeInputs.cs" Link="Shared/NoChangeInputs.cs" />
+    <!-- The small tier's home tmpfs part and its refusal texts (#1485). -->
+    <Compile Include="../Sy11a.Test.Tests/HomeTmpfsArguments.cs" Link="Shared/HomeTmpfsArguments.cs" />
+    <!-- The busy-file launcher of the ETXTBSY rows (#1222), shared with Sy11a.Gate.ProcessTests. -->
+    <Compile Include="../Sy11a.Gate.ProcessTests/BusyExecutable.cs" Link="Shared/BusyExecutable.cs" />
+    <!-- The checked listening Unix socket of the home tmpfs rows (#1485), shared with Sy11a.Gate.ProcessTests. -->
+    <Compile Include="../Sy11a.Gate.ProcessTests/ListeningUnixSocket.cs" Link="Shared/ListeningUnixSocket.cs" />
+    <!-- The host condition of the real restore-sandbox rows (#1369 S4-1b) and the offline consumer pieces, shared with the arch's rows. -->
+    <Compile Include="../Sy11a.Arch.Tests.Check/RestoreSandboxHost.cs" Link="Shared/RestoreSandboxHost.cs" />
+    <Compile Include="../Sy11a.Arch.Tests.Check/OfflineConsumer.cs" Link="Shared/OfflineConsumer.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/Sy11a.Test/Sy11a.Test.csproj" />
+    <!-- The shared helpers of the lint's test support are referenced, not linked: the support is a library. -->
+    <ProjectReference Include="../Sy11a.Lint.TestSupport/Sy11a.Lint.TestSupport.csproj" />
+    <!-- The process-heavy helpers (Git) live in the e2e support, which this large-tier suite calls into. -->
+    <ProjectReference Include="../Sy11a.Lint.EndToEndTests.Support/Sy11a.Lint.EndToEndTests.Support.csproj" />
+    <!-- Sy11a.Test no longer uses PrivateAssets="all" on its Sy11a.Metrics reference, so
+         Sy11a.Metrics flows transitively into this project's deps.json and bin folder
+         (ChangedMethodFinder loads it at run time; a direct reference here would be
+         compile-only and would fail the no-unused-type ProjectReference rule). -->
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The repository files the tests read as text (#1233): the affected selection runs this project when one of them changes, and SYA1004 refuses a read that is not declared here. -->
+    <Sy11aTestRepositoryReads Include="../../src/Sy11a.Lint/Sy11a.Lint.csproj" />
+    <Sy11aTestRepositoryReads Include="../../Sy11a.Analyzers.slnx" />
+    <Sy11aTestRepositoryReads Include="../../global.json" />
+  </ItemGroup>
+
+</Project>

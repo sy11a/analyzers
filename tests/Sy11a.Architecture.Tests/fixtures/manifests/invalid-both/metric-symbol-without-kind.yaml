@@ -1,0 +1,6 @@
+version: 1
+rules: []
+metric_debt:
+  - project: P
+    symbol: Foo
+    class_coupling: 1

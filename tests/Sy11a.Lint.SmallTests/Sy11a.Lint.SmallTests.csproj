@@ -1,0 +1,88 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <Sy11aTestTier>small</Sy11aTestTier>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="coverlet.MTP" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <!-- The linked helpers keep their Sy11a.Lint.Tests namespace. -->
+    <Using Include="Sy11a.Lint.Tests" />
+    <Using Include="Sy11a.Gate.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/Sy11a.Lint/Sy11a.Lint.csproj" />
+    <!-- The Verdict*, SymbolIdentity and SuppressionScan tests target Sy11a.Gate.Verdicts' own types (0001 R-061). -->
+    <ProjectReference Include="../../src/Sy11a.Gate.Verdicts/Sy11a.Gate.Verdicts.csproj" />
+    <!-- The shared helpers of the lint's test support are referenced, not linked: the support is a library. -->
+    <ProjectReference Include="../Sy11a.Lint.TestSupport/Sy11a.Lint.TestSupport.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Helpers shared with Sy11a.Lint.Tests: linked, not copied, and the Sy11a.Lint.Tests project is never referenced. -->
+    <Compile Include="../Sy11a.Lint.Tests/EvidenceBuilder.cs" Link="Shared/EvidenceBuilder.cs" />
+    <Compile Include="../Sy11a.Lint.Tests/TrustPathProbe.cs" Link="Shared/TrustPathProbe.cs" />
+    <Compile Include="../Sy11a.Lint.Tests/TrustedNuGetConfig.cs" Link="Shared/TrustedNuGetConfig.cs" />
+    <Compile Include="../Sy11a.Lint.Tests/BuildRequestBuilder.cs" Link="Shared/BuildRequestBuilder.cs" />
+    <Compile Include="../Sy11a.Lint.Tests/InjectLayout.cs" Link="Shared/InjectLayout.cs" />
+    <Compile Include="../Sy11a.Lint.Tests/LinkCycle.cs" Link="Shared/LinkCycle.cs" />
+    <Compile Include="../Sy11a.Lint.Tests/FakeDotnets.cs" Link="Shared/FakeDotnets.cs" />
+    <!-- The git-free part of the report fixture (#410); its git part, TestRepo.Git.cs, stays in the large tier. -->
+    <Compile Include="../Sy11a.Lint.Tests/TestRepo.cs" Link="Shared/TestRepo.cs" />
+    <Compile Include="../Sy11a.Lint.Tests/Diag.cs" Link="Shared/Diag.cs" />
+    <Compile Include="../Sy11a.Lint.Tests/DiagSuppression.cs" Link="Shared/DiagSuppression.cs" />
+    <Compile Include="../Sy11a.Lint.Tests/FindingFormat.cs" Link="Shared/FindingFormat.cs" />
+    <Compile Include="../Sy11a.Lint.Tests/SuppressorPairs.cs" Link="Shared/SuppressorPairs.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The SARIF schema the report writer's tests validate against (SarifSchema reads it from assets/ next to the tests). -->
+    <Content Include="../Sy11a.Lint.Tests/assets/schemastore-sarif-2.1.0.json" Link="assets/schemastore-sarif-2.1.0.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The pure helpers of the packed-tool fixture (#1051), tested here without a pack; the e2e support keeps them for the fixture. -->
+    <Compile Include="../Sy11a.Lint.EndToEndTests.Support/Sy11a.Lint.EndToEndTests/ConsistentPack.cs" Link="Shared/ConsistentPack.cs" />
+    <Compile Include="../Sy11a.Lint.EndToEndTests.Support/Sy11a.Lint.EndToEndTests/IPackAttempts.cs" Link="Shared/IPackAttempts.cs" />
+    <Compile Include="../Sy11a.Lint.EndToEndTests.Support/Sy11a.Lint.EndToEndTests/PackDirectories.cs" Link="Shared/PackDirectories.cs" />
+    <Compile Include="../Sy11a.Lint.EndToEndTests.Support/Sy11a.Lint.EndToEndTests/PolicyClosureComparison.cs" Link="Shared/PolicyClosureComparison.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The kinds file of the effect tests, shared with Sy11a.Gate.Tests the same way. -->
+    <Compile Include="../Sy11a.Gate.Tests/EffectKinds.cs" Link="Shared/EffectKinds.cs" />
+    <!-- The link-safe report write is tested the same way in every gate (#794): linked, not copied. -->
+    <Compile Include="../Sy11a.Gate.Tests/LinkLab.cs" Link="Shared/LinkLab.cs" />
+    <Compile Include="../Sy11a.Gate.Tests/TestLinks.cs" Link="Shared/TestLinks.cs" />
+    <Compile Include="../Sy11a.Gate.Tests/TempDirectory.cs" Link="Shared/TempDirectory.cs" />
+    <Compile Include="../Sy11a.Gate.Tests/ReportRefusal.cs" Link="Shared/ReportRefusal.cs" />
+    <Compile Include="../Sy11a.Gate.Tests/NoRepositoryRoot.cs" Link="Shared/NoRepositoryRoot.cs" />
+    <!-- The host directory a profile workspace may be bound at outside $HOME, shared with the arch plan rows (#1447). -->
+    <Compile Include="../Sy11a.Gate.ProcessTests/RootOnlyDirectory.cs" Link="Shared/RootOnlyDirectory.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The repository files the tests read as text (#1233): the affected selection runs this project when one of them changes, and SYA1004 refuses a read that is not declared here. -->
+    <Sy11aTestRepositoryReads Include="../../catalog/rules.json" />
+    <Sy11aTestRepositoryReads Include="../../src/Sy11a.Analyzers/buildTransitive/Sy11a.Analyzers.globalconfig" />
+    <Sy11aTestRepositoryReads Include="../../src/Sy11a.Analyzers/buildTransitive/Sy11a.Analyzers.TestProjects.globalconfig" />
+    <!-- TestRepo copies the package's policy files; the package tests read its props and targets. -->
+    <Sy11aTestRepositoryReads Include="../../src/Sy11a.Analyzers/buildTransitive/BannedSymbols.Sy11a.TierSmall.txt" />
+    <Sy11aTestRepositoryReads Include="../../src/Sy11a.Analyzers/buildTransitive/BannedSymbols.Sy11a.TierMedium.txt" />
+    <Sy11aTestRepositoryReads Include="../../src/Sy11a.Analyzers/buildTransitive/BannedSymbols.Sy11a.TestProjects.txt" />
+    <Sy11aTestRepositoryReads Include="../../src/Sy11a.Analyzers/buildTransitive/BannedSymbols.Production.txt" />
+    <Sy11aTestRepositoryReads Include="../../src/Sy11a.Analyzers/buildTransitive/Sy11a.Analyzers.props" />
+    <Sy11aTestRepositoryReads Include="../../src/Sy11a.Analyzers/buildTransitive/Sy11a.Analyzers.targets" />
+  </ItemGroup>
+
+</Project>

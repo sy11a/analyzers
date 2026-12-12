@@ -1,0 +1,36 @@
+allow:
+  - N:System
+  - N:System.Buffers
+  - N:System.Collections
+  - N:System.Collections.Generic
+  - N:System.Collections.Immutable
+  - N:System.Collections.ObjectModel
+  - N:System.Collections.Concurrent
+  - N:System.Collections.Frozen
+  - N:System.ComponentModel
+  - N:System.Diagnostics.CodeAnalysis
+  - N:System.Globalization
+  - N:System.Linq
+  - N:System.Numerics
+  - N:System.Runtime.CompilerServices
+  - N:System.Text
+  - N:System.Text.RegularExpressions
+  - N:System.Threading
+  - N:System.Threading.Tasks
+deny:
+  - P:System.DateTime.Now
+  - P:System.DateTime.UtcNow
+  - P:System.DateTimeOffset.Now
+  - P:System.DateTimeOffset.UtcNow
+  - T:System.Environment
+  - T:System.Console
+  - P:System.Random.Shared
+  - M:System.Guid.NewGuid
+  - T:System.Activator
+  - T:System.AppDomain
+  - T:System.GC
+  - M:System.Type.GetType(System.String)
+  - M:System.Type.GetType(System.String,System.Boolean)
+  - M:System.Type.GetType(System.String,System.Boolean,System.Boolean)
+  - T:System.Threading.Thread
+  - T:System.Threading.Timer

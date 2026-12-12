@@ -1,0 +1,6 @@
+version: 1
+layers:
+  L:
+    namespaces: [A]
+    deny: ["N:A..B"]
+rules: []

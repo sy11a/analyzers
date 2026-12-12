@@ -1,0 +1,24 @@
+id: replace-inheritance-with-delegation
+kind: refactoring
+source:
+  name: Refactoring catalog, Replace Subclass with Delegate
+  url: https://refactoring.com/catalog/replaceSubclassWithDelegate.html
+text:
+  why: A deep chain of base classes ties each type to all of its ancestors, so a change high in the chain reaches every type below it.
+  do: "public sealed class ReportExporter { private readonly CsvWriter _writer; }"
+  not: "public class ReportExporter : CsvExporter { } // CsvExporter : FileExporter : Exporter : Component"
+smell:
+  - rule: SYA0104
+operation:
+  - worker: add a field that holds an instance of the base class, and forward the members the type uses to it
+  - worker: remove the base class from the type and fix the places that relied on the conversion to it
+  - worker: where the type is used through the base class, introduce a small interface for what callers need
+effect_on_metrics:
+  depth: down
+  class_coupling: up
+  cyclomatic: same
+  maintainability: same
+  clones: same
+verify: [build, tests, arch-check, no-new-clone]
+avoid_when:
+  - public_api: true

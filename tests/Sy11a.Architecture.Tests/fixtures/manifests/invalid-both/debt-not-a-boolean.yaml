@@ -1,0 +1,6 @@
+version: 1
+rules:
+  - from: "*"
+    to: ["N:A"]
+    principle: p
+    debt: maybe

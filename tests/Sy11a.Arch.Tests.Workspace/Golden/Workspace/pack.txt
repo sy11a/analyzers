@@ -1,0 +1,18 @@
+exit 0
+<!-- sy11a-arch pack <version> | budget 2000 tokens | jscpd 5.4.1 | semantic: not built -->
+## Rules
+- Core -> [@dotnet-core] [p]
+- Core -> [L:Legacy] [migration] debt
+- diagram: Core -.-> Legacy
+## Debt
+- Core -> [L:Legacy] [migration] debt
+- M:Shop.Core.Hub.Use(System.Boolean) (App): cc=40
+## Metrics
+- M:Shop.Core.Hub.Use(System.Boolean) (App): class_coupling 70 / 35
+- M:Shop.Core.Hub.Use(System.Boolean) (App): cyclomatic_complexity 41 / 15
+- M:Shop.Core.Hub.Use(System.Boolean) (App): maintainability_index 6 / 20
+- T:Shop.Core.Hub (App): class_coupling 73 / 80
+- T:Shop.Core.Hub (App): depth_of_inheritance 3 / 3
+- T:Shop.Core.Hub (App): maintainability_index 23 / 20
+## Structure
+- project App: Ca 0, Ce 0, I -, D -

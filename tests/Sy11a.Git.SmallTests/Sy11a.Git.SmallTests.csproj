@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <Sy11aTestTier>small</Sy11aTestTier>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="coverlet.MTP" />
+    <PackageReference Include="JsonSchema.Net" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The release-please oracle corpus (0010 R-041): read through the manifest, so the small tier opens no file. -->
+    <EmbeddedResource Include="ReleasePlease/corpus/*.jsonl" LogicalName="Sy11a.Git.Corpus.%(Filename)%(Extension)" />
+    <!-- This repository's own squash titles (0010 R-030), read from the manifest for the same reason. -->
+    <EmbeddedResource Include="Dialects/squash-titles.txt" LogicalName="Sy11a.Git.Dialects.squash-titles.txt" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/Sy11a.Git/Sy11a.Git.csproj" />
+    <ProjectReference Include="../../src/Sy11a.Gate/Sy11a.Gate.csproj" />
+  </ItemGroup>
+
+</Project>

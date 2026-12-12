@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <Sy11aTestTier>small</Sy11aTestTier>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="coverlet.MTP" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Sy11a.Templates is content only (PackageType=Template): no assembly to reference. The tests read its content tree from the repository. -->
+    <ProjectReference Include="../../src/Sy11a.Templates/Sy11a.Templates.csproj" ReferenceOutputAssembly="false" />
+    <!-- The shared helpers of the lint's test support are referenced, not linked: the support is a library. -->
+    <ProjectReference Include="../Sy11a.Lint.TestSupport/Sy11a.Lint.TestSupport.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <!-- A read pattern whose last segment is a template directory the source names at run time (SYA1004, #1245): MSBuild expands a glob in an item to files only, so the pattern is declared as it is. -->
+    <Sy11aTestRepositoryReadPatterns>$(MSBuildThisFileDirectory)../../src/Sy11a.Templates/content/*</Sy11aTestRepositoryReadPatterns>
+  </PropertyGroup>
+
+</Project>

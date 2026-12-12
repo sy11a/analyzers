@@ -1,0 +1,28 @@
+<Project>
+
+  <!-- One fresh <guid>.sarif per evaluation in the run directory (outside the
+       repository). The lint reads the ErrorLog from the Csc input's command
+       line and checks that it sits directly under the run directory
+       (SY-BUILDPROP if a build file reassigns it). The targets file does not
+       embed any path; the GUID is generated per evaluation. -->
+  <PropertyGroup Condition="'$(Sy11aLintRunDir)' != '' And '$(Language)' == 'C#'">
+    <ErrorLog>$([System.IO.Path]::Combine($(Sy11aLintRunDir), '$([System.Guid]::NewGuid()).sarif')),version=2.1</ErrorLog>
+  </PropertyGroup>
+
+  <Target Name="Sy11aLintListReferences"
+          Condition="'$(Sy11aLintRunDir)' != ''">
+    <PropertyGroup>
+      <_Sy11aLintListReferencesFile>$([System.IO.Path]::Combine($(Sy11aLintRunDir), '$([System.Guid]::NewGuid()).ref.txt'))</_Sy11aLintListReferencesFile>
+    </PropertyGroup>
+    <ItemGroup>
+      <_Sy11aLintListReferencesLines Remove="@(_Sy11aLintListReferencesLines)" />
+      <_Sy11aLintListReferencesLines Include="$(MSBuildProjectFullPath)" />
+      <_Sy11aLintListReferencesLines Include="@(ProjectReference->'%(FullPath)')" />
+    </ItemGroup>
+    <WriteLinesToFile
+      File="$(_Sy11aLintListReferencesFile)"
+      Lines="@(_Sy11aLintListReferencesLines)"
+      Overwrite="true" />
+  </Target>
+
+</Project>

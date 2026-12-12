@@ -1,0 +1,8 @@
+version: 1
+layers:
+  Core:
+    namespaces: ["A"]
+sets:
+  Core:
+    allow: ["N:B"]
+rules: []

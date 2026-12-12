@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- tests of Sy11a.Gate that start processes or change process-wide state (R-025: any process start makes a test large). -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <Sy11aTestTier>large</Sy11aTestTier>
+    <Sy11aTestMemoryMb>2048</Sy11aTestMemoryMb>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="coverlet.MTP" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/Sy11a.Gate/Sy11a.Gate.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The sandbox argument expectations (#1473, #1474), shared with Sy11a.Gate.Tests and Sy11a.Lint.Tests: linked, not copied. -->
+    <Compile Include="../Sy11a.Gate.Tests/SandboxArgumentExpectations.cs" Link="Shared/SandboxArgumentExpectations.cs" />
+    <!-- The temp folder of the host packages root rows (#1369 S3-0), shared with Sy11a.Gate.Tests: linked, not copied. -->
+    <Compile Include="../Sy11a.Gate.Tests/TempDirectory.cs" Link="Shared/TempDirectory.cs" />
+  </ItemGroup>
+
+</Project>

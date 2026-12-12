@@ -1,0 +1,84 @@
+{
+  "$schema": "opsec-rules.schema.json",
+  "schemaVersion": 1,
+  "shapes": [
+    {
+      "id": "aws-access-key",
+      "rule": "SYO0002",
+      "kind": "AWS access key id",
+      "pattern": "A[KS]IA[A-Z0-9]{16}",
+      "description": "An AWS access key id: AKIA or ASIA followed by exactly 16 upper-case alphanumerics."
+    },
+    {
+      "id": "github-classic",
+      "rule": "SYO0002",
+      "kind": "GitHub token",
+      "pattern": "gh[pousr]_[A-Za-z0-9]{36}",
+      "description": "A GitHub classic token: ghp_, gho_, ghu_, ghs_ or ghr_ followed by exactly 36 alphanumerics."
+    },
+    {
+      "id": "github-fine-grained",
+      "rule": "SYO0002",
+      "kind": "GitHub token",
+      "pattern": "github_pat_[A-Za-z0-9_]{82}",
+      "description": "A GitHub fine-grained token: github_pat_ followed by exactly 82 word characters."
+    },
+    {
+      "id": "google-api-key",
+      "rule": "SYO0002",
+      "kind": "Google API key",
+      "pattern": "AIza[A-Za-z0-9_-]{35}",
+      "description": "A Google API key: AIza followed by exactly 35 word characters or hyphens."
+    },
+    {
+      "id": "openai-api-key",
+      "rule": "SYO0002",
+      "kind": "OpenAI-style API key",
+      "pattern": "sk-[A-Za-z0-9_-]{20,}",
+      "description": "An OpenAI-style API key: sk- followed by 20 or more alphanumerics, hyphens and underscores.",
+      "hyphenJoinsWord": true
+    },
+    {
+      "id": "pem-private-key",
+      "rule": "SYO0002",
+      "kind": "PEM private key header",
+      "pattern": "-----BEGIN (?:RSA |EC |DSA |OPENSSH |ENCRYPTED |PGP )?PRIVATE KEY-----",
+      "description": "A PEM private-key header: -----BEGIN, an optional RSA, EC, DSA, OPENSSH, ENCRYPTED or PGP marker, then PRIVATE KEY-----."
+    },
+    {
+      "id": "slack-token",
+      "rule": "SYO0002",
+      "kind": "Slack token",
+      "pattern": "xox[abprs]-[0-9]+(?:-[0-9A-Za-z]+)+",
+      "description": "A Slack token: xoxa-, xoxb-, xoxp-, xoxr- or xoxs- followed by a digit segment and further dash-separated segments."
+    },
+    {
+      "id": "stripe-live-key",
+      "rule": "SYO0002",
+      "kind": "Stripe live secret key",
+      "pattern": "[sr]k_live_[A-Za-z0-9]{24,}",
+      "description": "A Stripe live secret key: sk_live_ or rk_live_ followed by 24 or more alphanumerics."
+    },
+    {
+      "id": "email-address",
+      "rule": "SYO0003",
+      "kind": "email address",
+      "pattern": "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+",
+      "description": "An email address candidate; the reserved documentation domains are judged in code, so this file stays plain data."
+    },
+    {
+      "id": "ipv4-public",
+      "rule": "SYO0003",
+      "kind": "public IPv4 address",
+      "pattern": "[0-9]{1,3}(?:\\.[0-9]{1,3}){3}",
+      "description": "A dotted-quad IPv4 candidate; the reserved ranges, leading zeros, longer runs and version prefixes are judged in code, so this file stays plain data."
+    },
+    {
+      "id": "ipv6-public",
+      "rule": "SYO0003",
+      "kind": "public IPv6 address",
+      "pattern": "[0-9A-Fa-f]{1,4}(?::[0-9A-Fa-f]{0,4}){2,8}",
+      "description": "A colon-separated IPv6 candidate that begins on a hex group and ends on a hex digit or a '::'; the public scope (2000::/3 minus 2001:db8::/32) is judged in code, so this file stays plain data."
+    }
+  ]
+}
